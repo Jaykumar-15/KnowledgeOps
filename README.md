@@ -1,2 +1,110 @@
 # AI-university
 AI-powered university knowledge assistant built with Python, Gemini, RAG, ChromaDB, FastAPI, and React.
+
+> **Status:** 🚧 Foundation phase (documentation-first). There is no application code yet.
+> See the [Roadmap](docs/ROADMAP.md).
+
+## What It Does
+
+AI-university answers questions from the Westcliff University community (Students,
+Faculty, University Staff/Admin, and Guests) using **only approved university
+documentation**, such as IT, accounts and access, Google Workspace, Microsoft 365, and
+My.Westcliff help articles.
+
+- 💬 Ask questions in plain language
+- 📎 Every answer cites the official source documents
+- 🚫 Says "I don't know" instead of guessing when the documentation doesn't cover it
+- 🔒 Built for future role-based access to documents
+
+It uses **Retrieval-Augmented Generation (RAG)**. Approved documents are chunked,
+embedded with Gemini embeddings, and stored in ChromaDB. For each question, the most
+relevant chunks are retrieved and Google Gemini writes an answer grounded in them.
+
+```mermaid
+flowchart LR
+    Q["Question"] --> E["Embed<br/>(Gemini)"] --> R["Retrieve<br/>(ChromaDB)"] --> G["Generate grounded answer<br/>(Gemini)"] --> A["Answer + sources"]
+```
+
+## Tech Stack
+
+| Layer | Technology |
+|---|---|
+| Backend API | Python 3.12, FastAPI |
+| LLM & embeddings | Google Gemini API (`google-genai` SDK), Gemini embeddings |
+| Vector store | ChromaDB |
+| Frontend | React, TypeScript, Tailwind CSS |
+| Python tooling | uv (Python version + dependencies) |
+
+## Documentation
+
+Each topic has one owning document, so information isn't duplicated.
+
+| Document | Owns | Status |
+|---|---|---|
+| [docs/PRD.md](docs/PRD.md) | Users, MVP scope, out-of-scope, requirements, open questions | ✅ Draft |
+| [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) | RAG architecture, ingestion and Q&A workflows, security and data authorization | ✅ Draft |
+| [docs/ROADMAP.md](docs/ROADMAP.md) | Milestones and phases | ✅ Draft |
+| [docs/RULES.md](docs/RULES.md) | Engineering and AI-assistant rules (`CLAUDE.md` links here) | ✅ Created (Phase 3) |
+| [docs/TASKS.md](docs/TASKS.md) | Small tasks and their status for the current milestone | ✅ Created (Phase 3) |
+| [docs/MEMORY.md](docs/MEMORY.md) | Ongoing project progress, current state, lessons learned | ✅ Created (Phase 3) |
+| `docs/DESIGN.md` | Detailed design: chunking, retrieval, prompts, conversation limits, UI/UX | Phase 4 |
+| `docs/DECISIONS.md` | Decision log (ADR-style entries) | Phase 4 |
+| `docs/TEST_PLAN.md` | Test strategy, evaluation set, adversarial security tests | Phase 4 |
+| `docs/API_SPEC.md` | API contract | Phase 4 |
+| `docs/DATA_SOURCES.md` | Source register: approvals and usage permissions | Phase 4 |
+| `docs/DEVELOPMENT.md` | Local setup and commands | Phase 4 |
+| `docs/SECURITY.md` | Security procedures (design stays in ARCHITECTURE.md) | Phase 4 |
+
+## Project Structure (planned)
+
+```
+AI-university/
+├── backend/        # FastAPI app + ingestion CLI         (Phase 5)
+├── frontend/       # React + TypeScript + Tailwind       (Phase 5)
+├── docs/           # Project documentation
+├── data/           # raw/ and processed/ git-ignored; eval/ fixtures tracked
+└── README.md
+```
+
+## Prerequisites
+
+- Python **3.12**, managed with [uv](https://docs.astral.sh/uv/) (pinned through
+  `.python-version`, added in Phase 5)
+- Node.js (current LTS) and npm
+- A Google Gemini API key (kept in a local `.env` file, **never committed**)
+
+## Getting Started
+
+Setup and run instructions will be added once the project skeleton exists
+(Phase 5, see [Roadmap](docs/ROADMAP.md)).
+
+## Data and Privacy
+
+- Only Westcliff University documentation with **recorded approval and usage
+  permissions** is used. Being publicly accessible is not, by itself, permission to
+  collect, store, embed, or reuse content.
+- The MVP does not log the content of questions or answers. Conversation history
+  exists only in the open browser tab and clears on refresh or tab close.
+- Private student records and personally identifiable information (PII) are **never**
+  ingested. The only exception is narrow: officially published professional contact
+  details from approved sources, as defined in
+  [RULES R4](docs/RULES.md#1-non-negotiable-rules).
+- Restricted or internal-only documents are a separate category. They are not
+  ingested unless there is explicit authorization **and** access controls are in place
+  (planned after the MVP).
+- Source documents (`data/raw/`), processed source artifacts (`data/processed/`), and
+  the vector database (`chroma_db/`) are git-ignored. Approved hand-written evaluation
+  fixtures (`data/eval/`) are tracked.
+- Answers are AI-generated. Always confirm important information with the official
+  source.
+
+## Development Approach
+
+This project follows a **documentation-first, small-task** workflow: requirements and
+design are documented and reviewed before implementation, and every behaviour or
+architecture change updates the relevant document. AI-assisted development uses
+Claude Code, with project rules in `CLAUDE.md` and `docs/RULES.md` (Phase 3).
+
+## License
+
+Private repository. All rights reserved. No license has been granted.
