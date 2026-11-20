@@ -1,0 +1,24 @@
+{
+  "$schema": "https://json.schemastore.org/claude-code-settings.json",
+  "permissions": {
+    "deny": [
+      "Read(./.env)",
+      "Read(./**/.env)",
+      "Read(./.env.local)",
+      "Read(./**/.env.local)",
+      "Read(./.env.*.local)",
+      "Read(./**/.env.*.local)",
+      "Read(./.env.production)",
+      "Read(./**/.env.production)",
+      "Read(./.env.development)",
+      "Read(./**/.env.development)",
+      "Read(./.env.test)",
+      "Read(./**/.env.test)",
+      "Read(./.envrc)",
+      "Read(./**/.envrc)",
+      "Bash(git push)",
+      "Bash(git push *)",
+      "Bash(git config *)"
+    ]
+  }
+}
