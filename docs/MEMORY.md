@@ -23,10 +23,10 @@ starting a new session.
 | | |
 |---|---|
 | **Milestone** | M0: Foundation |
-| **Phase** | Phase 4 (technical docs) complete, awaiting commit; Phase 5 (skeleton) not started |
+| **Phase** | Phases 1–4 complete and committed; Phase 5 (skeleton) not started |
 | **Application code** | None yet |
-| **Uncommitted work** | T-008, T-011, T-012, T-013 (TEST_PLAN.md, SECURITY.md, DEVELOPMENT.md, `.env.example`, README, ARCHITECTURE §7.3, ROADMAP, TASKS, MEMORY) |
-| **Next step** | Owner commits Phase 4, then Phase 5 (skeleton) after approval |
+| **Uncommitted work** | None |
+| **Next step** | Phase 5 (skeleton), after owner approval |
 | **Parked** | Collecting Westcliff Services Portal content: on hold until Phases 4–5 are done; needs approval first (RULES R3, T-021) |
 | **Blocking M1** | Source approval and usage permissions (T-021) |
 
@@ -34,6 +34,8 @@ starting a new session.
 
 ### 2026-11-21
 
+- **Phase 4 committed and pushed to `main`:** `5e695cf` (T-005, T-006, T-007, T-009,
+  T-010) and `53e91f6` (T-008, T-011, T-012, T-013).
 - **T-013 done; Phase 4 complete (awaiting commit):** `.env.example` created. The key
   is empty; non-secret settings use the DESIGN §11 starting values so that
   `cp .env.example .env` plus a key gives a working setup. `RAG_MIN_RELEVANCE` and
