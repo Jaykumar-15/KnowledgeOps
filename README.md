@@ -49,11 +49,11 @@ Each topic has one owning document, so information isn't duplicated.
 | [docs/MEMORY.md](docs/MEMORY.md) | Ongoing project progress, current state, lessons learned | ✅ Created (Phase 3) |
 | [docs/DESIGN.md](docs/DESIGN.md) | Detailed design: chunking, retrieval, prompts, conversation limits, UI/UX | ✅ Created (Phase 4) |
 | [docs/DECISIONS.md](docs/DECISIONS.md) | Decision log (ADR-style entries) | ✅ Created (Phase 4) |
-| `docs/TEST_PLAN.md` | Test strategy, evaluation set, adversarial security tests | Phase 4 |
+| [docs/TEST_PLAN.md](docs/TEST_PLAN.md) | Test strategy, evaluation set, adversarial security tests | ✅ Created (Phase 4) |
 | [docs/API_SPEC.md](docs/API_SPEC.md) | API contract | ✅ Created (Phase 4) |
 | [docs/DATA_SOURCES.md](docs/DATA_SOURCES.md) | Source register: approvals and usage permissions | ✅ Created (Phase 4) |
-| `docs/DEVELOPMENT.md` | Local setup and commands | Phase 4 |
-| `docs/SECURITY.md` | Security procedures (design stays in ARCHITECTURE.md) | Phase 4 |
+| [docs/DEVELOPMENT.md](docs/DEVELOPMENT.md) | Local setup and commands | ✅ Created (Phase 4) |
+| [docs/SECURITY.md](docs/SECURITY.md) | Security procedures (design stays in ARCHITECTURE.md) | ✅ Created (Phase 4) |
 
 ## Project Structure (planned)
 

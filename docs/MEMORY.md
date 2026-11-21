@@ -3,7 +3,7 @@
 | | |
 |---|---|
 | **Status** | Living document |
-| **Last updated** | 2026-11-20 |
+| **Last updated** | 2026-11-21 |
 | **Related docs** | [TASKS.md](TASKS.md) · [ROADMAP.md](ROADMAP.md) · [RULES.md](RULES.md) |
 
 Shared, version-controlled memory of **ongoing project progress**: where things stand,
@@ -23,17 +23,37 @@ starting a new session.
 | | |
 |---|---|
 | **Milestone** | M0: Foundation |
-| **Phase** | Phase 4 (technical docs) in progress: T-005, T-006, T-007, T-009, T-010 done |
+| **Phase** | Phase 4 (technical docs) complete, awaiting commit; Phase 5 (skeleton) not started |
 | **Application code** | None yet |
-| **Uncommitted work** | T-005, T-006, T-007, T-009, T-010 (DECISIONS.md, DATA_SOURCES.md, DESIGN.md, API_SPEC.md, README, ARCHITECTURE, ROADMAP, TASKS, MEMORY, PRD Open Question 10) |
-| **Next step** | T-008: create `docs/TEST_PLAN.md` |
+| **Uncommitted work** | T-008, T-011, T-012, T-013 (TEST_PLAN.md, SECURITY.md, DEVELOPMENT.md, `.env.example`, README, ARCHITECTURE §7.3, ROADMAP, TASKS, MEMORY) |
+| **Next step** | Owner commits Phase 4, then Phase 5 (skeleton) after approval |
 | **Parked** | Collecting Westcliff Services Portal content: on hold until Phases 4–5 are done; needs approval first (RULES R3, T-021) |
 | **Blocking M1** | Source approval and usage permissions (T-021) |
 
 ## Progress Log
 
+### 2026-11-21
+
+- **T-013 done; Phase 4 complete (awaiting commit):** `.env.example` created. The key
+  is empty; non-secret settings use the DESIGN §11 starting values so that
+  `cp .env.example .env` plus a key gives a working setup. `RAG_MIN_RELEVANCE` and
+  `SUPPORT_URL` stay empty until decided. New collection name `university_docs`.
+  Checked: `.env.example` is not git-ignored, and its variables match
+  ARCHITECTURE §8 exactly.
+
 ### 2026-11-20
 
+- **T-011 done:** `docs/DEVELOPMENT.md` created. All backend/frontend commands are
+  marked *Planned* until Phase 5 confirms them (T-020). Default local addresses:
+  backend `localhost:8000`, frontend `localhost:5173`.
+- **T-012 done:** `docs/SECURITY.md` created (procedures only; design stays in
+  ARCHITECTURE §7). A leaked key is revoked, not removed by rewriting history. The
+  university's data-incident contact is to be confirmed. Backlog: secret scanner,
+  Dependabot alerts.
+- **T-008 done:** `docs/TEST_PLAN.md` created. Owner approved: JSONL evaluation file
+  (`data/eval/questions.jsonl`), about 40 starting questions, groundedness reviewed by
+  hand. Default tests are offline with fakes; `live` Gemini tests are manual only.
+- **Committed `5e695cf`:** T-005, T-006, T-007, T-009, T-010.
 - **T-009 done:** `docs/API_SPEC.md` created. Owner approved: no streaming in the MVP,
   rate limit of 20 chat requests per minute per client (in memory, never logged).
   Errors use one format and never echo input (FastAPI's default 422 body must be

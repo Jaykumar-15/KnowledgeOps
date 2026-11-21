@@ -247,6 +247,9 @@ university policy is assumed.
 > the file) and don't apply to other tools, people, or processes. Security relies on
 > the controls in this table.
 
+Step-by-step procedures (key handling, leaked keys, data incidents, reporting) are in
+[SECURITY.md](SECURITY.md).
+
 ### 7.4 LLM security: prompt injection and output handling
 
 No prompt-level defence fully prevents prompt injection. The design therefore

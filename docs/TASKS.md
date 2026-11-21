@@ -3,7 +3,7 @@
 | | |
 |---|---|
 | **Status** | Living document |
-| **Last updated** | 2026-11-20 |
+| **Last updated** | 2026-11-21 |
 | **Current milestone** | M0: Foundation ([ROADMAP.md](ROADMAP.md)) |
 | **Related docs** | [ROADMAP.md](ROADMAP.md) · [RULES.md](RULES.md) · [MEMORY.md](MEMORY.md) |
 
@@ -21,15 +21,6 @@ milestone** into small tasks with acceptance criteria and status
 ---
 
 ## Current: M0 Foundation
-
-### Phase 4: Technical documentation
-
-| ID | Task | Acceptance criteria | Status |
-|---|---|---|---|
-| T-008 | Create `docs/TEST_PLAN.md` | Unit/API test strategy, hand-written evaluation set format, adversarial security tests (ARCHITECTURE §7.4), PRD metrics referenced not copied | ⬜ To do |
-| T-011 | Create `docs/DEVELOPMENT.md` | Local setup steps for uv/Python 3.12 and Node; commands marked as available from Phase 5 | ⬜ To do |
-| T-012 | Create `docs/SECURITY.md` | Procedures: secret handling, key rotation, reporting issues; links to ARCHITECTURE §7 for design | ⬜ To do |
-| T-013 | Create `.env.example` | All variables from ARCHITECTURE §8, with no values | ⬜ To do |
 
 ### Phase 5: Skeleton
 
@@ -63,6 +54,10 @@ milestone** into small tasks with acceptance criteria and status
 | T-010 | Create `docs/DATA_SOURCES.md`: statuses, entry template, candidates S-001 to S-006 (none approved), sample-document rules | 2026-11-20 |
 | T-006 | Create `docs/DESIGN.md`: document preparation, chunking, embedding format, retrieval, prompt, citations, conversation limits, PII check procedure, "not found" response, chat UI, parameter summary | 2026-11-20 |
 | T-009 | Create `docs/API_SPEC.md`: `GET /api/health`, `POST /api/chat`, error format (no input echoed), limits, rate limit (20/min), no streaming, frontend types | 2026-11-20 |
+| T-008 | Create `docs/TEST_PLAN.md`: test groups (default offline, `integration`, `live`), unit/API/frontend tests, logging canary test, JSONL evaluation set (~40 questions, manual groundedness review), 12 adversarial cases | 2026-11-20 |
+| T-012 | Create `docs/SECURITY.md`: API key handling, leaked-key steps, data incident steps, reporting, dependencies, pre-commit checklist | 2026-11-20 |
+| T-011 | Create `docs/DEVELOPMENT.md`: requirements, Python 3.12 via uv, `.env` setup, planned backend/frontend commands (Phase 5), local addresses, common problems, Claude Code notes | 2026-11-20 |
+| T-013 | Create `.env.example`: all variables from ARCHITECTURE §8; `GEMINI_API_KEY` empty, non-secret settings at their DESIGN §11 starting values, `RAG_MIN_RELEVANCE` and `SUPPORT_URL` empty until decided | 2026-11-21 |
 
 ## Backlog
 
@@ -72,3 +67,6 @@ Unprioritized. Each item is promoted to a task when its milestone starts.
 - Install the GitHub CLI (`gh`) for PR and issue workflows (optional).
 - Pre-commit hooks and a basic GitHub Actions CI workflow.
 - A Claude Code hook to run linters after edits (once tooling exists).
+- An automatic secret scanner (for example gitleaks) that blocks commits containing
+  keys, possibly as part of the pre-commit hooks.
+- Owner: enable GitHub Dependabot alerts ([SECURITY §5](SECURITY.md#5-dependencies)).
