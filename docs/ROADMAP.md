@@ -26,9 +26,9 @@ Documentation and project setup only. No application logic.
 
 | Phase | Deliverables | Status |
 |---|---|---|
-| 1. Repository hygiene | Cleaned `.gitignore`, `.editorconfig`, shared/local Claude Code settings | ✅ Complete (awaiting commit) |
-| 2. Core documentation | `docs/PRD.md`, `docs/ARCHITECTURE.md`, `docs/ROADMAP.md`, expanded `README.md` | ✅ Complete (awaiting commit) |
-| 3. Working agreements | `CLAUDE.md`, `docs/RULES.md`, `docs/TASKS.md`, `docs/MEMORY.md` | ✅ Complete (awaiting commit) |
+| 1. Repository hygiene | Cleaned `.gitignore`, `.editorconfig`, shared/local Claude Code settings | ✅ Complete |
+| 2. Core documentation | `docs/PRD.md`, `docs/ARCHITECTURE.md`, `docs/ROADMAP.md`, expanded `README.md` | ✅ Complete |
+| 3. Working agreements | `CLAUDE.md`, `docs/RULES.md`, `docs/TASKS.md`, `docs/MEMORY.md` | ✅ Complete |
 | 4. Technical docs | `docs/DESIGN.md`, `docs/DECISIONS.md`, `docs/TEST_PLAN.md`, `docs/API_SPEC.md`, `docs/DATA_SOURCES.md` (source register), `docs/DEVELOPMENT.md`, `docs/SECURITY.md`, `.env.example` | ⬜ Planned |
 | 5. Skeleton | `backend/`, `frontend/`, `data/` folders; `pyproject.toml` (uv, Python 3.12), `.python-version`; frontend scaffold config | ⬜ Planned |
 

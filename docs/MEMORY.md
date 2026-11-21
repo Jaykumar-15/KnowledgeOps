@@ -23,16 +23,19 @@ starting a new session.
 | | |
 |---|---|
 | **Milestone** | M0: Foundation |
-| **Phase** | Phases 1–3 complete, awaiting commit |
+| **Phase** | Phases 1–3 complete and committed; Phase 4 not started |
 | **Application code** | None yet |
-| **Uncommitted work** | Phases 1–3 (see T-004 in [TASKS.md](TASKS.md)) |
-| **Next step** | Owner commits Phases 1–3 as two commits (T-004), then Phase 4 (technical docs) |
+| **Uncommitted work** | None |
+| **Next step** | Phase 4 (technical docs), starting with T-005 |
 | **Blocking M1** | Source approval and usage permissions (T-021) |
 
 ## Progress Log
 
 ### 2026-11-20
 
+- **Phases 1–3 committed and pushed to `main` (T-004):** `1fc09ed` chore: repository
+  hygiene; `9bb2186` docs: core documentation and working agreements. All 7 Mermaid
+  diagrams (README 1, ARCHITECTURE 5, ROADMAP 1) checked on GitHub and render correctly.
 - **Final audit fixes applied; Phases 1–3 complete, awaiting commit:**
   - README, PRD, and ARCHITECTURE now agree with RULES R4: private student records
     and PII are permanently prohibited (narrow R4 exception only), and restricted or
@@ -89,5 +92,5 @@ starting a new session.
   `cat .env`). They are a safeguard only.
 - **Gemini model names change.** Never hard-code them from memory; verify against
   official docs (T-005) and keep them in configuration.
-- **Mermaid diagrams haven't been rendered locally.** Check them on GitHub after the
-  first push.
+- **Mermaid diagrams aren't rendered locally** (no preview tool installed). GitHub is
+  the reference renderer: check new or changed diagrams there after pushing.

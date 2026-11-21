@@ -22,12 +22,6 @@ milestone** into small tasks with acceptance criteria and status
 
 ## Current: M0 Foundation
 
-### Phase 3: Working agreements
-
-| ID | Task | Acceptance criteria | Status |
-|---|---|---|---|
-| T-004 | Commit Phases 1–3 as two commits: (1) repository hygiene: `.gitignore`, `.editorconfig`, `.claude/settings.json`; (2) core documentation and working agreements: `README.md`, `CLAUDE.md`, `docs/` | Done by the owner (or on explicit request). `.claude/settings.local.json` and `.env` files are not included. Two commits instead of one per phase, because later phases edited earlier phases' files. | ⬜ To do (owner) |
-
 ### Phase 4: Technical documentation
 
 | ID | Task | Acceptance criteria | Status |
@@ -65,9 +59,10 @@ milestone** into small tasks with acceptance criteria and status
 
 | ID | Task | Completed |
 |---|---|---|
-| T-001 | Phase 1: Repository hygiene (`.gitignore`, `.editorconfig`, Claude Code settings) | 2026-11-20 (complete, awaiting commit) |
-| T-002 | Phase 2: Core documentation (PRD, ARCHITECTURE, ROADMAP, README), including v0.2 revisions | 2026-11-20 (complete, awaiting commit) |
-| T-003 | Phase 3: Working agreements (`CLAUDE.md`, `docs/RULES.md`, `docs/TASKS.md`, `docs/MEMORY.md`), including the R4/R11 and session-start updates and the final audit fixes | 2026-11-20 (complete, awaiting commit) |
+| T-001 | Phase 1: Repository hygiene (`.gitignore`, `.editorconfig`, Claude Code settings) | 2026-11-20 |
+| T-002 | Phase 2: Core documentation (PRD, ARCHITECTURE, ROADMAP, README), including v0.2 revisions | 2026-11-20 |
+| T-003 | Phase 3: Working agreements (`CLAUDE.md`, `docs/RULES.md`, `docs/TASKS.md`, `docs/MEMORY.md`), including the R4/R11 and session-start updates and the final audit fixes | 2026-11-20 |
+| T-004 | Commit Phases 1–3 as two commits: `1fc09ed` (repository hygiene) and `9bb2186` (core documentation and working agreements) | 2026-11-20 |
 
 ## Backlog
 
