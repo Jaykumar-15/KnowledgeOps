@@ -1,0 +1,207 @@
+# API Specification
+
+| | |
+|---|---|
+| **Status** | Draft v0.1 (Phase 4, T-009) |
+| **Last updated** | 2026-11-20 |
+| **Related docs** | [ARCHITECTURE.md](ARCHITECTURE.md) · [DESIGN.md](DESIGN.md) · [RULES.md](RULES.md) |
+
+The contract between the frontend (React) and the backend (FastAPI). The backend's
+Pydantic models and the frontend's TypeScript types must match this document
+([RULES §5](RULES.md#5-python-backend), [RULES §6](RULES.md#6-typescript--react-frontend)).
+A change to the API updates this document in the same change
+([RULES §2.3](RULES.md#2-documentation-first)).
+
+---
+
+## 1. General Rules
+
+| Topic | Rule |
+|---|---|
+| Base path | `/api`. No version number in the MVP: frontend and backend are in the same repository and change together. |
+| Format | JSON in and out (`Content-Type: application/json`). Text is UTF-8. |
+| Request ID | Every response has an `X-Request-ID` header, and JSON bodies include `request_id`. It lets a problem be traced **without logging content** ([ARCHITECTURE §7.5](ARCHITECTURE.md#75-logging-and-privacy-mvp-default)). |
+| Authentication | None in the MVP: all content is public. Sign-in comes in M5 ([ROADMAP](ROADMAP.md#m5-roles-and-access-control-post-mvp)). |
+| CORS | Only the origins in `CORS_ALLOWED_ORIGINS`; only `GET` and `POST`; no credentials (no cookies). |
+| Streaming | **None in the MVP.** The answer is returned in one response, so citations are checked before the user sees anything ([DESIGN §6](DESIGN.md#6-citations-and-response-status)). |
+| Privacy | Responses, including errors, never echo the question or history back. Request and response bodies are never logged ([RULES R5](RULES.md#1-non-negotiable-rules)). |
+
+## 2. `GET /api/health`
+
+Checks that the server is running. It does **not** call Gemini (no cost) and reveals no
+configuration.
+
+**Response `200`:**
+
+```json
+{ "status": "ok" }
+```
+
+## 3. `POST /api/chat`
+
+Answers one question, using optional conversation history from the current browser
+session ([ARCHITECTURE §4.1](ARCHITECTURE.md#41-session-only-conversation-context-mvp)).
+
+### 3.1 Request
+
+```json
+{
+  "question": "How do I reset my password?",
+  "history": [
+    { "role": "user", "content": "How do I sign in to Microsoft 365?" },
+    { "role": "assistant", "content": "1. Go to the sign-in page ... [1]" }
+  ]
+}
+```
+
+| Field | Type | Rules |
+|---|---|---|
+| `question` | string | Required. 1 to 1,000 characters after trimming leading and trailing spaces (`CHAT_MAX_QUESTION_CHARS`). |
+| `history` | array of turns | Optional; defaults to `[]`. At most 6 turns (`CHAT_MAX_HISTORY_TURNS`) and 6,000 characters in total across all `content` values (`CHAT_MAX_HISTORY_CHARS`). Oldest first. |
+| `history[].role` | string | `"user"` or `"assistant"` only. Any other value (including `"system"`) is rejected. |
+| `history[].content` | string | Required, not empty. |
+
+- Unknown fields anywhere in the body are rejected.
+- History is untrusted input: it gives conversational context only, is never cited, and
+  never affects authorization ([DESIGN §5](DESIGN.md#5-prompt)).
+- The request body may be at most **32 KB**.
+
+### 3.2 Response `200`
+
+**Answered:**
+
+```json
+{
+  "status": "answered",
+  "answer": "1. Open the password reset page.\n2. Follow the steps to verify your account. [1]",
+  "sources": [
+    { "title": "Reset your password", "url": "https://example.invalid/reset-password" }
+  ],
+  "support_url": null,
+  "request_id": "6f1c2a9e-4b7d-4c1a-9a53-2d8e0f6b1c47"
+}
+```
+
+**Not found:**
+
+```json
+{
+  "status": "not_found",
+  "answer": "I couldn't find this in the approved university documentation. Please check the official university resources or contact the relevant support team.",
+  "sources": [],
+  "support_url": null,
+  "request_id": "0b9d4e1f-2c3a-4f6b-8e7d-5a1c9b2e3f40"
+}
+```
+
+(The URLs and IDs above are placeholders.)
+
+| Field | Type | Meaning |
+|---|---|---|
+| `status` | `"answered"` \| `"not_found"` | Outcome ([DESIGN §6](DESIGN.md#6-citations-and-response-status)). |
+| `answer` | string | For `answered`: the answer as simple Markdown with `[n]` citations. For `not_found`: the fixed message ([DESIGN §9](DESIGN.md#9-not-found-response)). The frontend renders it safely ([DESIGN §10.3](DESIGN.md#103-rendering-and-accessibility)). |
+| `sources` | array | Cited documents, in order of first citation. Empty for `not_found`. |
+| `sources[].title` | string | Document title from chunk metadata. |
+| `sources[].url` | string \| null | Source link from chunk metadata (never from model text). `null` if the source has no public link; the frontend then shows the title without a link. |
+| `support_url` | string \| null | Official support link (`SUPPORT_URL`), included only for `not_found`; `null` until the university provides one. |
+| `request_id` | string | Same value as the `X-Request-ID` header. |
+
+## 4. Errors
+
+All errors, on every endpoint, use one format:
+
+```json
+{
+  "error": {
+    "code": "validation_error",
+    "message": "The question is too long.",
+    "details": [{ "field": "question", "reason": "too_long" }],
+    "request_id": "3e7a1d2c-9b4f-4e6a-8c1d-7f2b5a9e0d13"
+  }
+}
+```
+
+| Field | Meaning |
+|---|---|
+| `code` | Machine-readable error code (table below). |
+| `message` | Short, user-safe text. No technical details, stack traces, or input values. |
+| `details` | Optional; only for `validation_error`. Names the field and the reason, **never the value**. |
+| `request_id` | For tracing. |
+
+| HTTP | `code` | When |
+|---|---|---|
+| 404 | `endpoint_not_found` | Unknown path |
+| 405 | `method_not_allowed` | Wrong HTTP method |
+| 413 | `request_too_large` | Body larger than 32 KB |
+| 415 | `unsupported_media_type` | Body is not `application/json` |
+| 422 | `validation_error` | Input breaks a rule in §3.1 |
+| 429 | `rate_limited` | Rate limit exceeded (§5); includes a `Retry-After` header in seconds |
+| 500 | `internal_error` | Unexpected server error |
+| 502 | `upstream_error` | Gemini returned an error or a blocked response |
+| 504 | `upstream_timeout` | Gemini did not respond within 30 seconds |
+
+**Validation reasons** (`details[].reason`): `missing`, `empty`, `too_long`,
+`invalid_type`, `invalid_role`, `too_many_turns`, `history_too_long`,
+`unexpected_field`.
+
+> **Implementation note:** FastAPI's default validation errors include the submitted
+> input values. They must be replaced with this format, so a rejected question is never
+> echoed back or logged.
+
+## 5. Rate Limiting
+
+| Topic | Rule |
+|---|---|
+| Limit | **20 requests per minute per client** on `POST /api/chat` (`CHAT_RATE_LIMIT_PER_MINUTE`). `GET /api/health` is not limited. |
+| Client | Identified by IP address, used only in memory for counting. |
+| Storage | In memory only. Counts are never written to disk or logged, and reset when the server restarts. |
+| When exceeded | `429 rate_limited` with `Retry-After`. The frontend shows "Too many requests. Please wait a moment." |
+
+Rate limiting protects the Gemini quota and budget
+([PRD §9](PRD.md#9-non-functional-requirements), Cost). Behaviour behind a proxy (which
+address identifies the client) is decided with hosting
+([PRD Open Question 5](PRD.md#12-open-questions)).
+
+## 6. Frontend Types
+
+The single API client module ([RULES §6](RULES.md#6-typescript--react-frontend)) uses
+these types:
+
+```typescript
+type Role = "user" | "assistant";
+
+interface HistoryTurn {
+  role: Role;
+  content: string;
+}
+
+interface ChatRequest {
+  question: string;
+  history?: HistoryTurn[];
+}
+
+interface Source {
+  title: string;
+  url: string | null;
+}
+
+interface ChatResponse {
+  status: "answered" | "not_found";
+  answer: string;
+  sources: Source[];
+  support_url: string | null;
+  request_id: string;
+}
+
+interface ApiError {
+  error: {
+    code: string;
+    message: string;
+    details?: { field: string; reason: string }[];
+    request_id: string;
+  };
+}
+```
+
+Responses are treated as `unknown` and checked before use, as required by TypeScript
+strict mode with no `any`.

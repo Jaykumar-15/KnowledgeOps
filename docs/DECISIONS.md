@@ -1,0 +1,253 @@
+# Decisions
+
+| | |
+|---|---|
+| **Status** | Living document (created in Phase 4, T-007) |
+| **Last updated** | 2026-11-20 |
+| **Related docs** | [ARCHITECTURE.md](ARCHITECTURE.md) · [PRD.md](PRD.md) · [RULES.md](RULES.md) · [TASKS.md](TASKS.md) |
+
+The project's decision log. Each entry records **why** a significant or hard-to-reverse
+choice was made ([RULES §2.4](RULES.md#2-documentation-first)). The design itself stays
+in its owning document; entries link to it instead of repeating it.
+
+**Rules for this file:**
+- IDs (`D-001`, `D-002`, …) are permanent and never reused.
+- Entries are not rewritten after they are accepted. To change a decision, add a new
+  entry and mark the old one **Superseded by D-xxx**.
+- **Statuses:** Proposed (recommended, owner may still change it) · Accepted ·
+  Superseded · Rejected.
+- Facts that can change (model names, SDK versions, terms) list their sources and the
+  date they were checked.
+
+---
+
+## Index
+
+| ID | Decision | Status |
+|---|---|---|
+| [D-001](#d-001-python-312-managed-by-uv) | Python 3.12 managed by uv | Accepted |
+| [D-002](#d-002-chromadb-in-embedded-persistent-mode) | ChromaDB in embedded persistent mode | Accepted |
+| [D-003](#d-003-google-genai-sdk) | `google-genai` SDK | Accepted |
+| [D-004](#d-004-chat-model-gemini-38-flash) | Chat model `gemini-3.8-flash` | Proposed |
+| [D-005](#d-005-embedding-model-gemini-embedding-2-at-768-dimensions) | Embedding model `gemini-embedding-2` at 768 dimensions | Proposed |
+| [D-006](#d-006-chunking-strategy) | Chunking strategy | Accepted |
+| [D-007](#d-007-ingestion-is-a-cli-not-an-api-endpoint) | Ingestion is a CLI, not an API endpoint | Accepted |
+| [D-008](#d-008-stateless-server-chat-history-in-browser-memory-only) | Stateless server; chat history in browser memory only | Accepted |
+| [D-009](#d-009-authorization-by-metadata-filter-at-retrieval-time) | Authorization by metadata filter at retrieval time | Accepted |
+| [D-010](#d-010-no-question-or-answer-content-in-logs) | No question or answer content in logs | Accepted |
+| [D-011](#d-011-source-approval-and-usage-permissions-before-ingestion) | Source approval and usage permissions before ingestion | Accepted |
+
+**Not yet decided** (no entry until the owner decides): Gemini API tier for real users
+(T-022, [PRD Open Question 9](PRD.md#12-open-questions)), whether question logging is
+ever allowed (T-022, Open Question 6), and the minimum-age requirement (Open
+Question 10).
+
+---
+
+## D-001: Python 3.12 managed by uv
+
+**Date:** 2026-11-20 · **Status:** Accepted (owner)
+
+- **Context:** The backend needs a fixed Python version. The development machine's
+  system Python is 3.14 and must not be modified.
+- **Decision:** Python 3.12, pinned with `.python-version` and managed by `uv`, which
+  also manages dependencies (`pyproject.toml`, `uv.lock`).
+- **Alternatives:** The system Python 3.14 (newer than what some libraries support, and
+  shared with the OS); pip + venv (no lock file by default).
+- **Consequences:** Every contributor installs uv. The system Python stays untouched
+  ([RULES §5](RULES.md#5-python-backend)).
+
+## D-002: ChromaDB in embedded persistent mode
+
+**Date:** 2026-11-20 · **Status:** Accepted (owner's chosen stack)
+
+- **Context:** The MVP needs a vector store for a small corpus of help articles, run
+  locally.
+- **Decision:** ChromaDB in embedded persistent mode, stored in `chroma_db/`
+  (git-ignored; [ARCHITECTURE §6](ARCHITECTURE.md#6-planned-repository-layout)).
+- **Alternatives:** A hosted vector database (extra service, cost, and data leaves the
+  machine); PostgreSQL with pgvector (more setup than the MVP needs).
+- **Consequences:** No separate database server. Embedded mode suits a single process;
+  production hosting may need client/server mode or another store, which would be a
+  new decision ([ARCHITECTURE §9](ARCHITECTURE.md#9-deployment)). Only provider modules
+  import `chromadb` ([RULES §5](RULES.md#5-python-backend)).
+
+## D-003: `google-genai` SDK
+
+**Date:** 2026-11-20 · **Status:** Accepted (verified in T-005)
+
+- **Context:** The backend calls Gemini for generation and embeddings.
+- **Decision:** Use the `google-genai` Python SDK (`from google import genai`). The API
+  key is read by the typed settings object and **passed explicitly** to
+  `genai.Client(api_key=...)`.
+- **Facts checked on 2026-11-20:**
+  - Latest version 3.6.1 (released 2026-11-18); requires Python ≥3.11, so 3.12 is
+    supported.
+  - The legacy `google-generativeai` library has been deprecated since 2025-11-30 and is
+    not actively maintained.
+  - If both `GEMINI_API_KEY` and `GOOGLE_API_KEY` are set, the SDK uses
+    `GOOGLE_API_KEY`. Passing the key explicitly avoids a stray variable overriding it.
+  - The PyPI page still advises pinning below 3.0.0, which conflicts with the current
+    3.x release. The version constraint is decided when dependencies are added (T-014).
+- **Alternatives:** `google-generativeai` (deprecated); calling the REST API directly
+  (more code to maintain).
+- **Consequences:** Only provider modules import `google-genai`. Unit tests mock it
+  ([RULES §8](RULES.md#8-testing-and-definition-of-done)).
+- **Sources:** <https://pypi.org/project/google-genai/> ·
+  <https://aistudio.google.com/docs/libraries> ·
+  <https://aistudio.google.com/docs/migrate> ·
+  <https://googleapis.github.io/python-genai/> (the `ai.google.dev/gemini-api/docs/...`
+  pages redirect to `aistudio.google.com/docs/...`).
+
+## D-004: Chat model `gemini-3.8-flash`
+
+**Date:** 2026-11-20 · **Status:** Proposed (owner may change it)
+
+- **Context:** Answers are generated from retrieved help-article text. The task needs
+  good instruction following and grounding, low latency, and low cost, more than deep
+  reasoning.
+- **Decision:** `gemini-3.8-flash`, a stable (GA) model, set through
+  `GEMINI_CHAT_MODEL` ([ARCHITECTURE §8](ARCHITECTURE.md#8-configuration-planned-environment-variables)).
+  Only stable models are used, never preview or experimental ones.
+- **Facts checked on 2026-11-20:**
+  - `gemini-3.8-flash`: GA 2026-09-02, described as "our most intelligent Flash model";
+    input limit 1,048,576 tokens, output limit 65,536 tokens.
+  - `temperature`, `top_p`, and `top_k` have been deprecated since 2026-07-21, so the
+    design must not rely on them.
+  - Deprecated models can be routed automatically to a newer model (for example
+    `gemini-2.5-flash` from 2026-12-01), which changes behaviour without a code change.
+- **Alternatives:**
+  - `gemini-3.5-flash-lite`: cheaper and faster; a fallback if cost matters more than
+    quality.
+  - `gemini-4-carbon`, `gemini-4-neon`, `gemini-4-argon`: newer and more capable, but
+    more expensive than the MVP needs.
+  - `gemini-4-hydrogen`: newest (GA 2026-11-12); its tier relative to Flash was not
+    clear from the docs.
+  - 2.x models: shut down or deprecated.
+- **Consequences:** Changing the chat model is a configuration change, but it needs
+  the evaluation set to be re-run (M4) and a new entry here. The same applies when a
+  deprecation notice affects the configured model.
+- **Sources:** <https://aistudio.google.com/docs/models> ·
+  <https://aistudio.google.com/docs/models/gemini-3.8-flash> ·
+  <https://aistudio.google.com/docs/deprecations> ·
+  <https://aistudio.google.com/docs/changelog>
+
+## D-005: Embedding model `gemini-embedding-2` at 768 dimensions
+
+**Date:** 2026-11-20 · **Status:** Proposed (owner may change it)
+
+- **Context:** Chunks and questions are embedded with the same model so they can be
+  compared. Vectors from different models or sizes can't be mixed.
+- **Decision:** `gemini-embedding-2`, set through `GEMINI_EMBEDDING_MODEL`, with an
+  output dimensionality of **768**.
+- **Facts checked on 2026-11-20:**
+  - GA since 2026-04-22, with no shutdown date announced. Default output is 3072
+    dimensions; 768 and 1536 are recommended smaller sizes, and the model normalizes
+    reduced vectors automatically.
+  - **No `task_type` field.** The task is written into the input text instead, for
+    example `title: {title} | text: {content}` for documents and
+    `task: search result | query: {content}` for questions.
+  - Maximum input is 8,192 tokens.
+  - *To re-check before implementation* (these came from a summary of a truncated
+    page): the supported dimension range (128–3072) and that longer input is silently
+    truncated.
+- **Alternatives:**
+  - `gemini-embedding-001`: older, shuts down on 2028-05-14, uses `task_type`.
+  - 1536 or 3072 dimensions: more storage and slower search for little expected gain
+    on a small corpus. Can be revisited in M4 with the evaluation set.
+- **Consequences:**
+  - The exact input prefixes for documents and questions are defined in `DESIGN.md`
+    (T-006).
+  - Chunks must stay well below 8,192 tokens (D-006).
+  - The model name and dimension should be stored with the ChromaDB collection, so a
+    mismatch is detected instead of silently mixing vectors.
+  - Changing the model or dimension requires **re-embedding the whole corpus** and a
+    new entry here.
+- **Sources:** <https://aistudio.google.com/docs/embeddings> ·
+  <https://aistudio.google.com/docs/deprecations>
+
+## D-006: Chunking strategy
+
+**Date:** 2026-11-20 · **Status:** Accepted (owner, with the parameters in T-006)
+
+- **Context:** Retrieval quality depends on how documents are split. Help articles are
+  usually short and organized by headings.
+- **Decision:** Split by heading or section first, then by a size limit with overlap
+  ([ARCHITECTURE §3](ARCHITECTURE.md#3-document-ingestion-workflow)). Each chunk keeps its
+  article title and source URL for citations. The parameters (target ~400 tokens,
+  maximum ~800, overlap ~60, `chunking_version` 1) are in
+  [DESIGN §2](DESIGN.md#2-chunking) and tuned in M4.
+- **Alternatives:** Fixed-size chunks only (cut through steps and headings); whole
+  articles as single chunks (weaker retrieval for long articles).
+- **Consequences:** Changing chunking parameters requires re-ingesting the corpus.
+
+## D-007: Ingestion is a CLI, not an API endpoint
+
+**Date:** 2026-11-20 · **Status:** Accepted (approved architecture)
+
+- **Context:** Ingestion is run occasionally by the project owner, not by users.
+- **Decision:** Ingestion is a command-line tool in the backend. The API has no
+  ingestion endpoint in the MVP.
+- **Alternatives:** An admin API endpoint or UI (needs authentication and adds attack
+  surface; listed as a future idea in [ROADMAP](ROADMAP.md#future-ideas-unprioritized)).
+- **Consequences:** Only someone with access to the machine and the source files can
+  change the knowledge base.
+
+## D-008: Stateless server; chat history in browser memory only
+
+**Date:** 2026-11-20 · **Status:** Accepted (owner)
+
+- **Context:** Follow-up questions need recent conversation context, but storing
+  conversations creates privacy obligations.
+- **Decision:** The server stores no conversations. History lives only in React
+  component state and clears on refresh, tab close, or "New conversation". It is sent
+  with each request and treated as untrusted
+  ([ARCHITECTURE §4.1](ARCHITECTURE.md#41-session-only-conversation-context-mvp)).
+- **Alternatives:** Server-side sessions or a database (privacy approval needed);
+  `localStorage` (history persists on shared computers).
+- **Consequences:** No conversation data to protect or delete on the server. History
+  is lost on refresh. History size is limited per request (`CHAT_MAX_HISTORY_TURNS`).
+
+## D-009: Authorization by metadata filter at retrieval time
+
+**Date:** 2026-11-20 · **Status:** Accepted (approved architecture)
+
+- **Context:** Some documents may be restricted in the future (M5). The model must
+  never see text the user isn't allowed to read.
+- **Decision:** Every chunk has an `access_level`. Retrieval filters on the user's
+  allowed levels **before** anything is sent to the model. The MVP has only `public`
+  ([ARCHITECTURE §7.1](ARCHITECTURE.md#71-data-authorization)).
+- **Alternatives:** Telling the model in the prompt what not to reveal (unreliable;
+  prompt injection can bypass it); filtering after generation (too late).
+- **Consequences:** Role-based access in M5 only needs a role → `access_level` mapping
+  ([ARCHITECTURE §7.2](ARCHITECTURE.md#72-future-role-based-access-m5-not-in-mvp)).
+
+## D-010: No question or answer content in logs
+
+**Date:** 2026-11-20 · **Status:** Accepted (owner)
+
+- **Context:** Questions may contain personal information, and no privacy approval
+  exists for storing them.
+- **Decision:** Logs contain metadata only (for example timing, status, counts). No
+  question, answer, history, or prompt content
+  ([RULES R5](RULES.md#1-non-negotiable-rules),
+  [ARCHITECTURE §7.5](ARCHITECTURE.md#75-logging-and-privacy-mvp-default)).
+- **Alternatives:** Logging questions for quality evaluation (needs privacy approval:
+  T-022, [PRD Open Question 6](PRD.md#12-open-questions)).
+- **Consequences:** Quality is measured with a hand-written evaluation set, not real
+  user questions. Changing this needs privacy approval and a new entry that supersedes
+  this one.
+
+## D-011: Source approval and usage permissions before ingestion
+
+**Date:** 2026-11-20 · **Status:** Accepted (owner)
+
+- **Context:** University content belongs to the university. Public accessibility is
+  not permission to collect, store, embed, or reuse it in AI-generated answers.
+- **Decision:** A source is ingested only when it has a complete entry in the source
+  register (`docs/DATA_SOURCES.md`, T-010) with recorded approval and usage permissions
+  ([RULES R3](RULES.md#1-non-negotiable-rules),
+  [PRD §5](PRD.md#5-knowledge-sources)).
+- **Alternatives:** Ingesting public pages without approval (rejected by the owner).
+- **Consequences:** M1 with real data is blocked until approval is obtained (T-021).
+  Development and testing use hand-written sample documents until then.

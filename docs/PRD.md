@@ -234,3 +234,7 @@ Target values are **proposed** and will be confirmed once a baseline exists.
 9. **Third-party processing:** Which Gemini API terms or tier are acceptable for sending
    user questions and university content to Google (data use and retention can differ
    between tiers)?
+10. **Minimum age:** The Gemini API Additional Terms (checked 2026-11-20) require that
+    API clients are not directed at, or likely to be accessed by, people under 18.
+    Could anyone under 18 (for example, dual-enrollment students) use the assistant,
+    and if so, what is required?

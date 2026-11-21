@@ -145,8 +145,8 @@ sequenceDiagram
   vector query**, so unauthorized chunks never reach the prompt. In the MVP,
   `allowed_access_levels = ["public"]` for every user.
 - **Conversation context:** Session-only and held in the browser; see §4.1.
-- **Response shape (proposed):** `{ status, answer, sources: [{title, url}], request_id }`.
-  The exact contract will be defined in `docs/API_SPEC.md` (Phase 4).
+- **Response shape:** `{ status, answer, sources: [{title, url}], support_url, request_id }`.
+  The full contract, including errors and limits, is in [API_SPEC.md](API_SPEC.md).
 
 ### 4.1 Session-only conversation context (MVP)
 
@@ -302,6 +302,13 @@ article or hidden text).
 | `CORS_ALLOWED_ORIGINS` | Allowed frontend origin(s) |
 | `CHAT_MAX_QUESTION_CHARS` | Maximum question length |
 | `CHAT_MAX_HISTORY_TURNS` | Maximum conversation turns accepted per request |
+| `CHAT_MAX_HISTORY_CHARS` | Maximum total characters of history accepted per request |
+| `GEMINI_EMBEDDING_DIM` | Embedding output dimension (must match the stored collection) |
+| `RAG_MAX_OUTPUT_TOKENS` | Maximum length of a generated answer |
+| `SUPPORT_URL` | Official support link shown with "not found" responses (empty until provided) |
+| `CHAT_RATE_LIMIT_PER_MINUTE` | Maximum chat requests per client per minute (see `docs/API_SPEC.md` §5) |
+
+Starting values for these settings are in `docs/DESIGN.md` §11.
 
 These will be documented in `.env.example` in Phase 4. Names may still change.
 

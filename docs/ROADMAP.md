@@ -29,7 +29,7 @@ Documentation and project setup only. No application logic.
 | 1. Repository hygiene | Cleaned `.gitignore`, `.editorconfig`, shared/local Claude Code settings | ✅ Complete |
 | 2. Core documentation | `docs/PRD.md`, `docs/ARCHITECTURE.md`, `docs/ROADMAP.md`, expanded `README.md` | ✅ Complete |
 | 3. Working agreements | `CLAUDE.md`, `docs/RULES.md`, `docs/TASKS.md`, `docs/MEMORY.md` | ✅ Complete |
-| 4. Technical docs | `docs/DESIGN.md`, `docs/DECISIONS.md`, `docs/TEST_PLAN.md`, `docs/API_SPEC.md`, `docs/DATA_SOURCES.md` (source register), `docs/DEVELOPMENT.md`, `docs/SECURITY.md`, `.env.example` | ⬜ Planned |
+| 4. Technical docs | `docs/DESIGN.md`, `docs/DECISIONS.md`, `docs/TEST_PLAN.md`, `docs/API_SPEC.md`, `docs/DATA_SOURCES.md` (source register), `docs/DEVELOPMENT.md`, `docs/SECURITY.md`, `.env.example` | 🟡 In progress |
 | 5. Skeleton | `backend/`, `frontend/`, `data/` folders; `pyproject.toml` (uv, Python 3.12), `.python-version`; frontend scaffold config | ⬜ Planned |
 
 **Exit criteria:** All docs reviewed. The repo installs cleanly with no app logic.

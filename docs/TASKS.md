@@ -26,12 +26,7 @@ milestone** into small tasks with acceptance criteria and status
 
 | ID | Task | Acceptance criteria | Status |
 |---|---|---|---|
-| T-005 | Verify current Gemini generation/embedding model names and the `google-genai` SDK | Facts checked against official Google docs, with sources noted; input to T-007 | ⬜ To do |
-| T-006 | Create `docs/DESIGN.md` | Chunking, retrieval (top-k, threshold, follow-up query method), prompt templates, conversation limits, PII check and content-level removal/retention procedure (RULES R4, ARCHITECTURE §3), UI/UX; no repeat of ARCHITECTURE content | ⬜ To do |
-| T-007 | Create `docs/DECISIONS.md` | Template plus initial entries for the 8 decisions in [ARCHITECTURE §10](ARCHITECTURE.md#10-decisions-to-record-in-decisionsmd-phase-4) | ⬜ To do |
 | T-008 | Create `docs/TEST_PLAN.md` | Unit/API test strategy, hand-written evaluation set format, adversarial security tests (ARCHITECTURE §7.4), PRD metrics referenced not copied | ⬜ To do |
-| T-009 | Create `docs/API_SPEC.md` | `POST /api/chat` and health endpoint contracts, error format, request limits | ⬜ To do |
-| T-010 | Create `docs/DATA_SOURCES.md` | Source register template with approval and usage-permission fields; no source marked approved without real approval | ⬜ To do |
 | T-011 | Create `docs/DEVELOPMENT.md` | Local setup steps for uv/Python 3.12 and Node; commands marked as available from Phase 5 | ⬜ To do |
 | T-012 | Create `docs/SECURITY.md` | Procedures: secret handling, key rotation, reporting issues; links to ARCHITECTURE §7 for design | ⬜ To do |
 | T-013 | Create `.env.example` | All variables from ARCHITECTURE §8, with no values | ⬜ To do |
@@ -63,6 +58,11 @@ milestone** into small tasks with acceptance criteria and status
 | T-002 | Phase 2: Core documentation (PRD, ARCHITECTURE, ROADMAP, README), including v0.2 revisions | 2026-11-20 |
 | T-003 | Phase 3: Working agreements (`CLAUDE.md`, `docs/RULES.md`, `docs/TASKS.md`, `docs/MEMORY.md`), including the R4/R11 and session-start updates and the final audit fixes | 2026-11-20 |
 | T-004 | Commit Phases 1–3 as two commits: `1fc09ed` (repository hygiene) and `9bb2186` (core documentation and working agreements) | 2026-11-20 |
+| T-005 | Verify current Gemini model names and the `google-genai` SDK against official docs (findings and sources recorded in `DECISIONS.md`, T-007) | 2026-11-20 |
+| T-007 | Create `docs/DECISIONS.md`: format rules and entries D-001 to D-011, covering the 8 decisions in [ARCHITECTURE §10](ARCHITECTURE.md#10-decisions-to-record-in-decisionsmd-phase-4) | 2026-11-20 |
+| T-010 | Create `docs/DATA_SOURCES.md`: statuses, entry template, candidates S-001 to S-006 (none approved), sample-document rules | 2026-11-20 |
+| T-006 | Create `docs/DESIGN.md`: document preparation, chunking, embedding format, retrieval, prompt, citations, conversation limits, PII check procedure, "not found" response, chat UI, parameter summary | 2026-11-20 |
+| T-009 | Create `docs/API_SPEC.md`: `GET /api/health`, `POST /api/chat`, error format (no input echoed), limits, rate limit (20/min), no streaming, frontend types | 2026-11-20 |
 
 ## Backlog
 
