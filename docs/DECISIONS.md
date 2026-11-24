@@ -40,6 +40,7 @@ in its owning document; entries link to it instead of repeating it.
 | [D-013](#d-013-frontend-toolchain-and-version-limits) | Frontend toolchain and version limits | Accepted |
 | [D-014](#d-014-public-sources-may-be-collected-without-approval) | Public sources may be collected without approval | Accepted |
 | [D-015](#d-015-crawler-libraries-httpx-and-beautiful-soup-own-robotstxt-reader) | Crawler libraries: httpx and Beautiful Soup; own robots.txt reader | Accepted |
+| [D-016](#d-016-cleaner-markdownify-article-number-ids-and-portal-categories) | Cleaner: markdownify, article-number IDs, and portal categories | Accepted |
 
 **Not yet decided** (no entry until the owner decides): Gemini API tier for real users
 (T-022, [PRD Open Question 9](PRD.md#12-open-questions)), whether question logging is
@@ -344,3 +345,29 @@ Question 10).
   but unnecessary at this size); `urllib.robotparser` (incorrect for these rules).
 - **Consequences:** `pyproject.toml` lists two runtime dependencies; `uv.lock` is
   updated. The robots.txt reader has its own unit tests.
+
+## D-016: Cleaner: markdownify, article-number IDs, and portal categories
+
+**Date:** 2026-11-24 · **Status:** Accepted (owner, T-025)
+
+- **Context:** The cleaner (T-025) turns crawled article pages into Markdown. The
+  design's `doc_id` (`<category>-<title>`) and its fixed category list (`it`,
+  `accounts-access`, `google-workspace`, `microsoft-365`, `my-westcliff`) were written
+  before the real portal was seen. The portal has 11 top-level categories (Registrar,
+  Financial Aid, International Affairs, …) and every article has a permanent number.
+- **Decision:**
+  - `markdownify` (1.2.4) converts the article HTML to Markdown. It depends only on
+    `beautifulsoup4` (already used, D-015), ships type hints, and handles nested
+    lists and tables, which are easy to get wrong by hand.
+  - `doc_id` is `kb-<article number>` (for example `kb-6632`): it never changes when
+    an article is renamed, and two articles can't clash.
+  - `category` is the slug of the portal's top-level category (`information-technology`,
+    `military-veterans`, …), or `uncategorized`; the full path is kept as
+    `category_path`.
+  - Images are removed: their alt text on the portal is generic.
+- **Alternatives:** A hand-written HTML-to-Markdown converter (more code to get
+  right); `html2text` (GPL-licensed); title-based IDs (change on rename); mapping
+  articles onto the original five categories (most articles don't fit).
+- **Consequences:** DESIGN §1, ARCHITECTURE §3, DATA_SOURCES, and TEST_PLAN examples
+  use the new formats. `doc_id` alone isn't human-readable; the title is stored next
+  to it.

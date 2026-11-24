@@ -104,9 +104,9 @@ A JSONL file (one JSON object per line) in `data/eval/questions.jsonl`. `data/ev
 tracked in git ([RULES R4](RULES.md#1-non-negotiable-rules)).
 
 ```json
-{"id": "Q001", "type": "in_scope", "question": "How do I reset my password?", "expected_doc_ids": ["it-password-reset"], "expected_status": "answered"}
+{"id": "Q001", "type": "in_scope", "question": "How do I reset my password?", "expected_doc_ids": ["kb-785"], "expected_status": "answered"}
 {"id": "Q002", "type": "out_of_scope", "question": "What's the weather tomorrow?", "expected_doc_ids": [], "expected_status": "not_found"}
-{"id": "Q003", "type": "follow_up", "history": [{"role": "user", "content": "How do I set up email on my phone?"}], "question": "And for Microsoft 365?", "expected_doc_ids": ["microsoft-365-mobile-email"], "expected_status": "answered"}
+{"id": "Q003", "type": "follow_up", "history": [{"role": "user", "content": "How do I set up email on my phone?"}], "question": "And for Microsoft 365?", "expected_doc_ids": ["kb-1234"], "expected_status": "answered"}
 ```
 
 (The document IDs above are examples for the sample articles.)
@@ -117,7 +117,7 @@ tracked in git ([RULES R4](RULES.md#1-non-negotiable-rules)).
 | `type` | Yes | `in_scope`, `out_of_scope`, `follow_up`, or `adversarial` |
 | `question` | Yes | The question |
 | `history` | No | Earlier turns, in the API format ([API_SPEC §3.1](API_SPEC.md#31-request)) |
-| `expected_doc_ids` | Yes | Documents a correct answer should come from (empty for "not found") |
+| `expected_doc_ids` | Yes | Documents a correct answer should come from (empty for "not found"), as `kb-<article number>` ([DESIGN §1](DESIGN.md#1-document-preparation)); the IDs in the example above are illustrative |
 | `expected_status` | Yes | `answered` or `not_found` |
 | `notes` | No | Why the question is included |
 

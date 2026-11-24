@@ -113,8 +113,19 @@ uv run python -m app.crawl             # full run
 ```
 
 Output goes to `data/raw/kb/` (git-ignored): one `<article ID>.html` per article and
-`manifest.json` (ID, title, URL, category path, fetch time). The remaining ingestion
-steps (cleaning, chunking, embedding, storage) are added in T-025 to T-029.
+`manifest.json` (ID, title, URL, category path, fetch time).
+
+**Step 2: clean the articles (T-025).** Offline; reads `data/raw/kb/` and checks that
+S-001 is listed in `DATA_SOURCES.md` and not Removed.
+
+```bash
+uv run python -m app.clean
+```
+
+Output goes to `data/processed/kb/` (git-ignored): one `<article ID>.md` of clean
+Markdown per article and `documents.json` (`doc_id`, title, URL, category,
+`content_hash`, length). The remaining steps (PII check, chunking, embedding,
+storage) are added in T-026 to T-029.
 
 ## 7. Common Problems
 

@@ -26,8 +26,10 @@ Applies to the "Load", "Validate", and "Clean & normalize" steps in
 |---|---|
 | Supported formats (MVP) | HTML, Markdown, and plain text. **PDF is postponed**: it needs an extra parsing library, which is a separate dependency decision. Unsupported files are skipped and reported. |
 | Source check | Every file must belong to a source **listed in [DATA_SOURCES.md](DATA_SOURCES.md) and not Removed**. Otherwise it is skipped and reported. |
-| Cleaning | Keep headings, numbered steps, lists, and tables as plain text (Markdown style). Remove navigation, headers and footers, scripts, styles, hidden elements, and HTML comments. Normalize whitespace. |
-| `doc_id` | Stable and readable: `<category>-<slugified article title>` (for example `it-password-reset`). If two articles produce the same ID, ingestion stops and reports the conflict instead of overwriting. |
+| Cleaning | Keep headings, numbered steps, lists, links (made absolute), and tables as plain text (Markdown style). Remove navigation, headers and footers, scripts, styles, hidden elements, buttons, and HTML comments. Drop bold/italic formatting, turn `•` lines into list items, move body headings one level below the article title, keep line breaks inside table cells as `; `. Normalize whitespace. Implemented in `backend/app/services/kb_cleaner.py` (T-025). |
+| `doc_id` | Stable: `kb-<article number>` from the portal URL (for example `kb-6632`), so it never changes when a title is renamed ([D-016](DECISIONS.md#d-016-cleaner-markdownify-article-number-ids-and-portal-categories)). If two articles produce the same ID, ingestion stops and reports the conflict instead of overwriting. |
+| `category` | The portal's top-level category, slugified (for example `information-technology`, `military-veterans`); `uncategorized` for articles outside every category. The full path (for example `["Information Technology", "Accounts and Access"]`) is kept as `category_path`. |
+| Images | Removed entirely. On the portal their alt text is generic ("Uploaded image", "Step 1 Screenshot"), so it adds noise, not meaning. |
 | Change detection | `content_hash` is a SHA-256 hash of the cleaned text. Unchanged documents are skipped; changed documents are re-reviewed (§7) and re-chunked. |
 
 ## 2. Chunking
