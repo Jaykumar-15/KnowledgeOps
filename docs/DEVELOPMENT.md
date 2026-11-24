@@ -2,15 +2,15 @@
 
 | | |
 |---|---|
-| **Status** | Draft v0.1 (Phase 4, T-011) |
-| **Last updated** | 2026-11-20 |
+| **Status** | v0.2 (commands confirmed in Phase 5, T-020) |
+| **Last updated** | 2026-11-23 |
 | **Related docs** | [RULES.md](RULES.md) · [SECURITY.md](SECURITY.md) · [TEST_PLAN.md](TEST_PLAN.md) · [ARCHITECTURE.md](ARCHITECTURE.md) |
 
 How to set up and run AI-university on a development machine.
 
-> **No application code exists yet.** Every command marked **Planned** becomes available
-> in Phase 5 and is confirmed by actually running it in T-020. Until then, only the
-> requirements and the `.env` setup in §1–§2 apply.
+> **Commands confirmed on 2026-11-23 (T-020)** by running them on the project skeleton.
+> The only exception is the API server, which becomes available in M2. There is no
+> application logic yet.
 
 ---
 
@@ -53,34 +53,37 @@ uninstall the system Python** ([RULES §5](RULES.md#5-python-backend),
 
 `.env` is git-ignored. Check `git status` to make sure it never appears there.
 
-## 3. Backend (Planned: available from Phase 5)
+## 3. Backend
 
 Run from the `backend/` folder.
 
-| Task | Command (planned) |
+| Task | Command |
 |---|---|
 | Install dependencies | `uv sync` |
-| Run the API server (port 8000, auto-reload) | `uv run uvicorn <app module>:app --reload --port 8000` |
+| Run the API server (port 8000, auto-reload) | `uv run uvicorn app.main:app --reload --port 8000` (**available from M2**) |
 | Run the default tests (offline, no API key needed) | `uv run pytest` |
 | Run `integration` tests (real ChromaDB in a temporary folder) | `uv run pytest -m integration` |
 | Run `live` tests (**real Gemini calls, costs money**, manual only) | `uv run pytest -m live` |
 | Lint | `uv run ruff check .` |
 | Format | `uv run ruff format .` |
 
-- The app module path and the type checker are decided in Phase 5.
+- Type checks: `uv run mypy .` (strict mode, [D-012](DECISIONS.md#d-012-backend-dev-tools-dependencies-added-when-first-used)).
+- Backend code lives in `backend/app/` (layers: `api/`, `services/`, `providers/`,
+  `core/`); tests live in `backend/tests/`. `app/main.py` is written in M2.
 - Test groups are explained in [TEST_PLAN §2](TEST_PLAN.md#2-test-groups).
 
-## 4. Frontend (Planned: available from Phase 5)
+## 4. Frontend
 
 Run from the `frontend/` folder.
 
-| Task | Command (planned) |
+| Task | Command |
 |---|---|
 | Install dependencies (from the lock file) | `npm ci` |
 | Run the dev server (port 5173) | `npm run dev` |
 | Run tests | `npm test` |
 | Lint | `npm run lint` |
-| Build for production | `npm run build` |
+| Format (write / check only) | `npm run format` / `npm run format:check` |
+| Build for production (type check + build) | `npm run build` |
 
 ## 5. Default Local Addresses
 
@@ -108,12 +111,30 @@ only on the hand-written sample articles.
 | Wrong Python version | Run `uv run python --version`. It should print 3.12.x. If not, run `uv python install 3.12` and check the `.python-version` file. |
 | `.env` appears in `git status` | Stop. Don't commit. `.gitignore` should exclude it; check that the file is named exactly `.env`. |
 
-## 8. Working with Claude Code
+## 8. VS Code
+
+- When you open the project, VS Code suggests the recommended extensions
+  (`.vscode/extensions.json`): Python, Ruff, mypy, ESLint, Prettier, Tailwind CSS, and
+  EditorConfig.
+- `.vscode/settings.json` uses the backend's Python 3.12 environment
+  (`backend/.venv`), formats Python with Ruff and frontend files with Prettier on save,
+  and uses the project's TypeScript version (accept VS Code's prompt to allow it).
+- Prettier only runs where a Prettier config exists (`frontend/`), so docs aren't
+  reformatted. Other `.vscode/` files (for example `launch.json`) stay personal and
+  git-ignored.
+
+## 9. Working with Claude Code
 
 - [CLAUDE.md](../CLAUDE.md) holds the session workflow and imports the project rules
   ([RULES.md](RULES.md)), so they load in every session.
 - `.claude/settings.json` (shared) contains deny rules for reading `.env` files and for
   `git push` and `git config`. They are a safeguard, not a security boundary.
+- The same file **allows** the check commands without a prompt: `uv run pytest`,
+  `uv run pytest -m integration`, `uv run ruff check .`, `uv run ruff format --check .`,
+  `uv run mypy .`, `npm test`, `npm run lint`, `npm run build`, and
+  `npm run format:check`. Commands that change files, install packages, start servers,
+  or call Gemini (`pytest -m live`) still ask first. Rules are exact (no wildcards), so
+  `uv run pytest -m live` is never allowed by accident.
 - `.claude/settings.local.json` and `CLAUDE.local.md` are personal and git-ignored.
 - Workflow for every change: propose → approve → implement → verify → record → stop
   ([RULES §3](RULES.md#3-small-task-workflow)). The owner commits and pushes

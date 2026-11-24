@@ -3,7 +3,7 @@
 | | |
 |---|---|
 | **Status** | Living document |
-| **Last updated** | 2026-11-21 |
+| **Last updated** | 2026-11-23 |
 | **Related docs** | [TASKS.md](TASKS.md) · [ROADMAP.md](ROADMAP.md) · [RULES.md](RULES.md) |
 
 Shared, version-controlled memory of **ongoing project progress**: where things stand,
@@ -22,15 +22,40 @@ starting a new session.
 
 | | |
 |---|---|
-| **Milestone** | M0: Foundation |
-| **Phase** | Phases 1–4 complete and committed; Phase 5 (skeleton) not started |
-| **Application code** | None yet |
-| **Uncommitted work** | None |
-| **Next step** | Phase 5 (skeleton), after owner approval |
+| **Milestone** | M0: Foundation (complete) |
+| **Phase** | Phases 1–5 complete; Phase 5 awaiting owner review and commit |
+| **Application code** | Skeleton only: config, empty backend packages, placeholder frontend page; no application logic |
+| **Uncommitted work** | T-017, T-014, T-015, Phase 5: T-014 to T-020 (`data/` placeholders, `backend/`, `frontend/`, `.vscode/`, `.claude/settings.json`, docs updates): awaiting owner review and commit |
+| **Next step** | Owner commits Phase 5. Then M1 (ingestion), which needs source approval (T-021) or starts on hand-written sample documents; or the parked Services Portal question |
 | **Parked** | Collecting Westcliff Services Portal content: on hold until Phases 4–5 are done; needs approval first (RULES R3, T-021) |
 | **Blocking M1** | Source approval and usage permissions (T-021) |
 
 ## Progress Log
+
+### 2026-11-23
+
+- **T-020 done; Phase 5 and M0 complete (awaiting commit):** commands added to
+  CLAUDE.md and README Getting Started; DEVELOPMENT §3–§4 confirmed. Every command was
+  run, including `uv sync`, `npm ci`, and `npm run dev` (page served, then stopped).
+  The API server command is marked "from M2" (no FastAPI or `main.py` yet).
+- **T-018 done:** 9 exact allow rules (check commands only) added to
+  `.claude/settings.json`; deny rules unchanged. `pytest -m live`, format-writing,
+  install, and server commands still need approval.
+- **T-019 done:** `.vscode/extensions.json` and `.vscode/settings.json` (shared). Owner
+  approved format on save and adding the mypy extension.
+- **T-016 done:** `frontend/` config written by hand (no `create-vite` demo code):
+  Vite 8, React 19.3, TypeScript 6.0.3 strict, Tailwind 4, ESLint 10, Prettier 3,
+  Vitest 5 + jsdom 29. Placeholder page and one test. Build, test, lint, and format
+  check pass; `npm install` reported 0 vulnerabilities (D-013).
+- **T-015 done:** `backend/app/` with empty layer packages (`api`, `services`,
+  `providers`, `core`) and `backend/tests/` (one import test, `fixtures/`). Owner
+  approved the app module path `app.main:app`. pytest 5 passed; mypy, Ruff clean.
+- **T-014 done:** Python 3.12.16 installed through uv (system Python 3.14.4 unchanged).
+  `backend/pyproject.toml` has dev tools only (Ruff 0.17.6, pytest 9.2.0, mypy 2.4.1
+  strict); runtime libraries are added when first used (D-012). Owner confirmed 3.12
+  over 3.11. `uv run pytest` exits 5 ("no tests collected") until tests exist.
+- **T-017 done:** `data/raw/.gitkeep` and `data/processed/.gitkeep` tracked; other
+  files in those folders are still ignored.
 
 ### 2026-11-21
 
@@ -142,5 +167,10 @@ starting a new session.
   set. Pass the key explicitly from the settings object.
 - **`gemini-embedding-2` has no `task_type`;** the task goes in the input text as a
   prefix. Changing the embedding model or dimension requires re-embedding everything.
+- **Newest isn't always compatible.** TypeScript 7 isn't supported by
+  `typescript-eslint` yet, and jsdom 30+ needs Node 24.15+ (we have 24.13.1). Check
+  peer dependencies and `engines` with `npm view` before upgrading (D-013).
+- **`npm ls` shows a few "extraneous" `@emnapi`/`@napi-rs` packages.** They are
+  optional WebAssembly fallbacks pulled in by Tailwind's native engine; harmless.
 - **Mermaid diagrams aren't rendered locally** (no preview tool installed). GitHub is
   the reference renderer: check new or changed diagrams there after pushing.

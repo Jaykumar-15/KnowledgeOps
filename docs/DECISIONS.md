@@ -3,7 +3,7 @@
 | | |
 |---|---|
 | **Status** | Living document (created in Phase 4, T-007) |
-| **Last updated** | 2026-11-20 |
+| **Last updated** | 2026-11-23 |
 | **Related docs** | [ARCHITECTURE.md](ARCHITECTURE.md) · [PRD.md](PRD.md) · [RULES.md](RULES.md) · [TASKS.md](TASKS.md) |
 
 The project's decision log. Each entry records **why** a significant or hard-to-reverse
@@ -36,6 +36,8 @@ in its owning document; entries link to it instead of repeating it.
 | [D-009](#d-009-authorization-by-metadata-filter-at-retrieval-time) | Authorization by metadata filter at retrieval time | Accepted |
 | [D-010](#d-010-no-question-or-answer-content-in-logs) | No question or answer content in logs | Accepted |
 | [D-011](#d-011-source-approval-and-usage-permissions-before-ingestion) | Source approval and usage permissions before ingestion | Accepted |
+| [D-012](#d-012-backend-dev-tools-dependencies-added-when-first-used) | Backend dev tools; dependencies added when first used | Accepted |
+| [D-013](#d-013-frontend-toolchain-and-version-limits) | Frontend toolchain and version limits | Accepted |
 
 **Not yet decided** (no entry until the owner decides): Gemini API tier for real users
 (T-022, [PRD Open Question 9](PRD.md#12-open-questions)), whether question logging is
@@ -251,3 +253,44 @@ Question 10).
 - **Alternatives:** Ingesting public pages without approval (rejected by the owner).
 - **Consequences:** M1 with real data is blocked until approval is obtained (T-021).
   Development and testing use hand-written sample documents until then.
+
+## D-012: Backend dev tools; dependencies added when first used
+
+**Date:** 2026-11-23 · **Status:** Accepted (owner, T-014)
+
+- **Context:** Phase 5 creates the backend project, but no application code exists
+  yet. RULES §7 requires every dependency to be justified, and RULES §8 requires type
+  checks.
+- **Decision:** The backend starts with **development tools only**: Ruff (lint and
+  format), pytest (tests), and **mypy in strict mode** (type checks). Runtime libraries
+  are added in the milestone whose code first uses them: `google-genai` and `chromadb`
+  in M1; FastAPI, Uvicorn, and pydantic-settings in M2. The backend is pinned to Python
+  3.12 (`backend/.python-version`, `requires-python = ">=3.12,<3.13"`).
+- **Alternatives:** Pyright as the type checker (needs Node.js in the Python
+  toolchain); adding all runtime libraries now (unused code in the lock file,
+  dependencies not justified by any code yet).
+- **Consequences:** `pyproject.toml` stays small, and each runtime library is
+  justified in the task that adds it. Python 3.11 would also meet `google-genai`'s
+  minimum, but 3.12 was kept as the stable, well-supported choice (D-001).
+
+## D-013: Frontend toolchain and version limits
+
+**Date:** 2026-11-23 · **Status:** Accepted (owner, T-016)
+
+- **Context:** The frontend needs a build tool, strict TypeScript, Tailwind, lint,
+  format, and test tooling (RULES §6). Versions were checked on the npm registry on
+  2026-11-23. Development uses Node 24.13.1.
+- **Decision:** Vite 8 with `@vitejs/plugin-react`, React 19.3, Tailwind CSS 4 (through
+  `@tailwindcss/vite`, no config file), ESLint 10 with `typescript-eslint` (strict),
+  React Hooks and React Refresh rules, Prettier 3 (88-character lines, with
+  `eslint-config-prettier`), and Vitest 5 with jsdom and Testing Library. Config files
+  are hand-written; the `create-vite` template was not used because it adds demo code.
+  Two version limits:
+  - **TypeScript stays on 6.0.x** (`~6.0.3`): `typescript-eslint` 8.74 supports
+    TypeScript `<6.1.0`, so TypeScript 7 can't be linted yet.
+  - **jsdom stays on 29** (`^29.1.1`): jsdom 30 and later need Node `^24.15.0`.
+- **Alternatives:** The `create-vite` template (demo code to remove); happy-dom instead
+  of jsdom (less complete browser emulation); upgrading Node to lift the jsdom limit
+  (not needed yet).
+- **Consequences:** Revisit TypeScript 7 when `typescript-eslint` supports it, and
+  jsdom 30+ after a Node upgrade. `package-lock.json` is committed.

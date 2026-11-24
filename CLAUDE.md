@@ -11,8 +11,9 @@ It uses FastAPI (Python 3.12), Google Gemini + Gemini embeddings, ChromaDB, and 
 React + TypeScript + Tailwind frontend. Product scope: `docs/PRD.md`. System design:
 `docs/ARCHITECTURE.md`.
 
-**Current stage:** Milestone M0 (Foundation): documentation and setup only. **No
-application code exists yet.** The current phase and tasks are in `docs/TASKS.md`.
+**Current stage:** Milestone M0 (Foundation) complete: documentation plus the project
+skeleton (config, empty backend packages, placeholder frontend page). **No application
+logic exists yet.** The current phase and tasks are in `docs/TASKS.md`.
 
 ## Project rules (always loaded)
 
@@ -41,8 +42,27 @@ application code exists yet.** The current phase and tasks are in `docs/TASKS.md
 
 ## Commands
 
-No runnable commands exist yet. Backend (uv) and frontend (npm) commands will be added
-here in Phase 5 and documented fully in `docs/DEVELOPMENT.md`.
+Full list and details: [docs/DEVELOPMENT.md](docs/DEVELOPMENT.md) §3–§4.
+
+```bash
+# Backend (run from backend/)
+uv sync                      # install from uv.lock
+uv run pytest                # default tests (offline)
+uv run ruff check .          # lint
+uv run ruff format .         # format (check only: --check)
+uv run mypy .                # type check (strict)
+
+# Frontend (run from frontend/)
+npm ci                       # install from package-lock.json
+npm run dev                  # dev server on http://localhost:5173
+npm test                     # Vitest
+npm run lint                 # ESLint
+npm run format               # Prettier (check only: npm run format:check)
+npm run build                # type check + production build
+```
+
+- Never run `uv run pytest -m live` without the owner's approval: it calls Gemini and
+  costs money.
 
 - Python: use `uv` with the project-pinned Python 3.12. Never modify or uninstall the
   system Python.
@@ -51,7 +71,8 @@ here in Phase 5 and documented fully in `docs/DEVELOPMENT.md`.
 ## Claude Code settings
 
 - `.claude/settings.json` (shared, committed): deny rules for `.env` reads,
-  `git push`, and `git config`. These are an extra safeguard, **not** a security
+  `git push`, and `git config`, plus exact allow rules for the test/lint/build check
+  commands ([DEVELOPMENT §9](docs/DEVELOPMENT.md#9-working-with-claude-code)). These are an extra safeguard, **not** a security
   boundary (ARCHITECTURE §7.3).
 - `.claude/settings.local.json` (personal, git-ignored): machine-specific permissions.
 - `CLAUDE.local.md` (personal, git-ignored): optional private notes.

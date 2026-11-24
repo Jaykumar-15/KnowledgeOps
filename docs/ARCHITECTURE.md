@@ -190,6 +190,8 @@ flowchart TD
 ```
 AI-university/
 ├── backend/            # FastAPI app + ingestion CLI (Python 3.12, uv)
+│   ├── app/            # api/, services/, providers/, core/ (§5)
+│   └── tests/          # pytest tests; fixtures/ holds fictional sample documents
 ├── frontend/           # React + TypeScript + Tailwind (Vite)
 ├── docs/               # PRD, architecture, roadmap, design, decisions, specs
 ├── data/
@@ -201,7 +203,8 @@ AI-university/
 └── README.md
 ```
 
-The folders are created in Phase 5 (skeleton). They don't exist yet.
+The folders are created in Phase 5 (skeleton): `data/` in T-017, `backend/` in T-014
+and T-015, `frontend/` in T-016. `chroma_db/` is created by ingestion (M1).
 
 ## 7. Security and Data Authorization
 

@@ -3,7 +3,7 @@
 | | |
 |---|---|
 | **Status** | Living document |
-| **Last updated** | 2026-11-21 |
+| **Last updated** | 2026-11-23 |
 | **Current milestone** | M0: Foundation ([ROADMAP.md](ROADMAP.md)) |
 | **Related docs** | [ROADMAP.md](ROADMAP.md) · [RULES.md](RULES.md) · [MEMORY.md](MEMORY.md) |
 
@@ -24,15 +24,8 @@ milestone** into small tasks with acceptance criteria and status
 
 ### Phase 5: Skeleton
 
-| ID | Task | Acceptance criteria | Status |
-|---|---|---|---|
-| T-014 | Add `.python-version` (3.12) and backend `pyproject.toml` (uv) | `uv sync` works with Python 3.12; system Python untouched | ⬜ To do |
-| T-015 | Create the backend folder skeleton | Layers from ARCHITECTURE §5 as empty packages; no logic | ⬜ To do |
-| T-016 | Create the frontend scaffold config | Vite + React + TS strict + Tailwind + ESLint/Prettier/Vitest configured; no app logic | ⬜ To do |
-| T-017 | Add `data/raw/.gitkeep` and `data/processed/.gitkeep` | Placeholders tracked; contents still ignored | ⬜ To do |
-| T-018 | Add shared allow rules for test/lint commands to `.claude/settings.json` | Only project commands; deny rules unchanged | ⬜ To do |
-| T-019 | Add `.vscode/extensions.json` and `.vscode/settings.json` | Recommended extensions (Python, Ruff, ESLint, Prettier, Tailwind, EditorConfig) | ⬜ To do |
-| T-020 | Add commands to `CLAUDE.md` and `README.md` Getting Started | Commands match DEVELOPMENT.md and actually run | ⬜ To do |
+All Phase 5 tasks are done (see **Done**). **M0 is complete.** M1 tasks are broken down
+when M1 starts; M1 with real data is blocked by T-021.
 
 ### Owner actions and external dependencies
 
@@ -58,6 +51,13 @@ milestone** into small tasks with acceptance criteria and status
 | T-012 | Create `docs/SECURITY.md`: API key handling, leaked-key steps, data incident steps, reporting, dependencies, pre-commit checklist | 2026-11-20 |
 | T-011 | Create `docs/DEVELOPMENT.md`: requirements, Python 3.12 via uv, `.env` setup, planned backend/frontend commands (Phase 5), local addresses, common problems, Claude Code notes | 2026-11-20 |
 | T-013 | Create `.env.example`: all variables from ARCHITECTURE §8; `GEMINI_API_KEY` empty, non-secret settings at their DESIGN §11 starting values, `RAG_MIN_RELEVANCE` and `SUPPORT_URL` empty until decided | 2026-11-21 |
+| T-017 | Add `data/raw/.gitkeep` and `data/processed/.gitkeep`: placeholders tracked, other contents still ignored (checked with `git check-ignore`) | 2026-11-23 |
+| T-014 | Python 3.12.16 installed through uv; `backend/.python-version` and `backend/pyproject.toml` (Ruff, pytest test groups, mypy strict; dev tools only, D-012); `backend/uv.lock` created; `uv sync --locked` passes; system Python untouched | 2026-11-23 |
+| T-015 | Backend skeleton: `backend/app/` with empty `api/`, `services/`, `providers/`, `core/` packages; `backend/tests/` with one import test and `fixtures/`; app module path `app.main:app`; pytest, mypy, and Ruff pass | 2026-11-23 |
+| T-016 | Frontend scaffold: hand-written Vite 8 + React 19 + TypeScript 6.0 (strict) + Tailwind 4 + ESLint 10 + Prettier + Vitest 5 config, placeholder page with one test; `package-lock.json` created; build, test, lint, and format check pass (D-013) | 2026-11-23 |
+| T-019 | `.vscode/extensions.json` (Python, Ruff, mypy, ESLint, Prettier, Tailwind, EditorConfig) and `.vscode/settings.json` (backend interpreter, format on save, Prettier only where configured, workspace TypeScript) | 2026-11-23 |
+| T-018 | Shared allow rules in `.claude/settings.json` for 9 exact check commands (pytest, integration tests, Ruff check, format check, mypy, npm test/lint/build/format:check); deny rules unchanged (compared); each command run | 2026-11-23 |
+| T-020 | Commands in `CLAUDE.md` and README Getting Started; DEVELOPMENT §3–§4 no longer "planned". All commands run: `uv sync`, `npm ci`, `npm run dev` (page served on 5173, then stopped), `pytest -m live` (0 tests, no Gemini call), all checks. API server marked "from M2". **Phase 5 and M0 complete.** | 2026-11-23 |
 
 ## Backlog
 

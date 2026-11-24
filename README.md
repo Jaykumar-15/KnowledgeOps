@@ -1,8 +1,8 @@
 # AI-university
 AI-powered university knowledge assistant built with Python, Gemini, RAG, ChromaDB, FastAPI, and React.
 
-> **Status:** 🚧 Foundation phase (documentation-first). There is no application code yet.
-> See the [Roadmap](docs/ROADMAP.md).
+> **Status:** 🚧 Foundation (M0) complete: documentation and project skeleton are ready.
+> There is no application logic yet. See the [Roadmap](docs/ROADMAP.md).
 
 ## What It Does
 
@@ -55,12 +55,12 @@ Each topic has one owning document, so information isn't duplicated.
 | [docs/DEVELOPMENT.md](docs/DEVELOPMENT.md) | Local setup and commands | ✅ Created (Phase 4) |
 | [docs/SECURITY.md](docs/SECURITY.md) | Security procedures (design stays in ARCHITECTURE.md) | ✅ Created (Phase 4) |
 
-## Project Structure (planned)
+## Project Structure
 
 ```
 AI-university/
-├── backend/        # FastAPI app + ingestion CLI         (Phase 5)
-├── frontend/       # React + TypeScript + Tailwind       (Phase 5)
+├── backend/        # FastAPI app + ingestion CLI (Python 3.12, uv)
+├── frontend/       # React + TypeScript + Tailwind (Vite)
 ├── docs/           # Project documentation
 ├── data/           # raw/ and processed/ git-ignored; eval/ fixtures tracked
 └── README.md
@@ -69,14 +69,35 @@ AI-university/
 ## Prerequisites
 
 - Python **3.12**, managed with [uv](https://docs.astral.sh/uv/) (pinned through
-  `.python-version`, added in Phase 5)
+  `backend/.python-version`)
 - Node.js (current LTS) and npm
 - A Google Gemini API key (kept in a local `.env` file, **never committed**)
 
 ## Getting Started
 
-Setup and run instructions will be added once the project skeleton exists
-(Phase 5, see [Roadmap](docs/ROADMAP.md)).
+Full instructions and troubleshooting: [docs/DEVELOPMENT.md](docs/DEVELOPMENT.md).
+
+```bash
+# 1. Python 3.12 through uv (leaves the system Python alone)
+uv python install 3.12
+
+# 2. Local settings: add your own Gemini key to .env (never commit it)
+cp .env.example .env
+
+# 3. Backend
+cd backend
+uv sync
+uv run pytest
+cd ..
+
+# 4. Frontend
+cd frontend
+npm ci
+npm run dev        # http://localhost:5173
+```
+
+The API server (`uv run uvicorn app.main:app --reload --port 8000`) becomes available
+in M2.
 
 ## Data and Privacy
 

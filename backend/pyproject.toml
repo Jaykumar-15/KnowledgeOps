@@ -1,0 +1,47 @@
+# Backend project settings. Commands: docs/DEVELOPMENT.md §3. Rules: docs/RULES.md §5.
+# Runtime libraries are added in the milestone that first uses them (DECISIONS D-012).
+
+[project]
+name = "ai-university-backend"
+version = "0.1.0"
+description = "AI-university backend: FastAPI API and ingestion CLI"
+requires-python = ">=3.12,<3.13"
+dependencies = []
+
+[dependency-groups]
+dev = [
+    "mypy>=2.4.1",
+    "pytest>=9.2.0",
+    "ruff>=0.17.6",
+]
+
+# --- Ruff: lint and format (RULES §5) ----------------------------------------
+[tool.ruff]
+line-length = 88
+target-version = "py312"
+
+[tool.ruff.lint]
+# E/W: style errors, F: real bugs (undefined names, unused imports), I: import order,
+# B: likely bugs, UP: modern Python syntax, S: security checks.
+select = ["E", "W", "F", "I", "B", "UP", "S"]
+
+[tool.ruff.lint.per-file-ignores]
+# Tests use plain assert statements.
+"tests/**" = ["S101"]
+
+# --- pytest: test groups (TEST_PLAN §2) ---------------------------------------
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+# Lets tests import the `app` package from backend/.
+pythonpath = ["."]
+# Default run skips integration and live tests; select them with -m.
+addopts = "--strict-markers -m 'not integration and not live'"
+markers = [
+    "integration: uses a real ChromaDB in a temporary folder",
+    "live: makes real Gemini API calls (costs money, manual only)",
+]
+
+# --- mypy: type checks (RULES §5, §8) -----------------------------------------
+[tool.mypy]
+python_version = "3.12"
+strict = true
