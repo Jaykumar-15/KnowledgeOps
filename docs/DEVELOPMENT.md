@@ -98,9 +98,23 @@ For local development, `CORS_ALLOWED_ORIGINS` is set to the frontend address
 ## 6. Ingestion (Planned: available from M1)
 
 Ingestion is a command-line tool, not an API endpoint
-([D-007](DECISIONS.md#d-007-ingestion-is-a-cli-not-an-api-endpoint)). Its command is
-added in M1. It runs on sources listed in [DATA_SOURCES.md](DATA_SOURCES.md); unit tests
-use the hand-written sample articles.
+([D-007](DECISIONS.md#d-007-ingestion-is-a-cli-not-an-api-endpoint)). It runs on
+sources listed in [DATA_SOURCES.md](DATA_SOURCES.md); unit tests use the hand-written
+sample articles.
+
+**Step 1: download the Services Portal knowledge base (S-001, T-024).** Run from
+`backend/`. It needs internet access, follows `robots.txt`, and waits at least
+5 seconds between requests, so a full run takes a while. It can be stopped with
+Ctrl+C and resumed: articles already saved are skipped.
+
+```bash
+uv run python -m app.crawl --limit 5   # test run: 5 new articles
+uv run python -m app.crawl             # full run
+```
+
+Output goes to `data/raw/kb/` (git-ignored): one `<article ID>.html` per article and
+`manifest.json` (ID, title, URL, category path, fetch time). The remaining ingestion
+steps (cleaning, chunking, embedding, storage) are added in T-025 to T-029.
 
 ## 7. Common Problems
 

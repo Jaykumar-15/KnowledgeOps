@@ -43,7 +43,7 @@ restricted content) still applies.
 
 | ID | Source | Category | Status |
 |---|---|---|---|
-| S-001 | Westcliff Services Portal Knowledge Base | Several (see S-002 to S-006) | Candidate |
+| S-001 | Westcliff Services Portal Knowledge Base | Several (see S-002 to S-006) | Collected |
 | S-002 | Information Technology articles | `it` | Candidate |
 | S-003 | Accounts and Access documentation | `accounts-access` | Candidate |
 | S-004 | Google Workspace documentation | `google-workspace` | Candidate |
@@ -93,7 +93,7 @@ Copy this block for each source into [§4](#4-source-entries).
 
 ### S-001: Westcliff Services Portal Knowledge Base
 
-**Status:** Candidate · **Last reviewed:** 2026-11-23
+**Status:** Collected · **Last reviewed:** 2026-11-24
 
 **Source**
 - Location: `https://services.westcliff.edu/TDClient/48/Portal/KB/`
@@ -107,7 +107,12 @@ Copy this block for each source into [§4](#4-source-entries).
   everything else, `Crawl-delay: 5`
 - URL patterns: categories `/KB/Category/<ID>/<name>`, articles
   `/KB/Article/<ID>/<title>`
-- Date collected: not yet · Number of documents: Unknown
+- Known limitation: `/KB/PopularArticles` and `/KB/RecentArticles` redirect to the
+  sign-in page, so they are not used. Articles outside every category (for example
+  article 747) are found only if a public page, such as the KB home sidebar, links
+  to them. Any page that redirects (usually to sign-in) is skipped.
+- Date collected: 2026-11-24 · Number of documents: 113 articles (24 pages visited,
+  about 12 minutes; command `uv run python -m app.crawl`, T-024)
 
 **Content check** (RULES R4)
 - Not done yet; runs during ingestion.
@@ -116,6 +121,11 @@ Copy this block for each source into [§4](#4-source-entries).
 - 2026-11-20: Candidate; collection parked until Phases 4–5 were complete.
 - 2026-11-23: Approval requirement removed (D-014); URL patterns and `robots.txt`
   recorded.
+- 2026-11-24: Collected (T-024). Articles per top-level category: Information
+  Technology 24, International Affairs 23, Registrar 17, Alumni Affairs and Career
+  Services 13, Student Services 12, Military / Veterans 7, Student Accounts 6,
+  Student Life 5, Financial Aid 3, Learning Technologies 2, no category 1. The
+  Learning Experience Design (LXD) Team category had no public articles.
 
 ### S-002 to S-006
 

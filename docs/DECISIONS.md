@@ -39,6 +39,7 @@ in its owning document; entries link to it instead of repeating it.
 | [D-012](#d-012-backend-dev-tools-dependencies-added-when-first-used) | Backend dev tools; dependencies added when first used | Accepted |
 | [D-013](#d-013-frontend-toolchain-and-version-limits) | Frontend toolchain and version limits | Accepted |
 | [D-014](#d-014-public-sources-may-be-collected-without-approval) | Public sources may be collected without approval | Accepted |
+| [D-015](#d-015-crawler-libraries-httpx-and-beautiful-soup-own-robotstxt-reader) | Crawler libraries: httpx and Beautiful Soup; own robots.txt reader | Accepted |
 
 **Not yet decided** (no entry until the owner decides): Gemini API tier for real users
 (T-022, [PRD Open Question 9](PRD.md#12-open-questions)), whether question logging is
@@ -321,3 +322,25 @@ Question 10).
   rights from Westcliff University; the portal's terms of use still apply, and the
   owner accepts that risk. T-021 is cancelled. If the university objects, collected
   data is deleted and the source is marked Removed.
+
+## D-015: Crawler libraries: httpx and Beautiful Soup; own robots.txt reader
+
+**Date:** 2026-11-23 · **Status:** Accepted (owner, T-024)
+
+- **Context:** The crawler (T-024) downloads public knowledge-base pages and finds
+  links in them. These are the backend's first runtime dependencies (D-012).
+- **Decision:**
+  - `httpx` (0.28.1) for HTTP: timeouts and a clean client API, and
+    `httpx.MockTransport` lets tests use a fake website with no network. FastAPI's
+    test client also uses it, so it is needed in M2 anyway.
+  - `beautifulsoup4` (4.15.0) to find links and read the breadcrumb; it ships type
+    hints and is reused by the cleaner (T-025).
+  - A small robots.txt reader in `app/services/kb_crawler.py` instead of the
+    standard library's `urllib.robotparser`, which ignores `*` and `$` wildcards and
+    applies the first matching rule instead of the most specific one (RFC 9309).
+    Found by the tests; Westcliff's `robots.txt` uses `*` patterns.
+- **Alternatives:** `requests` (no built-in mock transport, sync only); `urllib`
+  (clumsy timeouts and no test transport); `lxml` or `selectolax` parsers (faster
+  but unnecessary at this size); `urllib.robotparser` (incorrect for these rules).
+- **Consequences:** `pyproject.toml` lists two runtime dependencies; `uv.lock` is
+  updated. The robots.txt reader has its own unit tests.

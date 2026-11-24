@@ -4,7 +4,7 @@
 |---|---|
 | **Status** | Living document |
 | **Last updated** | 2026-11-23 |
-| **Current milestone** | M0: Foundation ([ROADMAP.md](ROADMAP.md)) |
+| **Current milestone** | M1: Document Ingestion ([ROADMAP.md](ROADMAP.md)) |
 | **Related docs** | [ROADMAP.md](ROADMAP.md) · [RULES.md](RULES.md) · [MEMORY.md](MEMORY.md) |
 
 [ROADMAP.md](ROADMAP.md) tracks milestones. This file breaks the **current
@@ -20,12 +20,18 @@ milestone** into small tasks with acceptance criteria and status
 
 ---
 
-## Current: M0 Foundation
+## Current: M1 Document Ingestion
 
-### Phase 5: Skeleton
+M0 is complete (see **Done**). M1 is done one task at a time, with a review after
+each, on the branch `feat/m1-ingestion`. M1 uses real public data (D-014, T-023).
 
-All Phase 5 tasks are done (see **Done**). **M0 is complete.** M1 tasks are broken down
-when M1 starts. M1 can use real public data (D-014, T-023).
+| ID | Task | Acceptance criteria | Status |
+|---|---|---|---|
+| T-025 | Loader and cleaner: HTML → clean Markdown text | Keeps headings, steps, lists, and tables; removes navigation, scripts, hidden elements, and comments; source-register check; `doc_id` and `content_hash` (DESIGN §1); unit tests | ⬜ To do |
+| T-026 | PII check (RULES R4, DESIGN §7) | Flags personal information; holds the document for review rather than ingesting it; permitted professional contacts are not flagged; unit tests | ⬜ To do |
+| T-027 | Chunker with metadata (DESIGN §2) | Splits at headings within the size limits; adds overlap only when a section is split; attaches all chunk metadata with `access_level = public`; unit tests | ⬜ To do |
+| T-028 | Gemini embedding provider (DESIGN §3, D-005) | Batched requests with retries; only `providers/` imports `google-genai`; unit tests use a mock (no API calls); one live test, run only with the owner's approval | ⬜ To do |
+| T-029 | ChromaDB storage, ingest command, and report | Upsert without duplicates; removes documents no longer listed; prints added/updated/skipped; similarity search returns sensible chunks (ROADMAP M1 exit criteria) | ⬜ To do |
 
 ### Owner actions and external dependencies
 
@@ -59,12 +65,13 @@ when M1 starts. M1 can use real public data (D-014, T-023).
 | T-018 | Shared allow rules in `.claude/settings.json` for 9 exact check commands (pytest, integration tests, Ruff check, format check, mypy, npm test/lint/build/format:check); deny rules unchanged (compared); each command run | 2026-11-23 |
 | T-020 | Commands in `CLAUDE.md` and README Getting Started; DEVELOPMENT §3–§4 no longer "planned". All commands run: `uv sync`, `npm ci`, `npm run dev` (page served on 5173, then stopped), `pytest -m live` (0 tests, no Gemini call), all checks. API server marked "from M2". **Phase 5 and M0 complete.** | 2026-11-23 |
 | T-023 | Remove the source-approval requirement: RULES R3 rewritten, D-011 superseded by D-014; PRD, DATA_SOURCES (S-001 URL, URL patterns, `robots.txt`), ARCHITECTURE, ROADMAP, TASKS, MEMORY, plus wording in README, DESIGN, SECURITY, TEST_PLAN, DEVELOPMENT updated. R4, R5, and the no-committing-data rule unchanged | 2026-11-23 |
+| T-024 | Crawler for the public Services Portal KB: `uv run python -m app.crawl [--limit N]`; own RFC 9309 robots.txt reader, ≥5 s delay, redirects (sign-in) skipped, resumable; 17 offline tests (D-015). Full run 2026-11-24: 113 articles in `data/raw/kb/` (S-001 Collected) | 2026-11-24 |
 
 ## Backlog
 
 Unprioritized. Each item is promoted to a task when its milestone starts.
 
-- M1–M4 tasks: broken down when each milestone starts (see ROADMAP).
+- M2–M4 tasks: broken down when each milestone starts (see ROADMAP).
 - Install the GitHub CLI (`gh`) for PR and issue workflows (optional).
 - Pre-commit hooks and a basic GitHub Actions CI workflow.
 - A Claude Code hook to run linters after edits (once tooling exists).

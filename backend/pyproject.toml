@@ -6,7 +6,10 @@ name = "ai-university-backend"
 version = "0.1.0"
 description = "AI-university backend: FastAPI API and ingestion CLI"
 requires-python = ">=3.12,<3.13"
-dependencies = []
+dependencies = [
+    "beautifulsoup4>=4.15.0",
+    "httpx>=0.28.1",
+]
 
 [dependency-groups]
 dev = [

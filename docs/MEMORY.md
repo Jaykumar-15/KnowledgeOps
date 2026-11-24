@@ -22,17 +22,37 @@ starting a new session.
 
 | | |
 |---|---|
-| **Milestone** | M0: Foundation (complete) |
-| **Phase** | Phases 1–5 complete; Phase 5 awaiting owner review and commit |
+| **Milestone** | M1: Document Ingestion (in progress, branch `feat/m1-ingestion`) |
+| **Phase** | M0 (Phases 1–5) complete and committed |
 | **Application code** | Skeleton only: config, empty backend packages, placeholder frontend page; no application logic |
-| **Uncommitted work** | T-017, T-014, T-015, Phase 5: T-014 to T-020 (`data/` placeholders, `backend/`, `frontend/`, `.vscode/`, `.claude/settings.json`, docs updates): awaiting owner review and commit |
-| **Next step** | Owner reviews and commits T-023. Then M1 (ingestion): crawl the public Services Portal KB (S-001) |
+| **Uncommitted work** | M1 task breakdown and T-024 (crawler, tests, D-015, DEVELOPMENT §6) |
+| **Next step** | Owner reviews and commits T-024; then T-025 (loader and cleaner) |
 | **Blocking M1** | Nothing (approval requirement removed, D-014) |
 
 ## Progress Log
 
+### 2026-11-24
+
+- **T-024 done (awaiting commit):** full crawl collected 113 articles (24 pages,
+  ~12 minutes, one connection error retried successfully, no redirects or missing
+  pages). S-001 marked Collected in DATA_SOURCES.
+
 ### 2026-11-23
 
+- **T-024 built (in review):** crawler in `backend/app/services/kb_crawler.py`,
+  command `uv run python -m app.crawl [--limit N]`, 17 offline crawler tests with
+  fictional fixtures. Added `httpx` and `beautifulsoup4` (D-015). Gotcha: Python's
+  `urllib.robotparser` ignores `*` wildcards and uses first-match, so the crawler has
+  its own RFC 9309 robots.txt reader. Checked offline against saved real pages: 11
+  categories, IT has 8 subcategories, breadcrumb gives the category path.
+  `--limit 5` live run OK (5 articles, ~5.5 s apart, ignored by git). Gotcha:
+  `/KB/PopularArticles` and `/KB/RecentArticles` redirect to sign-in (a `curl -I`
+  wrongly showed 200; use a real GET). Using them as start pages crashed the first
+  full run on the 302; they were removed, and redirects are now skipped, never
+  followed. Uncategorized articles are found only via public links (S-001 note).
+- **M1 started:** branch `feat/m1-ingestion` created; M1 split into T-024 to T-029
+  (crawler, cleaner, PII check, chunker, embeddings, storage), done one at a time
+  with a review after each. T-023 committed as `17a0aff`.
 - **T-023 done (awaiting commit): source approval removed.** Owner decided public
   content may be collected without approval: RULES R3 rewritten, D-011 superseded by
   D-014, T-021 cancelled. R4 (no PII, no restricted content, no committing data) and

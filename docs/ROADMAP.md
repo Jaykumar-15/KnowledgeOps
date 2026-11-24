@@ -48,7 +48,7 @@ Knowledge source authorization is resolved, or at least tracked.
 - Idempotent upsert into ChromaDB; removal of documents no longer in the source register
 - Ingestion report and unit tests
 
-**Exit criteria:** A sample set of approved documents can be ingested repeatedly with
+**Exit criteria:** A sample set of documents from registered sources can be ingested repeatedly with
 no duplicates. A manual similarity search returns sensible chunks.
 
 ## M2: RAG Question-Answering API
