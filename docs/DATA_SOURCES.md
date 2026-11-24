@@ -44,14 +44,17 @@ restricted content) still applies.
 | ID | Source | Category | Status |
 |---|---|---|---|
 | S-001 | Westcliff Services Portal Knowledge Base | Several (see S-002 to S-006) | Collected |
-| S-002 | Information Technology articles | `it` | Candidate |
-| S-003 | Accounts and Access documentation | `accounts-access` | Candidate |
-| S-004 | Google Workspace documentation | `google-workspace` | Candidate |
-| S-005 | Microsoft 365 documentation | `microsoft-365` | Candidate |
-| S-006 | My.Westcliff instructions | `my-westcliff` | Candidate |
+| S-002 | Information Technology articles | n/a (see note) | Candidate |
+| S-003 | Accounts and Access documentation | n/a (see note) | Candidate |
+| S-004 | Google Workspace documentation | n/a (see note) | Candidate |
+| S-005 | Microsoft 365 documentation | n/a (see note) | Candidate |
+| S-006 | My.Westcliff instructions | n/a (see note) | Candidate |
 
-Categories match the `category` chunk metadata in
-[ARCHITECTURE §3](ARCHITECTURE.md#chunk-metadata-schema-proposed). How S-001 relates to
+The `category` chunk metadata
+([ARCHITECTURE §3](ARCHITECTURE.md#chunk-metadata-schema-proposed)) is the slug of the
+portal's top-level category, for example `information-technology` or `uncategorized`
+([DESIGN §1](DESIGN.md#1-document-preparation), D-016). The per-source categories first
+proposed for S-002 to S-006 (`it`, `accounts-access`, …) no longer apply. How S-001 relates to
 S-002 to S-006 (one portal or separate sources) is confirmed when S-001 is collected.
 
 ## 3. Entry Template
@@ -67,7 +70,7 @@ Copy this block for each source into [§4](#4-source-entries).
 **Source**
 - Location: <URL>
 - Owning department: <for example, IT Services, or Unknown>
-- Category: <it | accounts-access | google-workspace | microsoft-365 | my-westcliff>
+- Category: <top-level category slug, for example information-technology>
 - Access level: public  (only `public` in the MVP; no sign-in required)
 
 **Collection**

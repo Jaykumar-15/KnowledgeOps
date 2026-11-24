@@ -25,14 +25,22 @@ starting a new session.
 | **Milestone** | M1: Document Ingestion (in progress, branch `feat/m1-ingestion`) |
 | **Phase** | M0 (Phases 1–5) complete and committed |
 | **Application code** | Skeleton only: config, empty backend packages, placeholder frontend page; no application logic |
-| **Uncommitted work** | M1 task breakdown and T-024 (crawler, tests, D-015, DEVELOPMENT §6) |
-| **Next step** | Owner reviews and commits T-024; then T-025 (loader and cleaner) |
+| **Uncommitted work** | T-025 (cleaner) on branch `feat/m1-cleaner` |
+| **Next step** | Owner reviews and commits T-025; then T-026 (PII check) |
 | **Blocking M1** | Nothing (approval requirement removed, D-014) |
 
 ## Progress Log
 
 ### 2026-11-24
 
+- **T-025 done (awaiting commit):** cleaner `backend/app/services/kb_cleaner.py`,
+  command `uv run python -m app.clean`; 113 articles → `data/processed/kb/` (~220K
+  characters, median ~1,250 per article). Added `markdownify` (D-016). `doc_id` is
+  now `kb-<article number>` and `category` the portal's top-level category (DESIGN §1
+  updated). Gotchas: authors bold nearly everything (formatting dropped); image alt
+  text is generic (images dropped); table cells with line breaks need `; `; dropping
+  empty table rows must keep the header row.
+- **T-024 merged to `main`** (PR #1); M1 continues on `feat/m1-cleaner`.
 - **T-024 done (awaiting commit):** full crawl collected 113 articles (24 pages,
   ~12 minutes, one connection error retried successfully, no redirects or missing
   pages). S-001 marked Collected in DATA_SOURCES.

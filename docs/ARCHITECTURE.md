@@ -91,11 +91,11 @@ flowchart TD
 
 | Field | Example | Purpose |
 |---|---|---|
-| `doc_id` | `it-password-reset` | Stable document identifier |
+| `doc_id` | `kb-6632` | Stable document identifier (portal article number, DESIGN §1) |
 | `chunk_index` | `3` | Position within the document |
 | `title` | `"Resetting Your Password"` (illustrative) | Citation display |
 | `source_url` | URL or file path of the original | Citation link |
-| `category` | `it`, `accounts-access`, `google-workspace`, `microsoft-365`, `my-westcliff` | Filtering and analytics |
+| `category` | `information-technology`, `registrar`, `uncategorized` (portal top-level category, DESIGN §1) | Filtering and analytics |
 | `access_level` | `public` | Authorization filter (only `public` in MVP) |
 | `ingested_at` | ISO 8601 timestamp | Freshness |
 | `content_hash` | SHA-256 of the cleaned text | Change detection |
