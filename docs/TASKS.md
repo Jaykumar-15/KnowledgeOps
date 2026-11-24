@@ -25,13 +25,13 @@ milestone** into small tasks with acceptance criteria and status
 ### Phase 5: Skeleton
 
 All Phase 5 tasks are done (see **Done**). **M0 is complete.** M1 tasks are broken down
-when M1 starts; M1 with real data is blocked by T-021.
+when M1 starts. M1 can use real public data (D-014, T-023).
 
 ### Owner actions and external dependencies
 
 | ID | Task | Acceptance criteria | Status |
 |---|---|---|---|
-| T-021 | Obtain source approval and usage permissions (PRD Open Questions 1–2) | Approver identified; permissions recorded in DATA_SOURCES.md. **Blocks M1.** | ⛔ Blocked (university) |
+| T-021 | Obtain source approval and usage permissions (PRD Open Questions 1–2) | Approver identified; permissions recorded in DATA_SOURCES.md. | Cancelled (D-014, 2026-11-23) |
 | T-022 | Privacy decisions: question logging and Gemini API terms (PRD Open Questions 6, 9) | Decision recorded in DECISIONS.md. Not needed for M0. | ⬜ To do (owner) |
 
 ## Done
@@ -58,6 +58,7 @@ when M1 starts; M1 with real data is blocked by T-021.
 | T-019 | `.vscode/extensions.json` (Python, Ruff, mypy, ESLint, Prettier, Tailwind, EditorConfig) and `.vscode/settings.json` (backend interpreter, format on save, Prettier only where configured, workspace TypeScript) | 2026-11-23 |
 | T-018 | Shared allow rules in `.claude/settings.json` for 9 exact check commands (pytest, integration tests, Ruff check, format check, mypy, npm test/lint/build/format:check); deny rules unchanged (compared); each command run | 2026-11-23 |
 | T-020 | Commands in `CLAUDE.md` and README Getting Started; DEVELOPMENT §3–§4 no longer "planned". All commands run: `uv sync`, `npm ci`, `npm run dev` (page served on 5173, then stopped), `pytest -m live` (0 tests, no Gemini call), all checks. API server marked "from M2". **Phase 5 and M0 complete.** | 2026-11-23 |
+| T-023 | Remove the source-approval requirement: RULES R3 rewritten, D-011 superseded by D-014; PRD, DATA_SOURCES (S-001 URL, URL patterns, `robots.txt`), ARCHITECTURE, ROADMAP, TASKS, MEMORY, plus wording in README, DESIGN, SECURITY, TEST_PLAN, DEVELOPMENT updated. R4, R5, and the no-committing-data rule unchanged | 2026-11-23 |
 
 ## Backlog
 

@@ -77,8 +77,8 @@ public corpus.** Role-based access is a planned later feature (see
 
 ### In scope (MVP)
 
-Only Westcliff University documentation that has been **approved for use in this
-project**. Candidate sources:
+Only **publicly accessible** Westcliff University documentation (readable without
+signing in). Candidate sources:
 
 - Westcliff Services Portal Knowledge Base
 - Information Technology articles
@@ -86,22 +86,24 @@ project**. Candidate sources:
 - Google Workspace documentation
 - Microsoft 365 documentation
 - My.Westcliff instructions
-- Other approved university documentation (each new source must be approved and
-  recorded before ingestion)
+- Other public university documentation (each new source is listed in the source
+  register before ingestion)
 
-### Source approval (required before ingestion)
+### Source collection
 
-Being publicly accessible does **not** by itself grant permission to collect, store,
-embed, or reuse university content. Before any source is ingested:
+Public sources may be collected without approval
+([RULES R3](RULES.md#1-non-negotiable-rules),
+[DECISIONS D-014](DECISIONS.md#d-014-public-sources-may-be-collected-without-approval)).
+Before a source is ingested:
 
-1. The source is approved by an authorized person at Westcliff University (see
-   [Open Question 1](#12-open-questions)).
-2. Usage permissions are established: whether the content may be collected (and by
-   which method), stored, embedded, and shown in AI-generated answers.
-3. The approval and its scope are recorded in the source register
-   (`docs/DATA_SOURCES.md`, Phase 4).
+1. Its content is readable without signing in.
+2. The site's `robots.txt` allows the paths collected, and the crawler follows its
+   `Crawl-delay`.
+3. The source is listed in the source register (`docs/DATA_SOURCES.md`) with its
+   location, collection method, and date collected.
 
-A source without a complete register entry is not ingested.
+This project rule does not grant rights from the university; the site's terms of use
+still apply.
 
 ### Prohibited
 
@@ -206,20 +208,23 @@ Target values are **proposed** and will be confirmed once a baseline exists.
 |---|---|
 | Hallucinated or wrong answers | Grounded prompting, relevance threshold, citations, "not found" fallback, evaluation set |
 | Outdated documentation | Ingestion date on each chunk, documented re-ingestion process |
-| Unauthorized content ingested | Source register with recorded approval and usage permissions, review before ingestion, no PII rule |
+| Unauthorized content ingested | Public (no sign-in) content only, source register, review before ingestion, no PII rule |
 | Prompt injection (user input, documents, or chat history) | Layered controls in [ARCHITECTURE.md §7.4](ARCHITECTURE.md#74-llm-security-prompt-injection-and-output-handling): no tools or actions, nothing secret in prompts, delimited untrusted context, server-checked citations, safe rendering |
 | API key exposure | `.env` git-ignored, `.env.example` only, key restricted and rotated if exposed. Claude Code deny rules are an extra safeguard only, not a security boundary ([ARCHITECTURE.md §7.3](ARCHITECTURE.md#73-application-security)) |
 | Gemini API cost or quota | Context limits, rate limiting, configurable models |
-| Unclear source usage rights | Public availability is not permission. No ingestion until approval and usage permissions are recorded |
+| Unclear source usage rights | Public content only, `robots.txt` and `Crawl-delay` followed, sources listed in the register; collected data deleted if the university objects (D-014) |
 | Privacy of user questions | Question content not logged in the MVP. Gemini API data terms reviewed (Open Question 9) |
 
 ## 12. Open Questions
 
 1. **Authorization:** Who at Westcliff University approves knowledge sources and grants
    usage permissions (collection, storage, embedding, reuse in AI-generated answers),
-   and is written approval required?
+   and is written approval required? *Resolved for public content by
+   [D-014](DECISIONS.md#d-014-public-sources-may-be-collected-without-approval) (no
+   approval needed); still open for non-public content (M5).*
 2. **Collection method:** Will documents be provided as files or exported manually, or
    is automated retrieval from the Services Portal allowed? Which terms of use apply?
+   *Resolved by D-014: crawling public pages per `robots.txt` (2026-11-23).*
 3. **Roles:** Which document categories should each user group (Students, Faculty,
    Staff/Admin, Guests) be able to access in the future?
 4. **Identity:** Which identity provider would be used for future sign-in (for example,

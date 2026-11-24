@@ -35,9 +35,10 @@ in its owning document; entries link to it instead of repeating it.
 | [D-008](#d-008-stateless-server-chat-history-in-browser-memory-only) | Stateless server; chat history in browser memory only | Accepted |
 | [D-009](#d-009-authorization-by-metadata-filter-at-retrieval-time) | Authorization by metadata filter at retrieval time | Accepted |
 | [D-010](#d-010-no-question-or-answer-content-in-logs) | No question or answer content in logs | Accepted |
-| [D-011](#d-011-source-approval-and-usage-permissions-before-ingestion) | Source approval and usage permissions before ingestion | Accepted |
+| [D-011](#d-011-source-approval-and-usage-permissions-before-ingestion) | Source approval and usage permissions before ingestion | Superseded by D-014 |
 | [D-012](#d-012-backend-dev-tools-dependencies-added-when-first-used) | Backend dev tools; dependencies added when first used | Accepted |
 | [D-013](#d-013-frontend-toolchain-and-version-limits) | Frontend toolchain and version limits | Accepted |
+| [D-014](#d-014-public-sources-may-be-collected-without-approval) | Public sources may be collected without approval | Accepted |
 
 **Not yet decided** (no entry until the owner decides): Gemini API tier for real users
 (T-022, [PRD Open Question 9](PRD.md#12-open-questions)), whether question logging is
@@ -242,7 +243,8 @@ Question 10).
 
 ## D-011: Source approval and usage permissions before ingestion
 
-**Date:** 2026-11-20 · **Status:** Accepted (owner)
+**Date:** 2026-11-20 · **Status:** Superseded by
+[D-014](#d-014-public-sources-may-be-collected-without-approval) (2026-11-23)
 
 - **Context:** University content belongs to the university. Public accessibility is
   not permission to collect, store, embed, or reuse it in AI-generated answers.
@@ -294,3 +296,28 @@ Question 10).
   (not needed yet).
 - **Consequences:** Revisit TypeScript 7 when `typescript-eslint` supports it, and
   jsdom 30+ after a Node upgrade. `package-lock.json` is committed.
+
+## D-014: Public sources may be collected without approval
+
+**Date:** 2026-11-23 · **Status:** Accepted (owner, T-023) · **Supersedes:**
+[D-011](#d-011-source-approval-and-usage-permissions-before-ingestion)
+
+- **Context:** D-011 required university approval before ingesting any source. No
+  approval has been obtained (T-021), which blocked M1 with real data. The Westcliff
+  Services Portal Knowledge Base (S-001) is readable without signing in, and its
+  `robots.txt` (checked 2026-11-23) allows `/TDClient/*` with `Crawl-delay: 5`. The
+  portal has no public data API, so collection means reading the article HTML pages.
+- **Decision:** Publicly accessible content may be collected without approval
+  ([RULES R3](RULES.md#1-non-negotiable-rules)): only pages readable without signing
+  in, following `robots.txt` and `Crawl-delay`. Each source is listed in
+  `DATA_SOURCES.md` as a record, not as an approval gate.
+- **Unchanged:** No private student records or PII, no restricted or internal-only
+  content, and no committing collected data or the vector store
+  ([RULES R4](RULES.md#1-non-negotiable-rules)).
+- **Alternatives:** Keeping D-011 and waiting for university approval; owner approval
+  of public sources with recorded conditions; a one-off exception for S-001 only (all
+  considered and not chosen by the owner).
+- **Consequences:** M1 can start with real data. This project rule does not grant any
+  rights from Westcliff University; the portal's terms of use still apply, and the
+  owner accepts that risk. T-021 is cancelled. If the university objects, collected
+  data is deleted and the source is marked Removed.

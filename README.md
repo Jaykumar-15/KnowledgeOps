@@ -16,7 +16,7 @@ My.Westcliff help articles.
 - 🚫 Says "I don't know" instead of guessing when the documentation doesn't cover it
 - 🔒 Built for future role-based access to documents
 
-It uses **Retrieval-Augmented Generation (RAG)**. Approved documents are chunked,
+It uses **Retrieval-Augmented Generation (RAG)**. Public documents are chunked,
 embedded with Gemini embeddings, and stored in ChromaDB. For each question, the most
 relevant chunks are retrieved and Google Gemini writes an answer grounded in them.
 
@@ -101,14 +101,14 @@ in M2.
 
 ## Data and Privacy
 
-- Only Westcliff University documentation with **recorded approval and usage
-  permissions** is used. Being publicly accessible is not, by itself, permission to
-  collect, store, embed, or reuse content.
+- Only **publicly accessible** Westcliff University documentation (readable without
+  signing in) is used, collected according to `robots.txt` and listed in the source
+  register ([D-014](docs/DECISIONS.md#d-014-public-sources-may-be-collected-without-approval)).
 - The MVP does not log the content of questions or answers. Conversation history
   exists only in the open browser tab and clears on refresh or tab close.
 - Private student records and personally identifiable information (PII) are **never**
   ingested. The only exception is narrow: officially published professional contact
-  details from approved sources, as defined in
+  details from registered sources, as defined in
   [RULES R4](docs/RULES.md#1-non-negotiable-rules).
 - Restricted or internal-only documents are a separate category. They are not
   ingested unless there is explicit authorization **and** access controls are in place

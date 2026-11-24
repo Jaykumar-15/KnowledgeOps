@@ -51,7 +51,7 @@ Planned location: `backend/tests/`. Sample documents for tests:
 |---|---|---|
 | Cleaning | Navigation, scripts, styles, hidden elements, and HTML comments are removed; headings, lists, and steps are kept | [DESIGN §1](DESIGN.md#1-document-preparation) |
 | `doc_id` and change detection | IDs are stable; duplicate IDs stop ingestion; unchanged `content_hash` is skipped | [DESIGN §1](DESIGN.md#1-document-preparation) |
-| Source check | Files from sources that are not **Approved** are skipped | [DATA_SOURCES](DATA_SOURCES.md) |
+| Source check | Files from sources not listed in the register, or marked **Removed**, are skipped | [DATA_SOURCES](DATA_SOURCES.md) |
 | Chunking | Split by heading; long sections split with overlap; short sections merged; title path added; size limits respected | [DESIGN §2](DESIGN.md#2-chunking) |
 | Embedding input | Document and query prefixes match the specified format | [DESIGN §3](DESIGN.md#3-embedding) |
 | Collection safety check | A mismatch in `embedding_model`, `embedding_dim`, or `chunking_version` stops start-up | [DESIGN §3](DESIGN.md#3-embedding) |

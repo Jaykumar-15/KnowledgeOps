@@ -26,14 +26,21 @@ starting a new session.
 | **Phase** | Phases 1–5 complete; Phase 5 awaiting owner review and commit |
 | **Application code** | Skeleton only: config, empty backend packages, placeholder frontend page; no application logic |
 | **Uncommitted work** | T-017, T-014, T-015, Phase 5: T-014 to T-020 (`data/` placeholders, `backend/`, `frontend/`, `.vscode/`, `.claude/settings.json`, docs updates): awaiting owner review and commit |
-| **Next step** | Owner commits Phase 5. Then M1 (ingestion), which needs source approval (T-021) or starts on hand-written sample documents; or the parked Services Portal question |
-| **Parked** | Collecting Westcliff Services Portal content: on hold until Phases 4–5 are done; needs approval first (RULES R3, T-021) |
-| **Blocking M1** | Source approval and usage permissions (T-021) |
+| **Next step** | Owner reviews and commits T-023. Then M1 (ingestion): crawl the public Services Portal KB (S-001) |
+| **Blocking M1** | Nothing (approval requirement removed, D-014) |
 
 ## Progress Log
 
 ### 2026-11-23
 
+- **T-023 done (awaiting commit): source approval removed.** Owner decided public
+  content may be collected without approval: RULES R3 rewritten, D-011 superseded by
+  D-014, T-021 cancelled. R4 (no PII, no restricted content, no committing data) and
+  R5 unchanged. Services Portal facts recorded in DATA_SOURCES S-001: TeamDynamix
+  portal at `services.westcliff.edu/TDClient/48/Portal/KB/`, readable signed out,
+  `robots.txt` allows `/TDClient/*` with `Crawl-delay: 5`, no public data API (article
+  text is in the HTML), 11 top-level categories with subcategories, articles at
+  `/KB/Article/<ID>/<title>`.
 - **T-020 done; Phase 5 and M0 complete (awaiting commit):** commands added to
   CLAUDE.md and README Getting Started; DEVELOPMENT §3–§4 confirmed. Every command was
   run, including `uv sync`, `npm ci`, and `npm run dev` (page served, then stopped).

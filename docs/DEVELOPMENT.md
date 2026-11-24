@@ -99,8 +99,8 @@ For local development, `CORS_ALLOWED_ORIGINS` is set to the frontend address
 
 Ingestion is a command-line tool, not an API endpoint
 ([D-007](DECISIONS.md#d-007-ingestion-is-a-cli-not-an-api-endpoint)). Its command is
-added in M1. Until a source is Approved in [DATA_SOURCES.md](DATA_SOURCES.md), it runs
-only on the hand-written sample articles.
+added in M1. It runs on sources listed in [DATA_SOURCES.md](DATA_SOURCES.md); unit tests
+use the hand-written sample articles.
 
 ## 7. Common Problems
 

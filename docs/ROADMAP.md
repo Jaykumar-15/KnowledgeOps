@@ -37,10 +37,9 @@ Knowledge source authorization is resolved, or at least tracked.
 
 ## M1: Document Ingestion
 
-**Prerequisite:** At least one knowledge source approved, with usage permissions
-established and recorded in `docs/DATA_SOURCES.md`, and the collection method agreed
-(PRD §5 Source approval; Open Questions 1–2). Public accessibility alone does not
-meet this prerequisite.
+**Prerequisite:** At least one public knowledge source listed in
+`docs/DATA_SOURCES.md`, with its collection method and `robots.txt` check recorded
+(PRD §5 Source collection; DECISIONS D-014).
 
 - Source register check and loader for supported formats
 - Cleaning and normalization (including removal of scripts, hidden text, and HTML comments)

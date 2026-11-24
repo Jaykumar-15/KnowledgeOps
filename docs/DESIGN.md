@@ -25,7 +25,7 @@ Applies to the "Load", "Validate", and "Clean & normalize" steps in
 | Topic | Design |
 |---|---|
 | Supported formats (MVP) | HTML, Markdown, and plain text. **PDF is postponed**: it needs an extra parsing library, which is a separate dependency decision. Unsupported files are skipped and reported. |
-| Source check | Every file must belong to a source with status **Approved** in [DATA_SOURCES.md](DATA_SOURCES.md). Otherwise it is skipped and reported. |
+| Source check | Every file must belong to a source **listed in [DATA_SOURCES.md](DATA_SOURCES.md) and not Removed**. Otherwise it is skipped and reported. |
 | Cleaning | Keep headings, numbered steps, lists, and tables as plain text (Markdown style). Remove navigation, headers and footers, scripts, styles, hidden elements, and HTML comments. Normalize whitespace. |
 | `doc_id` | Stable and readable: `<category>-<slugified article title>` (for example `it-password-reset`). If two articles produce the same ID, ingestion stops and reports the conflict instead of overwriting. |
 | Change detection | `content_hash` is a SHA-256 hash of the cleaned text. Unchanged documents are skipped; changed documents are re-reviewed (§7) and re-chunked. |
@@ -211,7 +211,7 @@ document (by `content_hash`) before chunking.
    - Does it contain private contact details (personal email, personal phone, home
      address)?
    - Are all names and contact details **officially published professional
-     contacts** that are necessary for the service, from an approved source (the R4
+     contacts** that are necessary for the service, from a registered source (the R4
      exception)?
    - Does it contain anything restricted or internal-only?
 

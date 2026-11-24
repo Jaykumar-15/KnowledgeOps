@@ -47,8 +47,9 @@ a screenshot, a chat, a log, or a shared file.
 ## 3. If Personal Data or Unapproved Content Is Ingested
 
 Applies when prohibited personal information ([RULES R4](RULES.md#1-non-negotiable-rules))
-or content from a source that is not Approved in [DATA_SOURCES.md](DATA_SOURCES.md) is
-found in the project.
+or content from a source that is not listed (or is Removed) in
+[DATA_SOURCES.md](DATA_SOURCES.md), or content that required signing in, is found in the
+project.
 
 1. **Stop the backend** so no further answers can use it.
 2. **Remove the content and its chunks**, following

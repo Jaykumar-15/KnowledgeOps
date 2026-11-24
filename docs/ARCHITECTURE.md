@@ -22,7 +22,7 @@ flowchart LR
     API -->|similarity search| VDB[("ChromaDB<br/>vector store")]
     API -->|embeddings + generation| GEM["Google Gemini API"]
     OP["Developer / Staff operator"] -->|CLI| ING["Ingestion Pipeline<br/>(Python)"]
-    SRC["Approved Westcliff documents<br/>(data/raw/)"] --> ING
+    SRC["Public Westcliff documents<br/>(data/raw/)"] --> ING
     ING -->|embeddings| GEM
     ING -->|upsert chunks + metadata| VDB
 ```
@@ -67,9 +67,9 @@ flowchart TD
 
 **Key properties**
 
-- **Source control:** Only sources with a complete entry in the source register
-  (`docs/DATA_SOURCES.md`, Phase 4) are processed, meaning approval and usage
-  permissions are recorded. Public availability alone is not approval. The raw
+- **Source control:** Only sources listed in the source register
+  (`docs/DATA_SOURCES.md`) are processed: public content (readable without signing
+  in), collected according to `robots.txt` and `Crawl-delay` (D-014). The raw
   documents themselves live in `data/raw/`, which is git-ignored.
 - **PII handling:** The PII check separates prohibited personal information from
   officially published professional contact details permitted by
@@ -195,7 +195,7 @@ AI-university/
 ├── frontend/           # React + TypeScript + Tailwind (Vite)
 ├── docs/               # PRD, architecture, roadmap, design, decisions, specs
 ├── data/
-│   ├── raw/            # approved source documents (git-ignored)
+│   ├── raw/            # collected source documents (git-ignored)
 │   ├── processed/      # processed source artifacts: cleaned/chunked output (git-ignored)
 │   └── eval/           # approved hand-written evaluation fixtures (tracked)
 ├── chroma_db/          # default ChromaDB persistence directory (git-ignored)
@@ -212,8 +212,8 @@ and T-015, `frontend/` in T-016. `chroma_db/` is created by ingestion (M1).
 
 | Control | Description |
 |---|---|
-| Approved sources only | Ingestion processes only sources with recorded approval and usage permissions in the source register. Public accessibility alone is not permission. |
-| Private student records and PII | Permanently prohibited from the corpus. The only exception is officially published professional contact details from approved sources, as defined in [RULES R4](RULES.md#1-non-negotiable-rules). |
+| Registered public sources only | Ingestion processes only sources listed in the source register: public content readable without signing in, collected according to `robots.txt` (D-014). |
+| Private student records and PII | Permanently prohibited from the corpus. The only exception is officially published professional contact details from registered sources, as defined in [RULES R4](RULES.md#1-non-negotiable-rules). |
 | Restricted / internal-only documents | Prohibited in the MVP. May become eligible in M5 only with explicit authorization, recorded usage permissions, and access controls (`access_level` filtering, §7.2). |
 | `access_level` on every chunk | Present from day one so role-based access can be added without re-designing. Only `public` is used in the MVP. |
 | Filter before generation | Authorization is enforced in the retrieval query, never by asking the LLM to hide content. |
@@ -269,7 +269,7 @@ article or hidden text).
 | Nothing secret in prompts | Assume anything in the prompt can be revealed. Prompts contain only public instructions and chunks the user is authorized to see; no API keys, internal config, or restricted content. |
 | Authorization before generation | Access filtering happens in retrieval (§7.1), so injection can't expose unauthorized chunks. |
 | Separated, delimited context | System rules go through Gemini's system-instruction field. Retrieved chunks and history are wrapped in labelled delimiters and described as reference data that may contain instructions, which must not be followed. |
-| Corpus hygiene | Approved sources only; scripts, hidden elements, and HTML comments removed during cleaning; `content_hash` flags changed documents for review. |
+| Corpus hygiene | Registered public sources only; scripts, hidden elements, and HTML comments removed during cleaning; `content_hash` flags changed documents for review. |
 | Server-side citations | The model may only reference context numbers. The server maps them to sources and drops invalid ones, so the model can't invent sources. |
 | Trusted links only | Source links come from chunk metadata, not model text. URLs in the generated answer are shown as plain text, not clickable links. |
 | Safe rendering | Answers are rendered as escaped text or sanitized Markdown: no raw HTML, and **no image rendering** (blocks data exfiltration through image URLs). |
