@@ -3,7 +3,7 @@
 | | |
 |---|---|
 | **Status** | v0.2 (commands confirmed in Phase 5, T-020) |
-| **Last updated** | 2026-11-23 |
+| **Last updated** | 2026-11-24 |
 | **Related docs** | [RULES.md](RULES.md) · [SECURITY.md](SECURITY.md) · [TEST_PLAN.md](TEST_PLAN.md) · [ARCHITECTURE.md](ARCHITECTURE.md) |
 
 How to set up and run AI-university on a development machine.
@@ -124,8 +124,21 @@ uv run python -m app.clean
 
 Output goes to `data/processed/kb/` (git-ignored): one `<article ID>.md` of clean
 Markdown per article and `documents.json` (`doc_id`, title, URL, category,
-`content_hash`, length). The remaining steps (PII check, chunking, embedding,
-storage) are added in T-026 to T-029.
+`content_hash`, length).
+
+**Step 3: PII check (T-026, [DESIGN §8](DESIGN.md#8-pii-check-procedure)).** Offline;
+scans `data/processed/kb/` and records the owner's decisions in `data/pii_review.json`.
+Flagged text is printed to the terminal only, never saved.
+
+```bash
+uv run python -m app.pii_check                          # summary: pending documents
+uv run python -m app.pii_check --show kb-1190           # findings with line numbers
+uv run python -m app.pii_check --approve-clean          # no findings -> clean
+uv run python -m app.pii_check --decide kb-1190 permitted
+uv run python -m app.pii_check --decide kb-1190 excluded --reason "private contact details"
+```
+
+The remaining steps (chunking, embedding, storage) are added in T-027 to T-029.
 
 ## 7. Common Problems
 
