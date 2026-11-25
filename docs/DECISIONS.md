@@ -3,7 +3,7 @@
 | | |
 |---|---|
 | **Status** | Living document (created in Phase 4, T-007) |
-| **Last updated** | 2026-11-23 |
+| **Last updated** | 2026-11-24 |
 | **Related docs** | [ARCHITECTURE.md](ARCHITECTURE.md) · [PRD.md](PRD.md) · [RULES.md](RULES.md) · [TASKS.md](TASKS.md) |
 
 The project's decision log. Each entry records **why** a significant or hard-to-reverse
@@ -371,3 +371,24 @@ Question 10).
 - **Consequences:** DESIGN §1, ARCHITECTURE §3, DATA_SOURCES, and TEST_PLAN examples
   use the new formats. `doc_id` alone isn't human-readable; the title is stored next
   to it.
+
+## D-017: PII review record committed to git, tied to the content hash
+
+**Date:** 2026-11-24 · **Status:** Accepted (owner, T-026)
+
+- **Context:** DESIGN §8 requires the owner to review every new or changed document
+  for personal information before chunking, and to record the decision without the
+  personal data. The decisions must survive re-running the cleaner, which rewrites
+  `data/processed/`.
+- **Decision:** Decisions are kept in `data/pii_review.json`, committed to git: one
+  row per document with `doc_id`, `content_hash`, decision (`clean`, `permitted`,
+  `excluded`), date, and an optional reason category. Never the flagged text. A
+  decision counts only while the document's `content_hash` matches. Only `clean`
+  and `permitted` documents are chunked. The automatic scan is regular expressions
+  only (no new dependency).
+- **Alternatives:** Storing the record in `data/processed/kb/` (git-ignored, lost
+  when the folder is rebuilt, no history); a PII library such as Presidio (heavy,
+  needs language models, more than this small public source needs).
+- **Consequences:** Review history is visible in git. Changed articles must be
+  reviewed again. Removing a single passage is not built yet (backlog); a
+  prohibited document is excluded instead.

@@ -3,7 +3,7 @@
 | | |
 |---|---|
 | **Status** | Draft v0.1 (Phase 4, T-006) |
-| **Last updated** | 2026-11-20 |
+| **Last updated** | 2026-11-24 |
 | **Related docs** | [ARCHITECTURE.md](ARCHITECTURE.md) · [DECISIONS.md](DECISIONS.md) · [DATA_SOURCES.md](DATA_SOURCES.md) · [RULES.md](RULES.md) |
 
 [ARCHITECTURE.md](ARCHITECTURE.md) describes **what** happens in ingestion and
@@ -207,6 +207,7 @@ document (by `content_hash`) before chunking.
    - dates next to words such as "birth" or "DOB"
 
    The scan is a helper, not proof. It can miss things and flag harmless text.
+   Web addresses are ignored by the number scans (they often contain long IDs).
 2. **Manual review** by the project owner of every new or changed document, using the
    scan results and this checklist:
    - Does it contain private student records or any student's personal information?
@@ -224,6 +225,16 @@ document (by `content_hash`) before chunking.
 | Clean | Continue to chunking. |
 | Only R4-permitted professional contacts | Continue, and note it in the ingestion report. |
 | Prohibited content found | **Stop that document.** The owner decides: **remove the passage** (then re-run the check) or **exclude the document**. |
+
+**Tool (T-026):** `uv run python -m app.pii_check` ([DEVELOPMENT §6](DEVELOPMENT.md#6-ingestion-planned-available-from-m1)).
+The owner's decisions are kept in `data/pii_review.json` (committed, D-017): one row
+per document with `doc_id`, `content_hash`, decision (`clean`, `permitted`, or
+`excluded`), date, and an optional reason category. A decision applies only to the
+exact text it was made on: if `content_hash` changes, the document is **pending**
+again. Only `clean` and `permitted` documents go on to chunking. Marking all
+documents with **no findings** as `clean` in one step (`--approve-clean`) is the
+owner's confirmation that they were reviewed. *Not built yet:* removing a passage
+(backlog); for now a prohibited document is excluded.
 
 ### 8.3 Removal and retention
 

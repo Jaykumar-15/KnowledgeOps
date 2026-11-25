@@ -3,7 +3,7 @@
 | | |
 |---|---|
 | **Status** | Living document |
-| **Last updated** | 2026-11-23 |
+| **Last updated** | 2026-11-24 |
 | **Related docs** | [TASKS.md](TASKS.md) · [ROADMAP.md](ROADMAP.md) · [RULES.md](RULES.md) |
 
 Shared, version-controlled memory of **ongoing project progress**: where things stand,
@@ -22,17 +22,24 @@ starting a new session.
 
 | | |
 |---|---|
-| **Milestone** | M1: Document Ingestion (in progress, branch `feat/m1-ingestion`) |
+| **Milestone** | M1: Document Ingestion (in progress, one branch per task) |
 | **Phase** | M0 (Phases 1–5) complete and committed |
-| **Application code** | Skeleton only: config, empty backend packages, placeholder frontend page; no application logic |
-| **Uncommitted work** | T-025 (cleaner) on branch `feat/m1-cleaner` |
-| **Next step** | Owner reviews and commits T-025; then T-026 (PII check) |
+| **Application code** | Ingestion steps 1–3: crawler, cleaner, PII check (`backend/app/`) |
+| **Uncommitted work** | T-026 (PII check) on branch `feat/m1-pii-check` |
+| **Next step** | Owner commits T-026 and reviews the 14 flagged articles; then T-027 (chunker) |
 | **Blocking M1** | Nothing (approval requirement removed, D-014) |
 
 ## Progress Log
 
 ### 2026-11-24
 
+- **T-026 done (awaiting commit):** PII check `backend/app/services/pii_check.py`,
+  command `uv run python -m app.pii_check`; decisions in `data/pii_review.json`
+  (committed, D-017). Real scan: 14 of 113 articles flagged (department emails,
+  bank/university/SSA phone numbers, the school's federal code); 99 with no
+  findings. Gotcha: web addresses hold long numbers, so they are skipped by the
+  number scans.
+- **T-025 merged to `main`** (PR #2); T-026 on `feat/m1-pii-check`.
 - **T-025 done (awaiting commit):** cleaner `backend/app/services/kb_cleaner.py`,
   command `uv run python -m app.clean`; 113 articles → `data/processed/kb/` (~220K
   characters, median ~1,250 per article). Added `markdownify` (D-016). `doc_id` is
