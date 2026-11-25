@@ -6,7 +6,7 @@ in `docs/RULES.md` (imported below), and every other topic has one owning docume
 
 ## Project
 
-AI-university is a RAG knowledge assistant for the Westcliff University community.
+KnowledgeOps is a RAG knowledge assistant for the Westcliff University community.
 It uses FastAPI (Python 3.12), Google Gemini + Gemini embeddings, ChromaDB, and a
 React + TypeScript + Tailwind frontend. Product scope: `docs/PRD.md`. System design:
 `docs/ARCHITECTURE.md`.

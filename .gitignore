@@ -1,5 +1,5 @@
 # =============================================================================
-# AI-university .gitignore
+# KnowledgeOps .gitignore
 # Layout: backend/ (Python, FastAPI), frontend/ (React, TS, Vite), docs/, data/
 # Rule of thumb: build/output folders are anchored to their location (leading
 # "/" or a path) so they never match a real source folder elsewhere.

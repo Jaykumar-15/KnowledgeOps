@@ -3,10 +3,10 @@
 | | |
 |---|---|
 | **Status** | Draft v0.2 (Phase 2: Core Documentation) |
-| **Last updated** | 2026-11-20 |
+| **Last updated** | 2026-11-25 |
 | **Related docs** | [PRD.md](PRD.md) · [ROADMAP.md](ROADMAP.md) |
 
-This document describes the target architecture of AI-university. Detailed decisions
+This document describes the target architecture of KnowledgeOps. Detailed decisions
 (chunking parameters, prompt templates, conversation limits, exact Gemini model
 versions) belong in `docs/DESIGN.md` and the decision log `docs/DECISIONS.md`, which
 are planned for Phase 4.
@@ -188,7 +188,7 @@ flowchart TD
 ## 6. Planned Repository Layout
 
 ```
-AI-university/
+KnowledgeOps/
 ├── backend/            # FastAPI app + ingestion CLI (Python 3.12, uv)
 │   ├── app/            # api/, services/, providers/, core/ (§5)
 │   └── tests/          # pytest tests; fixtures/ holds fictional sample documents

@@ -1,4 +1,4 @@
-# AI-university
+# KnowledgeOps
 AI-powered university knowledge assistant built with Python, Gemini, RAG, ChromaDB, FastAPI, and React.
 
 > **Status:** 🚧 Foundation (M0) complete: documentation and project skeleton are ready.
@@ -6,7 +6,7 @@ AI-powered university knowledge assistant built with Python, Gemini, RAG, Chroma
 
 ## What It Does
 
-AI-university answers questions from the Westcliff University community (Students,
+KnowledgeOps answers questions from the Westcliff University community (Students,
 Faculty, University Staff/Admin, and Guests) using **only approved university
 documentation**, such as IT, accounts and access, Google Workspace, Microsoft 365, and
 My.Westcliff help articles.
@@ -58,7 +58,7 @@ Each topic has one owning document, so information isn't duplicated.
 ## Project Structure
 
 ```
-AI-university/
+KnowledgeOps/
 ├── backend/        # FastAPI app + ingestion CLI (Python 3.12, uv)
 ├── frontend/       # React + TypeScript + Tailwind (Vite)
 ├── docs/           # Project documentation

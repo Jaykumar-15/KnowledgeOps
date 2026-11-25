@@ -3,10 +3,10 @@
 | | |
 |---|---|
 | **Status** | v0.2 (commands confirmed in Phase 5, T-020) |
-| **Last updated** | 2026-11-24 |
+| **Last updated** | 2026-11-25 |
 | **Related docs** | [RULES.md](RULES.md) · [SECURITY.md](SECURITY.md) · [TEST_PLAN.md](TEST_PLAN.md) · [ARCHITECTURE.md](ARCHITECTURE.md) |
 
-How to set up and run AI-university on a development machine.
+How to set up and run KnowledgeOps on a development machine.
 
 > **Commands confirmed on 2026-11-23 (T-020)** by running them on the project skeleton.
 > The only exception is the API server, which becomes available in M2. There is no

@@ -3,7 +3,7 @@
 | | |
 |---|---|
 | **Status** | Living document |
-| **Last updated** | 2026-11-24 |
+| **Last updated** | 2026-11-25 |
 | **Related docs** | [TASKS.md](TASKS.md) · [ROADMAP.md](ROADMAP.md) · [RULES.md](RULES.md) |
 
 Shared, version-controlled memory of **ongoing project progress**: where things stand,
@@ -25,11 +25,21 @@ starting a new session.
 | **Milestone** | M1: Document Ingestion (in progress, one branch per task) |
 | **Phase** | M0 (Phases 1–5) complete and committed |
 | **Application code** | Ingestion steps 1–3: crawler, cleaner, PII check (`backend/app/`) |
-| **Uncommitted work** | T-026 (PII check) on branch `feat/m1-pii-check` |
-| **Next step** | Owner commits T-026 and reviews the 14 flagged articles; then T-027 (chunker) |
+| **Uncommitted work** | T-030 (rename to KnowledgeOps) on branch `chore/rename-knowledgeops` |
+| **Next step** | Owner commits T-030, then renames the GitHub repo, remote URL, and local folder; reviews the 14 flagged articles; then T-027 (chunker) |
 | **Blocking M1** | Nothing (approval requirement removed, D-014) |
 
 ## Progress Log
+
+### 2026-11-25
+
+- **T-026 merged** to `main` (PR #3); this table had still listed it as uncommitted.
+- **T-030 done (awaiting commit):** project renamed to KnowledgeOps across 18 files
+  (D-018), including package names, lock files, and the crawler User-Agent. Gotcha:
+  the shorter name made Ruff and Prettier each want to join a line, so
+  `test_kb_crawler.py` and `App.test.tsx` were reformatted. Owner still needs to
+  rename the GitHub repo, run `git remote set-url`, rename the local folder, and
+  re-run `uv sync` (the `.venv` holds absolute paths).
 
 ### 2026-11-24
 

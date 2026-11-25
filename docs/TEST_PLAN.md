@@ -3,10 +3,10 @@
 | | |
 |---|---|
 | **Status** | Draft v0.1 (Phase 4, T-008) |
-| **Last updated** | 2026-11-20 |
+| **Last updated** | 2026-11-25 |
 | **Related docs** | [RULES.md](RULES.md) · [DESIGN.md](DESIGN.md) · [API_SPEC.md](API_SPEC.md) · [ARCHITECTURE.md](ARCHITECTURE.md) · [PRD.md](PRD.md) |
 
-How we show that AI-university works and is safe. There are three layers:
+How we show that KnowledgeOps works and is safe. There are three layers:
 
 1. **Automated tests:** run on every change; free, offline, no API key (§1–§3).
 2. **Evaluation set:** measures answer quality with real Gemini calls (§4).
