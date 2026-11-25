@@ -2,9 +2,9 @@
 # Runtime libraries are added in the milestone that first uses them (DECISIONS D-012).
 
 [project]
-name = "ai-university-backend"
+name = "knowledgeops-backend"
 version = "0.1.0"
-description = "AI-university backend: FastAPI API and ingestion CLI"
+description = "KnowledgeOps backend: FastAPI API and ingestion CLI"
 requires-python = ">=3.12,<3.13"
 dependencies = [
     "beautifulsoup4>=4.15.0",

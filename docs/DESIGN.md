@@ -3,7 +3,7 @@
 | | |
 |---|---|
 | **Status** | Draft v0.1 (Phase 4, T-006) |
-| **Last updated** | 2026-11-24 |
+| **Last updated** | 2026-11-25 |
 | **Related docs** | [ARCHITECTURE.md](ARCHITECTURE.md) · [DECISIONS.md](DECISIONS.md) · [DATA_SOURCES.md](DATA_SOURCES.md) · [RULES.md](RULES.md) |
 
 [ARCHITECTURE.md](ARCHITECTURE.md) describes **what** happens in ingestion and
@@ -101,7 +101,7 @@ Sent through Gemini's system-instruction field, separate from user content
 It contains nothing secret.
 
 ```text
-You are the AI-university assistant. You answer questions from the Westcliff
+You are the KnowledgeOps assistant. You answer questions from the Westcliff
 University community using only the reference documents provided in each request.
 
 Rules:

@@ -32,7 +32,7 @@ logger = logging.getLogger(__name__)
 # Facts about source S-001, recorded in docs/DATA_SOURCES.md.
 BASE_URL = "https://services.westcliff.edu"
 KB_PATH = "/TDClient/48/Portal/KB/"
-USER_AGENT = "AI-university-kb-crawler/0.1 (student project)"
+USER_AGENT = "KnowledgeOps-kb-crawler/0.1 (student project)"
 MIN_DELAY_SECONDS = 5.0
 MAX_RETRIES = 2
 TIMEOUT_SECONDS = 30.0
@@ -172,7 +172,7 @@ def _robots_match(pattern: str, path: str) -> bool:
 
 
 def parse_robots(text: str, product: str) -> RobotsRules:
-    """Pick the group for ``product`` (e.g. "ai-university-kb-crawler"), else `*`."""
+    """Pick the group for ``product`` (e.g. "knowledgeops-kb-crawler"), else `*`."""
     groups: list[tuple[list[str], RobotsRules]] = []
     agents: list[str] = []
     current: RobotsRules | None = None

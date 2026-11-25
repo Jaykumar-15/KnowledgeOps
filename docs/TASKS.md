@@ -3,7 +3,7 @@
 | | |
 |---|---|
 | **Status** | Living document |
-| **Last updated** | 2026-11-24 |
+| **Last updated** | 2026-11-25 |
 | **Current milestone** | M1: Document Ingestion ([ROADMAP.md](ROADMAP.md)) |
 | **Related docs** | [ROADMAP.md](ROADMAP.md) · [RULES.md](RULES.md) · [MEMORY.md](MEMORY.md) |
 
@@ -66,6 +66,7 @@ each, on a short-lived branch per task. M1 uses real public data (D-014, T-023).
 | T-024 | Crawler for the public Services Portal KB: `uv run python -m app.crawl [--limit N]`; own RFC 9309 robots.txt reader, ≥5 s delay, redirects (sign-in) skipped, resumable; 17 offline tests (D-015). Full run 2026-11-24: 113 articles in `data/raw/kb/` (S-001 Collected) | 2026-11-24 |
 | T-025 | Cleaner: `uv run python -m app.clean` turns `data/raw/kb/` into clean Markdown in `data/processed/kb/` (`<ID>.md` + `documents.json`); source-register check; `doc_id` = `kb-<article number>`, category = portal top-level category, `content_hash`; images removed; 29 offline tests (D-016). Real run 2026-11-24: 113 articles, ~220K characters | 2026-11-24 |
 | T-026 | PII check: `uv run python -m app.pii_check` scans cleaned articles (emails, phones, long numbers, dates near "birth"), shows findings with line numbers, records owner decisions (`clean`/`permitted`/`excluded`) in committed `data/pii_review.json` tied to `content_hash`; only reviewed `clean`/`permitted` documents may be chunked; 24 offline tests (D-017). Real scan 2026-11-24: 14 of 113 articles have findings, all awaiting the owner's review | 2026-11-24 |
+| T-030 | Rename the project from AI-university to KnowledgeOps in all repository files (docs, config comments, package names, lock files, crawler User-Agent, frontend title/heading, tests); no matches left for the old name; all checks pass (D-018). GitHub repo, remote URL, and local folder rename are owner actions | 2026-11-25 |
 
 ## Backlog
 

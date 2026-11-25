@@ -2,16 +2,16 @@
 
 | | |
 |---|---|
-| **Product** | AI-university: AI-powered university knowledge assistant |
+| **Product** | KnowledgeOps: AI-powered university knowledge assistant |
 | **Status** | Draft v0.2 (Phase 2: Core Documentation) |
-| **Last updated** | 2026-11-20 |
+| **Last updated** | 2026-11-25 |
 | **Related docs** | [ARCHITECTURE.md](ARCHITECTURE.md) · [ROADMAP.md](ROADMAP.md) |
 
 ---
 
 ## 1. Overview
 
-AI-university is a question-answering assistant for the Westcliff University community.
+KnowledgeOps is a question-answering assistant for the Westcliff University community.
 It uses Retrieval-Augmented Generation (RAG): it finds the relevant passages in approved
 university documentation, and Google Gemini writes an answer from them. Every answer
 cites its sources.

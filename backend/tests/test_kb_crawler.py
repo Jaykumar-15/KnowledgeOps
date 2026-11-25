@@ -155,7 +155,7 @@ REAL_SHAPE = (
 
 
 def test_robots_allows_kb_and_blocks_everything_else() -> None:
-    rules = parse_robots(REAL_SHAPE, "ai-university-kb-crawler")
+    rules = parse_robots(REAL_SHAPE, "knowledgeops-kb-crawler")
     assert rules.allows(f"{BASE}/TDClient/48/Portal/KB/Article/1/X")
     assert not rules.allows(f"{BASE}/TDAdmin/Home")
     assert not rules.allows(f"{BASE}/")
@@ -166,7 +166,7 @@ def test_robots_wildcard_and_longest_match() -> None:
     rules = parse_robots(
         "User-agent: *\nAllow: /TDClient/*\nDisallow: /TDClient/1/Secret/\n"
         "Disallow: /*.pdf$\nDisallow: /\n",
-        "ai-university-kb-crawler",
+        "knowledgeops-kb-crawler",
     )
     assert rules.allows(f"{BASE}/TDClient/1/Portal/KB/")
     assert not rules.allows(f"{BASE}/TDClient/1/Secret/page")  # longer rule wins
@@ -176,9 +176,8 @@ def test_robots_wildcard_and_longest_match() -> None:
 
 def test_robots_prefers_a_group_for_our_crawler() -> None:
     rules = parse_robots(
-        "User-agent: *\nAllow: /\n\nUser-agent: AI-university-kb-crawler\n"
-        "Disallow: /\n",
-        "ai-university-kb-crawler",
+        "User-agent: *\nAllow: /\n\nUser-agent: KnowledgeOps-kb-crawler\nDisallow: /\n",
+        "knowledgeops-kb-crawler",
     )
     assert not rules.allows(f"{BASE}/TDClient/1/Portal/KB/")
 

@@ -3,7 +3,7 @@
 | | |
 |---|---|
 | **Status** | Living document (created in Phase 4, T-007) |
-| **Last updated** | 2026-11-24 |
+| **Last updated** | 2026-11-25 |
 | **Related docs** | [ARCHITECTURE.md](ARCHITECTURE.md) · [PRD.md](PRD.md) · [RULES.md](RULES.md) · [TASKS.md](TASKS.md) |
 
 The project's decision log. Each entry records **why** a significant or hard-to-reverse
@@ -392,3 +392,21 @@ Question 10).
 - **Consequences:** Review history is visible in git. Changed articles must be
   reviewed again. Removing a single passage is not built yet (backlog); a
   prohibited document is excluded instead.
+
+## D-018: Project renamed from AI-university to KnowledgeOps
+
+**Date:** 2026-11-25 · **Status:** Accepted (owner, T-030)
+
+- **Context:** The owner no longer wants the name "AI-university" for the project.
+- **Decision:** The project is called **KnowledgeOps** everywhere in the repository:
+  docs, page title and heading, package names (`knowledgeops-backend`,
+  `knowledgeops-frontend`), and the crawler User-Agent
+  (`KnowledgeOps-kb-crawler/0.1 (student project)`). "Westcliff University" is the
+  institution and is unchanged. Renaming the GitHub repository, the git remote URL,
+  and the local folder are owner actions outside the repository.
+- **Alternatives:** Keeping the old name in package names or the User-Agent (leaves
+  the old name visible to users and to the crawled site).
+- **Consequences:** The crawler identifies itself with the new name; `robots.txt`
+  matching uses the new product token. Folder trees in README and ARCHITECTURE show
+  `KnowledgeOps/`, which matches the repository only after the owner renames the
+  folder.
