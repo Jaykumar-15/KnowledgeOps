@@ -4,7 +4,7 @@
 |---|---|
 | **Status** | Living document |
 | **Last updated** | 2026-11-26 |
-| **Current milestone** | M1: Document Ingestion (✅ complete 2026-11-26); M2 tasks not yet planned ([ROADMAP.md](ROADMAP.md)) |
+| **Current milestone** | M2: RAG Question-Answering API (🟡 in progress, planned 2026-11-26) ([ROADMAP.md](ROADMAP.md)) |
 | **Related docs** | [ROADMAP.md](ROADMAP.md) · [RULES.md](RULES.md) · [MEMORY.md](MEMORY.md) |
 
 [ROADMAP.md](ROADMAP.md) tracks milestones. This file breaks the **current
@@ -20,13 +20,33 @@ milestone** into small tasks with acceptance criteria and status
 
 ---
 
-## Current: M1 Document Ingestion
+## Current: M2 RAG Question-Answering API
 
-**M1 is complete (owner confirmed 2026-11-26).** M0 is complete (see **Done**). M1 was done one task at a time, with a review after
-each, on a short-lived branch per task. M1 uses real public data (D-014, T-023).
+M0 and M1 are complete (see **Done**). M2 is done one task at a time, in the order
+below, with a review after each, on a short-lived branch per task. Owner decisions
+made while planning (2026-11-26, T-033):
+
+- **Relevance threshold:** measured in T-039 with real query embeddings (owner
+  approved; free tier). Until it is set, the server refuses to answer chat requests
+  rather than run without a threshold.
+- **Rate limiter:** own in-memory sliding window, no new dependency.
+- **Gemini busy after retries:** new `503 service_busy` error with `Retry-After`
+  (API_SPEC change in T-036), instead of `502 upstream_error`.
+- **Client identity for rate limiting:** the direct client IP until hosting is
+  decided (PRD Open Question 5).
 
 | ID | Task | Acceptance criteria | Status |
 |---|---|---|---|
+| T-034 | FastAPI app skeleton | `backend/app/main.py` (`app.main:app`) with `GET /api/health` (no Gemini call); `X-Request-ID` on every response; one error format (API_SPEC §4) for 404, 405, and 500; CORS from `CORS_ALLOWED_ORIGINS`, `GET`/`POST` only, no credentials; `fastapi` and `uvicorn` added with justification and checked versions (new DECISIONS entry); run command in DEVELOPMENT §4; API tests for these rules (TEST_PLAN §3.2) | ⬜ To do |
+| T-035 | Chat request/response models and validation | Pydantic models match API_SPEC §3; unknown fields rejected; FastAPI's default 422 replaced by API_SPEC reasons, never echoing input; `413` over 32 KB; `415` for non-JSON; chat limit settings in `Settings`; route tested with a fake service; covers A4 and A8 (TEST_PLAN §5) | ⬜ To do |
+| T-036 | Gemini chat provider `backend/app/providers/gemini_chat.py` | Model name and free-tier availability checked against official docs first (D-004 accepted or replaced); system-instruction field, `RAG_MAX_OUTPUT_TOKENS`, no tools; retries on 429 using `RetryInfo`, total wait capped at 30 s; blocked response → error; errors never contain text; `503 service_busy` added to API_SPEC §4; offline tests with a fake client; one `live` test (not run without approval) | ⬜ To do |
+| T-037 | Prompt builder and citation processor | Pure functions in `backend/app/services/`: DESIGN §5.2 layout, `<history>`/`<context>`/`<question>` tags removed, empty history omits the block; DESIGN §6 rules (invalid `[n]` removed, `NOT_FOUND`, no valid citation → not found, sources de-duplicated in order of first citation); covers A6 and A7 | ⬜ To do |
+| T-038 | RAG service `backend/app/services/rag.py` | Follow-up query = question + last 2 user questions; query embedded; search with `access_level` in `["public"]`; chunks under `RAG_MIN_RELEVANCE` dropped; none left → not found without calling Gemini; otherwise generate and post-process (T-037); tests with fakes (TEST_PLAN §3.1 Retrieval) | ⬜ To do |
+| T-039 | Measure `RAG_MIN_RELEVANCE` | Short hand-written list of in-scope and out-of-scope questions (no real user questions); similarity measured with real query embeddings against the stored collection (owner approved, free tier); value and method recorded in DESIGN §4/§11, `.env.example`, and a DECISIONS entry | ⬜ To do |
+| T-040 | Connect `POST /api/chat` to the RAG service | Collection safety check at startup (refuses to run on a mismatch); chat refused with a clear error while `RAG_MIN_RELEVANCE` is unset; Gemini errors mapped to `502`/`503`/`504`; `support_url` only for `not_found`; API tests for `answered` and `not_found` shapes | ⬜ To do |
+| T-041 | Rate limiting | Own in-memory sliding window, `CHAT_RATE_LIMIT_PER_MINUTE` (20) per direct client IP on `POST /api/chat` only; `429 rate_limited` with `Retry-After`; counts never logged or stored; covers A9 | ⬜ To do |
+| T-042 | Metadata-only logging and canary test | Logs only the ARCHITECTURE §7.5 metadata fields; canary marker in question and history never appears in captured logs after answered, not-found, and error requests (TEST_PLAN §3.3, A10) | ⬜ To do |
+| T-043 | M2 exit check | With owner approval, a `live` run of sample in-scope and out-of-scope questions; citations checked by hand; results in MEMORY; ROADMAP, CLAUDE.md stage, and DEVELOPMENT updated. **M2 exit criteria:** valid citations for sample questions, correct refusal of out-of-scope ones | ⬜ To do |
 
 ### Owner actions and external dependencies
 
@@ -69,12 +89,13 @@ each, on a short-lived branch per task. M1 uses real public data (D-014, T-023).
 | T-031 | Record the Gemini API free-tier decision: RULES R12, D-020; PRD Open Question 9 resolved; SECURITY §1 and T-022 updated | 2026-11-25 |
 | T-029 | ChromaDB vector store provider `backend/app/providers/chroma_store.py` (only module importing `chromadb`): cosine collection, own embeddings, collection safety check, replace a document's chunks, delete documents, search filtered by `access_level`; added `chromadb` 1.5.9 (D-021); 16 offline tests with a fake collection, 3 `integration` tests with real ChromaDB in a temp folder | 2026-11-25 |
 | T-032 | Ingest command `uv run python -m app.ingest` (`--dry-run`, `--rebuild`, `--search`): rechecks the PII review, packs whole documents into batches of 20 chunks, stores each batch as soon as it is embedded (resumable), reports added/updated/skipped/removed and permitted-contact documents; free-tier pacing of 90 texts a minute plus `RetryInfo` waits in the embedder (D-022); 21 offline and 2 `integration` tests. Real run 2026-11-25: 113 documents, 212 chunks stored; second run skipped all 113; sample searches return the right article first. **M1 exit criteria met** | 2026-11-25 |
+| T-033 | Plan M2: tasks T-034 to T-043 added with acceptance criteria; owner decisions on the relevance threshold, rate limiter, `503 service_busy`, and client IP recorded above the M2 table; ROADMAP M2 marked in progress | 2026-11-26 |
 
 ## Backlog
 
 Unprioritized. Each item is promoted to a task when its milestone starts.
 
-- M2–M4 tasks: broken down when each milestone starts (see ROADMAP).
+- M3–M4 tasks: broken down when each milestone starts (see ROADMAP).
 - Install the GitHub CLI (`gh`) for PR and issue workflows (optional).
 - Pre-commit hooks and a basic GitHub Actions CI workflow.
 - A Claude Code hook to run linters after edits (once tooling exists).

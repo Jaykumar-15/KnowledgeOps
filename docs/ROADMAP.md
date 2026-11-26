@@ -51,7 +51,9 @@ Knowledge source authorization is resolved, or at least tracked.
 **Exit criteria:** A sample set of documents from registered sources can be ingested repeatedly with
 no duplicates. A manual similarity search returns sensible chunks.
 
-## M2: RAG Question-Answering API
+## M2: RAG Question-Answering API (🟡 in progress)
+
+Tasks T-034 to T-043 in [TASKS.md](TASKS.md) (planned 2026-11-26).
 
 - FastAPI app with health endpoint and typed settings
 - `POST /api/chat`: retrieval with `access_level` filter → grounded generation → citations
