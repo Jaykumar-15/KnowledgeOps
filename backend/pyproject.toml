@@ -8,8 +8,10 @@ description = "KnowledgeOps backend: FastAPI API and ingestion CLI"
 requires-python = ">=3.12,<3.13"
 dependencies = [
     "beautifulsoup4>=4.15.0",
+    "google-genai>=3.6.1,<4",
     "httpx>=0.28.1",
     "markdownify>=1.2.4",
+    "pydantic-settings>=2.16.3",
 ]
 
 [dependency-groups]

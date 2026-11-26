@@ -27,7 +27,6 @@ each, on a short-lived branch per task. M1 uses real public data (D-014, T-023).
 
 | ID | Task | Acceptance criteria | Status |
 |---|---|---|---|
-| T-028 | Gemini embedding provider (DESIGN §3, D-005) | Batched requests with retries; only `providers/` imports `google-genai`; unit tests use a mock (no API calls); one live test, run only with the owner's approval | ⬜ To do |
 | T-029 | ChromaDB storage, ingest command, and report | Upsert without duplicates; removes documents no longer listed; prints added/updated/skipped; similarity search returns sensible chunks (ROADMAP M1 exit criteria) | ⬜ To do |
 
 ### Owner actions and external dependencies
@@ -35,7 +34,7 @@ each, on a short-lived branch per task. M1 uses real public data (D-014, T-023).
 | ID | Task | Acceptance criteria | Status |
 |---|---|---|---|
 | T-021 | Obtain source approval and usage permissions (PRD Open Questions 1–2) | Approver identified; permissions recorded in DATA_SOURCES.md. | Cancelled (D-014, 2026-11-23) |
-| T-022 | Privacy decisions: question logging and Gemini API terms (PRD Open Questions 6, 9) | Decision recorded in DECISIONS.md. Not needed for M0. | ⬜ To do (owner) |
+| T-022 | Privacy decision: question logging (PRD Open Question 6). The Gemini API tier (Open Question 9) is decided (D-020, T-031) | Decision recorded in DECISIONS.md. Not needed for M0. | ⬜ To do (owner) |
 
 ## Done
 
@@ -67,6 +66,8 @@ each, on a short-lived branch per task. M1 uses real public data (D-014, T-023).
 | T-026 | PII check: `uv run python -m app.pii_check` scans cleaned articles (emails, phones, long numbers, dates near "birth"), shows findings with line numbers, records owner decisions (`clean`/`permitted`/`excluded`) in committed `data/pii_review.json` tied to `content_hash`; only reviewed `clean`/`permitted` documents may be chunked; 24 offline tests (D-017). Real scan 2026-11-24: 14 of 113 articles have findings, all awaiting the owner's review | 2026-11-24 |
 | T-030 | Rename the project from AI-university to KnowledgeOps in all repository files (docs, config comments, package names, lock files, crawler User-Agent, frontend title/heading, tests); no matches left for the old name; all checks pass (D-018). GitHub repo, remote URL, and local folder rename are owner actions | 2026-11-25 |
 | T-027 | Chunker: `uv run python -m app.chunk` splits reviewed (`clean`/`permitted`) articles at H2/H3 headings, merges short sections, splits long ones at paragraphs with overlap, prefixes the title path, attaches metadata (`chunk_id`, `access_level = public`, `content_hash`, `chunking_version` 1) and writes `data/processed/kb/chunks.jsonl`; 14 offline tests. Dry run on the 113 articles 2026-11-25: 212 chunks, median 844 characters; real run waits for the owner's PII review | 2026-11-25 |
+| T-028 | Gemini embedding provider `backend/app/providers/gemini_embeddings.py` (only module importing `google-genai`) and typed settings `backend/app/core/config.py`: DESIGN §3 input formats, one `Content` per text in batches of 20, retries on busy/connection errors, checks one 768-number vector per text, errors never contain text; added `google-genai`, `pydantic-settings` (D-019); 14 offline tests with a fake client; one `live` test (not run, owner's approval needed) | 2026-11-25 |
+| T-031 | Record the Gemini API free-tier decision: RULES R12, D-020; PRD Open Question 9 resolved; SECURITY §1 and T-022 updated | 2026-11-25 |
 
 ## Backlog
 

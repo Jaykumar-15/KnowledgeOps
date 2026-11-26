@@ -41,11 +41,11 @@ in its owning document; entries link to it instead of repeating it.
 | [D-014](#d-014-public-sources-may-be-collected-without-approval) | Public sources may be collected without approval | Accepted |
 | [D-015](#d-015-crawler-libraries-httpx-and-beautiful-soup-own-robotstxt-reader) | Crawler libraries: httpx and Beautiful Soup; own robots.txt reader | Accepted |
 | [D-016](#d-016-cleaner-markdownify-article-number-ids-and-portal-categories) | Cleaner: markdownify, article-number IDs, and portal categories | Accepted |
+| [D-020](#d-020-gemini-api-free-tier-only) | Gemini API free tier only | Accepted |
 
-**Not yet decided** (no entry until the owner decides): Gemini API tier for real users
-(T-022, [PRD Open Question 9](PRD.md#12-open-questions)), whether question logging is
-ever allowed (T-022, Open Question 6), and the minimum-age requirement (Open
-Question 10).
+**Not yet decided** (no entry until the owner decides): whether question logging is
+ever allowed (T-022, [PRD Open Question 6](PRD.md#12-open-questions)), and the
+minimum-age requirement (Open Question 10).
 
 ---
 
@@ -410,3 +410,70 @@ Question 10).
   matching uses the new product token. Folder trees in README and ARCHITECTURE show
   `KnowledgeOps/`, which matches the repository only after the owner renames the
   folder.
+
+## D-019: Embedding provider: google-genai 3.x, pydantic-settings, batches of 20
+
+**Date:** 2026-11-25 · **Status:** Accepted (owner, T-028)
+
+- **Context:** T-028 needs the Gemini SDK (D-003) and one typed settings object
+  (RULES §5).
+- **Decision:**
+  - `google-genai` `>=3.6.1,<4`. The PyPI page still advises pinning `< 3.0.0`, but
+    3.x is the current release and `uv.lock` pins the exact version.
+  - `pydantic-settings` (2.16.3) reads settings from the environment and the
+    git-ignored `.env`. The API key is a `SecretStr`, so it never prints. FastAPI
+    (M2) uses the same Pydantic models.
+  - Each text is sent as its own `Content` item, up to 20 per request
+    (`GEMINI_EMBEDDING_BATCH_SIZE`, at most 100).
+- **Facts checked on 2026-11-25:**
+  - google-genai 3.6.1 is the latest version (requires Python ≥3.11);
+    pydantic-settings 2.16.3 (2026-11-13).
+  - `gemini-embedding-2` "produces a single aggregated embedding for multiple
+    inputs". In the SDK source (3.6.1), a list of strings becomes one `Content`
+    (combined embedding); a list of `Content` items becomes one `batchEmbedContents`
+    request with one embedding per item, "in the same order as provided".
+  - Dimensions 128–3072 (768 recommended, auto-normalized); `task_type` not
+    supported; 8,192 input tokens. API errors are `google.genai.errors.APIError`
+    with the HTTP status in `.code`.
+  - **Not published:** a maximum number of texts per `batchEmbedContents` request,
+    and the requests-per-minute limit for `gemini-embedding-2` (only shown per
+    account in AI Studio). Hence the small, configurable batch size.
+- **Alternatives:** One request per text (212 requests for the current corpus, slower
+  and more likely to hit rate limits); hand-written settings with `os.environ` plus
+  a `.env` parser (more code, same result).
+- **Consequences:** The live test (`uv run pytest -m live`, owner's approval only)
+  checks that two texts give two separate, normalized 768-number vectors. If the API
+  rejects batches of 20, lower `GEMINI_EMBEDDING_BATCH_SIZE`.
+- **Sources:** <https://aistudio.google.com/docs/embeddings> ·
+  <https://aistudio.google.com/api-reference/embeddings/batch-embed-contents> ·
+  <https://aistudio.google.com/docs/rate-limits> ·
+  <https://googleapis.github.io/python-genai/> ·
+  <https://pypi.org/project/google-genai/> ·
+  <https://pypi.org/project/pydantic-settings/>
+
+## D-020: Gemini API free tier only
+
+**Date:** 2026-11-25 · **Status:** Accepted (owner, T-031)
+
+- **Context:** [PRD Open Question 9](PRD.md#12-open-questions) asked which Gemini API
+  tier to use.
+- **Decision:** The free tier for the whole project, development and production
+  ([RULES R12](RULES.md#1-non-negotiable-rules)). No billing account on the key's
+  Google Cloud project, no paid-only features.
+- **Facts checked on 2026-11-25:**
+  - The free tier charges nothing for Gemini Embedding / Gemini Embedding 2 input or
+    for Flash-class models.
+  - Free-tier ("Unpaid Services") inputs and outputs may be used to improve Google's
+    products, and human reviewers may read them (after they are disconnected from
+    the account and API key).
+  - Free-tier rate limits are not published per model; AI Studio shows them for
+    each account.
+- **Alternatives:** Paid tier (adds cost; its data terms are stricter).
+- **Consequences:** Free-tier limits cap how fast ingestion and chat can run. The
+  embedding provider already retries on HTTP 429 with backoff and uses a
+  configurable batch size (D-019); the chat provider (M2) must do the same. If
+  Google changes or removes the free tier, a new decision is needed.
+- **Sources:** <https://ai.google.dev/gemini-api/docs/pricing> ·
+  <https://ai.google.dev/gemini-api/docs/rate-limits> ·
+  <https://ai.google.dev/gemini-api/terms> ·
+  <https://ai.google.dev/gemini-api/docs/logs-policy>

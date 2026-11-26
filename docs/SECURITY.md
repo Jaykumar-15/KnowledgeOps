@@ -26,7 +26,8 @@ repeated here.
 - Create the key in Google AI Studio. Where Google supports it, restrict the key to the
   Gemini API.
 - Use **separate keys** for development and for any future real deployment.
-- If you use the paid tier, set a budget alert or spending limit in Google billing.
+- The project uses the free tier only ([RULES R12](RULES.md#1-non-negotiable-rules)).
+  Never enable billing on the key's Google Cloud project.
 - Only the project owner holds the key. Anyone else running the project creates their
   own key.
 
