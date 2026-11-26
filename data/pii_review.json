@@ -1,0 +1,793 @@
+[
+  {
+    "doc_id": "kb-81",
+    "content_hash": "99ab4cd3d1b42e01de27a0e963b55d29c3b1cf9aec84d018756f338006e2fabe",
+    "decision": "clean",
+    "reviewed_on": "2026-11-25",
+    "reason": ""
+  },
+  {
+    "doc_id": "kb-163",
+    "content_hash": "b246f0fdd297c2885c64deabaa989690ad4f72b268ea6e17b25973e5a0cba470",
+    "decision": "clean",
+    "reviewed_on": "2026-11-25",
+    "reason": ""
+  },
+  {
+    "doc_id": "kb-164",
+    "content_hash": "c86965b18024903ef9d32669b11e6d4e81de4db1956d08207d2fd5e94365215a",
+    "decision": "clean",
+    "reviewed_on": "2026-11-25",
+    "reason": ""
+  },
+  {
+    "doc_id": "kb-165",
+    "content_hash": "9e3c49531174abac4527427b656dc4eb681b0b0fbb9e4496347d8ef372577036",
+    "decision": "clean",
+    "reviewed_on": "2026-11-25",
+    "reason": ""
+  },
+  {
+    "doc_id": "kb-250",
+    "content_hash": "9b27341d5c0b9fe66b696436b725b7408f0166e3d83785a624919e14555fbe47",
+    "decision": "clean",
+    "reviewed_on": "2026-11-25",
+    "reason": ""
+  },
+  {
+    "doc_id": "kb-251",
+    "content_hash": "5c90d4671b86baede41bec5a437e98dca73d2d9ca26b373279e9e4972d9f878b",
+    "decision": "clean",
+    "reviewed_on": "2026-11-25",
+    "reason": ""
+  },
+  {
+    "doc_id": "kb-252",
+    "content_hash": "1ea659ead9a0ea4759fe90c4a47653c57ed2d10abf422c52166efeac9d2d4fa4",
+    "decision": "clean",
+    "reviewed_on": "2026-11-25",
+    "reason": ""
+  },
+  {
+    "doc_id": "kb-253",
+    "content_hash": "2204375603e8930b18585207a4ab54f357beefc39ce0d51c28a5f10567b2ce14",
+    "decision": "clean",
+    "reviewed_on": "2026-11-25",
+    "reason": ""
+  },
+  {
+    "doc_id": "kb-254",
+    "content_hash": "f256470cbb2b1cf405c779b8bca8b954e5e177871940ec3780a58d283a88adb1",
+    "decision": "clean",
+    "reviewed_on": "2026-11-25",
+    "reason": ""
+  },
+  {
+    "doc_id": "kb-255",
+    "content_hash": "6a7f325255fa822c0925b2f837815637965cd7cd8943e8eba9194e49b7f3dad0",
+    "decision": "clean",
+    "reviewed_on": "2026-11-25",
+    "reason": ""
+  },
+  {
+    "doc_id": "kb-256",
+    "content_hash": "ea2a33de143f0ade78c9375cf9c25205c3245ad997d350cd772314d4bcd6f07e",
+    "decision": "clean",
+    "reviewed_on": "2026-11-25",
+    "reason": ""
+  },
+  {
+    "doc_id": "kb-257",
+    "content_hash": "a8fae3a9bf5163f12c0d32a98ad914346c561753347058de1de49c5b990b0be8",
+    "decision": "clean",
+    "reviewed_on": "2026-11-25",
+    "reason": ""
+  },
+  {
+    "doc_id": "kb-258",
+    "content_hash": "8933bd97d32adbdef9053d1015446ca05e4ae05b3f4c761fe49e1d7f4938edc0",
+    "decision": "clean",
+    "reviewed_on": "2026-11-25",
+    "reason": ""
+  },
+  {
+    "doc_id": "kb-259",
+    "content_hash": "54b7b638dbb09c0d46e9c30508d2d0df3e109fcf8179a8a930838aec9b9a3e61",
+    "decision": "permitted",
+    "reviewed_on": "2026-11-25",
+    "reason": "official organizational contact"
+  },
+  {
+    "doc_id": "kb-260",
+    "content_hash": "29054873c36f8a1d3d433c7772ba14479a23dc60850562645530ad118b283d3f",
+    "decision": "clean",
+    "reviewed_on": "2026-11-25",
+    "reason": ""
+  },
+  {
+    "doc_id": "kb-261",
+    "content_hash": "808534d518b9052a14d6f789d0ad94f9c476f75b9191e2baf5343fc65b71dfe3",
+    "decision": "clean",
+    "reviewed_on": "2026-11-25",
+    "reason": ""
+  },
+  {
+    "doc_id": "kb-262",
+    "content_hash": "dca1052d741e3bb5b39cc2147db28bb65c667c4b61e99ddff314be107a92732d",
+    "decision": "clean",
+    "reviewed_on": "2026-11-25",
+    "reason": ""
+  },
+  {
+    "doc_id": "kb-263",
+    "content_hash": "9dba7f6f56176bd343dc8d0b46b8c16110fc2aba6815cc5e1f518dbcb1179239",
+    "decision": "clean",
+    "reviewed_on": "2026-11-25",
+    "reason": ""
+  },
+  {
+    "doc_id": "kb-264",
+    "content_hash": "207a745fa1f4605e955a8fa366181064893a3b5d966434ee3a1fb5f5e91bd38b",
+    "decision": "clean",
+    "reviewed_on": "2026-11-25",
+    "reason": ""
+  },
+  {
+    "doc_id": "kb-266",
+    "content_hash": "b83528a06598188a31992045ca7b385dfc234cceea1da2f7bab013cd50760982",
+    "decision": "clean",
+    "reviewed_on": "2026-11-25",
+    "reason": ""
+  },
+  {
+    "doc_id": "kb-267",
+    "content_hash": "4bc9d2be56e71e87c3c154a8c434b2b452c3b47c5883649a514e962fcfb45a8d",
+    "decision": "permitted",
+    "reviewed_on": "2026-11-25",
+    "reason": "official organizational contact"
+  },
+  {
+    "doc_id": "kb-268",
+    "content_hash": "664b9322166b87bdbd093cf27c18b76198343f4fa7f6bb3566c4b39e68a12d3c",
+    "decision": "clean",
+    "reviewed_on": "2026-11-25",
+    "reason": ""
+  },
+  {
+    "doc_id": "kb-269",
+    "content_hash": "3bac03bcb523718f99fa842940295e8e176ab8d0129feeac1903786637632e8e",
+    "decision": "clean",
+    "reviewed_on": "2026-11-25",
+    "reason": ""
+  },
+  {
+    "doc_id": "kb-270",
+    "content_hash": "0e0c7f5c210cffe5045a585acb923df00c90b5d973870ae535529b161ea4f9a0",
+    "decision": "clean",
+    "reviewed_on": "2026-11-25",
+    "reason": ""
+  },
+  {
+    "doc_id": "kb-271",
+    "content_hash": "59d9c137358a0420f9517835b413324a01e6998e95f1e00c791ec7747172ba97",
+    "decision": "clean",
+    "reviewed_on": "2026-11-25",
+    "reason": ""
+  },
+  {
+    "doc_id": "kb-272",
+    "content_hash": "eaf856170b739c99c0dabe30cbaf00d69899adc0989e6856a50728d11074f9f0",
+    "decision": "permitted",
+    "reviewed_on": "2026-11-25",
+    "reason": "official organizational contact"
+  },
+  {
+    "doc_id": "kb-273",
+    "content_hash": "67d3ca8f46d68d4d1462a306cda53b2eabb35c5b049b066e9d9bb05037d5302a",
+    "decision": "clean",
+    "reviewed_on": "2026-11-25",
+    "reason": ""
+  },
+  {
+    "doc_id": "kb-274",
+    "content_hash": "4fb401a3a0e969de360b9b2514c5a5ae23c59fe710b3e8234bdd14d718b2380d",
+    "decision": "clean",
+    "reviewed_on": "2026-11-25",
+    "reason": ""
+  },
+  {
+    "doc_id": "kb-275",
+    "content_hash": "3db8ff2bb285d9648c1d9939376ffd1b6cdb02ca823fab4a65acb6d6f8aafdc4",
+    "decision": "permitted",
+    "reviewed_on": "2026-11-25",
+    "reason": "official organizational contact"
+  },
+  {
+    "doc_id": "kb-276",
+    "content_hash": "a4547791060b2ef330b8b663eab6d89897675a5eb9f0e3f96466685d947c1480",
+    "decision": "clean",
+    "reviewed_on": "2026-11-25",
+    "reason": ""
+  },
+  {
+    "doc_id": "kb-277",
+    "content_hash": "991c1be2e02250d52284b0685904f69c7ee0abefe7d3f04b2f432e9b0ed781e4",
+    "decision": "clean",
+    "reviewed_on": "2026-11-25",
+    "reason": ""
+  },
+  {
+    "doc_id": "kb-278",
+    "content_hash": "c410f8334cb68f8a4b9294bb3c35cb19c90979cabac752d7b917f9fd901f0809",
+    "decision": "clean",
+    "reviewed_on": "2026-11-25",
+    "reason": ""
+  },
+  {
+    "doc_id": "kb-279",
+    "content_hash": "3fa5e10b5429ac2c2895bf0fb9458f852e75bc2d7317dd89b39983cd5614ea8f",
+    "decision": "clean",
+    "reviewed_on": "2026-11-25",
+    "reason": ""
+  },
+  {
+    "doc_id": "kb-280",
+    "content_hash": "b8e052696822e4aead44683f8a3e6a066e71b703e27f260bb268fc3ee1e321c4",
+    "decision": "clean",
+    "reviewed_on": "2026-11-25",
+    "reason": ""
+  },
+  {
+    "doc_id": "kb-281",
+    "content_hash": "124159bbff4f9244108b0d0e4ccc629594fe4159498e0717cc5f9b1329caabd0",
+    "decision": "clean",
+    "reviewed_on": "2026-11-25",
+    "reason": ""
+  },
+  {
+    "doc_id": "kb-282",
+    "content_hash": "7a5c376d8f6b7a0ffe0f726a6b008bb0caac380d1aca210a4b1667c99fc49902",
+    "decision": "clean",
+    "reviewed_on": "2026-11-25",
+    "reason": ""
+  },
+  {
+    "doc_id": "kb-283",
+    "content_hash": "e047b41248266f557ff025d5f5d9115077b686f9f72820615b357ab4adac9b3d",
+    "decision": "clean",
+    "reviewed_on": "2026-11-25",
+    "reason": ""
+  },
+  {
+    "doc_id": "kb-284",
+    "content_hash": "529078416f95e5dfce4c4053341fb67674febc07d812e792342d7d920f81ae5d",
+    "decision": "clean",
+    "reviewed_on": "2026-11-25",
+    "reason": ""
+  },
+  {
+    "doc_id": "kb-285",
+    "content_hash": "d5465338d3010f0455137497ddb2126c27de2986d15dd070958d3c336024af10",
+    "decision": "clean",
+    "reviewed_on": "2026-11-25",
+    "reason": ""
+  },
+  {
+    "doc_id": "kb-286",
+    "content_hash": "9cb8002376c367dd502d7bb6b1d913681a22f5e5acbbd15c1e0e2eeae4a0e0fa",
+    "decision": "permitted",
+    "reviewed_on": "2026-11-25",
+    "reason": "official organizational contact"
+  },
+  {
+    "doc_id": "kb-288",
+    "content_hash": "0dc73a9dab3b041cb0bc8b321982c06b86a45186e7a8ff1e4cab0ccff41a4600",
+    "decision": "clean",
+    "reviewed_on": "2026-11-25",
+    "reason": ""
+  },
+  {
+    "doc_id": "kb-289",
+    "content_hash": "3970d4af634c1581a252ee1a9bf38bbb70074efaf441f063fa7f9f948e4559c8",
+    "decision": "clean",
+    "reviewed_on": "2026-11-25",
+    "reason": ""
+  },
+  {
+    "doc_id": "kb-290",
+    "content_hash": "1829b0ce95d862846c277661e395a247e5321c449be85efab8a88640f5beb6eb",
+    "decision": "clean",
+    "reviewed_on": "2026-11-25",
+    "reason": ""
+  },
+  {
+    "doc_id": "kb-291",
+    "content_hash": "533edb53df2990e1d252bd5891b23baea0da98308debe3bb6f4257a71458109e",
+    "decision": "clean",
+    "reviewed_on": "2026-11-25",
+    "reason": ""
+  },
+  {
+    "doc_id": "kb-292",
+    "content_hash": "b6d21ea657fe5f48d445b496efab5ab6548d0fc4457c4da7a08bf33d4c0dd400",
+    "decision": "clean",
+    "reviewed_on": "2026-11-25",
+    "reason": ""
+  },
+  {
+    "doc_id": "kb-293",
+    "content_hash": "3e59a860ad5315384c1ecc46a5e90a548367edb84599fdbc9a708d1d231a0cbb",
+    "decision": "clean",
+    "reviewed_on": "2026-11-25",
+    "reason": ""
+  },
+  {
+    "doc_id": "kb-294",
+    "content_hash": "c5a64b0446c951aa9b95dfa85e749bd67dc96e9b4f726b8b1421f98b30431e19",
+    "decision": "clean",
+    "reviewed_on": "2026-11-25",
+    "reason": ""
+  },
+  {
+    "doc_id": "kb-295",
+    "content_hash": "d659b2be6590ce2517df123a718e7eb8152647e75af142e4a98ac70c2b790b06",
+    "decision": "clean",
+    "reviewed_on": "2026-11-25",
+    "reason": ""
+  },
+  {
+    "doc_id": "kb-296",
+    "content_hash": "85533380d196e5c3d979cdcd63925261eb31156ec9fffa75a2cff533edb359a8",
+    "decision": "clean",
+    "reviewed_on": "2026-11-25",
+    "reason": ""
+  },
+  {
+    "doc_id": "kb-297",
+    "content_hash": "d4eb7c868051b783a76bab5b92f37a7f9fdbca8931704cac799b0132e490c79c",
+    "decision": "clean",
+    "reviewed_on": "2026-11-25",
+    "reason": ""
+  },
+  {
+    "doc_id": "kb-298",
+    "content_hash": "e7206131aec5f0e0148f63a29a62c46cac07da7004652e864dbc5c14e84b3993",
+    "decision": "clean",
+    "reviewed_on": "2026-11-25",
+    "reason": ""
+  },
+  {
+    "doc_id": "kb-299",
+    "content_hash": "96818ed5f9fa6c3d9280ecc2ef313fd6c0de63a3218e1134773bf8d038356b54",
+    "decision": "clean",
+    "reviewed_on": "2026-11-25",
+    "reason": ""
+  },
+  {
+    "doc_id": "kb-300",
+    "content_hash": "9116270b7e59655e5e12509485f51e0a0b2db9691e4ab4d839d54a96266199a3",
+    "decision": "permitted",
+    "reviewed_on": "2026-11-25",
+    "reason": "official organizational contact"
+  },
+  {
+    "doc_id": "kb-301",
+    "content_hash": "f9153ba7b91534210b70a945d686d302939448902f09ccafc71518c3415365df",
+    "decision": "clean",
+    "reviewed_on": "2026-11-25",
+    "reason": ""
+  },
+  {
+    "doc_id": "kb-302",
+    "content_hash": "b33e4913a1df0fb7d4aacf94f2f36502fb8247bb383b602fecc14b8147f93805",
+    "decision": "clean",
+    "reviewed_on": "2026-11-25",
+    "reason": ""
+  },
+  {
+    "doc_id": "kb-303",
+    "content_hash": "a6a1424cb37426528abccd537d52d97a825981e199a3a4b8303a785c85443814",
+    "decision": "clean",
+    "reviewed_on": "2026-11-25",
+    "reason": ""
+  },
+  {
+    "doc_id": "kb-304",
+    "content_hash": "d0c56b6e5c48640a4c501c8bc244f6596367c14da3125a8be7c294d02a8fd60d",
+    "decision": "clean",
+    "reviewed_on": "2026-11-25",
+    "reason": ""
+  },
+  {
+    "doc_id": "kb-305",
+    "content_hash": "44c7f3d6eb6efad2b63e08919b3e57749170fa2ee01b72337c9f2fde890c0d4c",
+    "decision": "clean",
+    "reviewed_on": "2026-11-25",
+    "reason": ""
+  },
+  {
+    "doc_id": "kb-306",
+    "content_hash": "8d681bd10d277079788f953e0a62ef049c9a0ebd585f58d18dd888c425108221",
+    "decision": "clean",
+    "reviewed_on": "2026-11-25",
+    "reason": ""
+  },
+  {
+    "doc_id": "kb-308",
+    "content_hash": "4a6dfdb63a281d749bdafd4616ee7f90e166892383f2cdebc319f0a4457cf09b",
+    "decision": "clean",
+    "reviewed_on": "2026-11-25",
+    "reason": ""
+  },
+  {
+    "doc_id": "kb-309",
+    "content_hash": "c046ef463aa5619a43c038693dc80510cb2e4a29ce8b79e03a44cf9fd08677ad",
+    "decision": "clean",
+    "reviewed_on": "2026-11-25",
+    "reason": ""
+  },
+  {
+    "doc_id": "kb-310",
+    "content_hash": "c3886e33c1a5659a37cdbe8cd4fe8085e118748306cf4080800a408ba6cefe75",
+    "decision": "permitted",
+    "reviewed_on": "2026-11-25",
+    "reason": "official organizational contact"
+  },
+  {
+    "doc_id": "kb-311",
+    "content_hash": "e91380b55395ce03edaa10c1a151412d6ffd8095847bf6c4708fa6d1f48bfefc",
+    "decision": "clean",
+    "reviewed_on": "2026-11-25",
+    "reason": ""
+  },
+  {
+    "doc_id": "kb-312",
+    "content_hash": "16721b2ed09292c49d025a6f62cbf905beff9b669f51843146765a2f9f9f2f5c",
+    "decision": "clean",
+    "reviewed_on": "2026-11-25",
+    "reason": ""
+  },
+  {
+    "doc_id": "kb-747",
+    "content_hash": "0b39ddabd638fd1072c8f1e01ff90c8e8040f08098cbfe578f7a2aea0ae5f86d",
+    "decision": "clean",
+    "reviewed_on": "2026-11-25",
+    "reason": ""
+  },
+  {
+    "doc_id": "kb-785",
+    "content_hash": "795227367efa0a75ed4e6b5c75cc47c0129632cec166a8625fd7a33ed41ba4b9",
+    "decision": "clean",
+    "reviewed_on": "2026-11-25",
+    "reason": ""
+  },
+  {
+    "doc_id": "kb-786",
+    "content_hash": "aa1c3cd1c4b2a4f48c3d2590ff5c8c897c95d60472dd9d3aa51c0d3069a19bf2",
+    "decision": "clean",
+    "reviewed_on": "2026-11-25",
+    "reason": ""
+  },
+  {
+    "doc_id": "kb-791",
+    "content_hash": "e535c90fd2d27700a44a14fb1b1cd81661bbf9e61b913e4b2c7d3564a6606d0f",
+    "decision": "clean",
+    "reviewed_on": "2026-11-25",
+    "reason": ""
+  },
+  {
+    "doc_id": "kb-837",
+    "content_hash": "a45fa30a212f3360fe10681a503487bfa023ae716df799f8ed762bcca4ac1f6f",
+    "decision": "clean",
+    "reviewed_on": "2026-11-25",
+    "reason": ""
+  },
+  {
+    "doc_id": "kb-1187",
+    "content_hash": "7b4bb4be12ad04e5268de0104a19117fbdf7aec72e0e29cfc3a7f79efb107e1b",
+    "decision": "clean",
+    "reviewed_on": "2026-11-25",
+    "reason": ""
+  },
+  {
+    "doc_id": "kb-1188",
+    "content_hash": "1b005d506cfe1b874b47a12ec5f3d9da814ea7bf3c66492c1ef9255a621a4f1a",
+    "decision": "clean",
+    "reviewed_on": "2026-11-25",
+    "reason": ""
+  },
+  {
+    "doc_id": "kb-1189",
+    "content_hash": "38fd1ef53e299c2945964d6935a4a379231b00d15dcd96494eb514fd7dc99117",
+    "decision": "clean",
+    "reviewed_on": "2026-11-25",
+    "reason": ""
+  },
+  {
+    "doc_id": "kb-1190",
+    "content_hash": "f8e6248ccc84eb18d2cda5537e7bca2434e2aef69878c1a7e32c5d12e6fbcc60",
+    "decision": "permitted",
+    "reviewed_on": "2026-11-25",
+    "reason": "official organizational contact"
+  },
+  {
+    "doc_id": "kb-1191",
+    "content_hash": "42e9976c23c74677a0c1c7e366b5bec9be51fc3dd01bb0833698ef34f7552831",
+    "decision": "permitted",
+    "reviewed_on": "2026-11-25",
+    "reason": "official organizational contact"
+  },
+  {
+    "doc_id": "kb-1274",
+    "content_hash": "4a5a3b71c6779973f2014a21eef9bce65885accf684c52a083302661b1fad54e",
+    "decision": "clean",
+    "reviewed_on": "2026-11-25",
+    "reason": ""
+  },
+  {
+    "doc_id": "kb-1434",
+    "content_hash": "b58dba6915d9d1b4415c0b4657d85d1213dcb2db5092ce428cf95768f7bdb6c2",
+    "decision": "permitted",
+    "reviewed_on": "2026-11-25",
+    "reason": "official organizational contact"
+  },
+  {
+    "doc_id": "kb-1471",
+    "content_hash": "262336a4a38ecebf25f3e662a6aef8d0d1372110193f78c0a844643a2c3ec1ee",
+    "decision": "permitted",
+    "reviewed_on": "2026-11-25",
+    "reason": "official organizational contact"
+  },
+  {
+    "doc_id": "kb-1472",
+    "content_hash": "383d59b6c8218f62864bfa38884582066759fa324a3857a0cb9e10fdb10e7602",
+    "decision": "clean",
+    "reviewed_on": "2026-11-25",
+    "reason": ""
+  },
+  {
+    "doc_id": "kb-1473",
+    "content_hash": "7adf2e3039384d7fddfe7726a6c92320c41157900cae026315530bec863ef686",
+    "decision": "clean",
+    "reviewed_on": "2026-11-25",
+    "reason": ""
+  },
+  {
+    "doc_id": "kb-1474",
+    "content_hash": "35aad5ed163f25b646757e83008d8cc498ae63275f66d4c48cd29f765385dc58",
+    "decision": "permitted",
+    "reviewed_on": "2026-11-25",
+    "reason": "official organizational contact"
+  },
+  {
+    "doc_id": "kb-1475",
+    "content_hash": "aabcd69fce00572128ae4a3dcf26dfeb94f02bbcfa0eab065c3bb4b5bac50cff",
+    "decision": "clean",
+    "reviewed_on": "2026-11-25",
+    "reason": ""
+  },
+  {
+    "doc_id": "kb-1476",
+    "content_hash": "7a9d483eab88f425349ec8b474b1ce7e61345b40fad609e43529bba9f5de4db1",
+    "decision": "clean",
+    "reviewed_on": "2026-11-25",
+    "reason": ""
+  },
+  {
+    "doc_id": "kb-1477",
+    "content_hash": "0be1e2167f0d7d341787035c829822f33ecd99fda1bc59643173d0d6fbef9ec1",
+    "decision": "clean",
+    "reviewed_on": "2026-11-25",
+    "reason": ""
+  },
+  {
+    "doc_id": "kb-1478",
+    "content_hash": "f20a1a9ab5971b4d7f8bf28ee9374e098a91a55e57483c74dd86bc396bd1e9df",
+    "decision": "clean",
+    "reviewed_on": "2026-11-25",
+    "reason": ""
+  },
+  {
+    "doc_id": "kb-1479",
+    "content_hash": "5deb8855b52e1d4f67d7dfcc3adf43a4749c90219f6a6c9a20ba000b94bd90b1",
+    "decision": "clean",
+    "reviewed_on": "2026-11-25",
+    "reason": ""
+  },
+  {
+    "doc_id": "kb-1480",
+    "content_hash": "a2721a8fef431c1989379cae875f6fd025e56c76569f57876616f82564c0bbf2",
+    "decision": "clean",
+    "reviewed_on": "2026-11-25",
+    "reason": ""
+  },
+  {
+    "doc_id": "kb-2184",
+    "content_hash": "71621323ff74e2c241a94451e78694d6a30d251d58403c5ecdf329a73df23bce",
+    "decision": "clean",
+    "reviewed_on": "2026-11-25",
+    "reason": ""
+  },
+  {
+    "doc_id": "kb-2186",
+    "content_hash": "a8139698b77da62c3ab1b5c33bff53023baf0b0f7c0cd0bc8c5f16e860786848",
+    "decision": "clean",
+    "reviewed_on": "2026-11-25",
+    "reason": ""
+  },
+  {
+    "doc_id": "kb-2906",
+    "content_hash": "43e48c952a8d8f1b5a4a5dd4b07a8846844e6d2cee675f8273d572dd914ec77b",
+    "decision": "clean",
+    "reviewed_on": "2026-11-25",
+    "reason": ""
+  },
+  {
+    "doc_id": "kb-3363",
+    "content_hash": "f5dda21d75116dcadbfac422991fb3a2098559e590b243e931932729cc3052aa",
+    "decision": "clean",
+    "reviewed_on": "2026-11-25",
+    "reason": ""
+  },
+  {
+    "doc_id": "kb-3566",
+    "content_hash": "a8b756ef8492317a93f84f2f661ab07d1c718ed705a4f8682e407fd23bf2a951",
+    "decision": "clean",
+    "reviewed_on": "2026-11-25",
+    "reason": ""
+  },
+  {
+    "doc_id": "kb-3568",
+    "content_hash": "4028198a19e3fae0f79aab42ba0548fc562efbbaf49c9e58d15cf0b34de792b3",
+    "decision": "clean",
+    "reviewed_on": "2026-11-25",
+    "reason": ""
+  },
+  {
+    "doc_id": "kb-3570",
+    "content_hash": "0104db50a5c276b249377fe787f0464472a3bd99621a106411e179d8120ccbf7",
+    "decision": "clean",
+    "reviewed_on": "2026-11-25",
+    "reason": ""
+  },
+  {
+    "doc_id": "kb-3606",
+    "content_hash": "e8ef04164cd70deb71e2808ade1eb2cab8c49c8a95ea424eeadb735e5e6c75ba",
+    "decision": "clean",
+    "reviewed_on": "2026-11-25",
+    "reason": ""
+  },
+  {
+    "doc_id": "kb-3736",
+    "content_hash": "11b74e3c8bb7849bba0425e17c9259928c9ec76cd0b69a1f43a67c16b2a97965",
+    "decision": "clean",
+    "reviewed_on": "2026-11-25",
+    "reason": ""
+  },
+  {
+    "doc_id": "kb-3737",
+    "content_hash": "ea8db7402154cfbc32819aef6f492c71f65d372c972a6d3c2e35a54e9472d957",
+    "decision": "clean",
+    "reviewed_on": "2026-11-25",
+    "reason": ""
+  },
+  {
+    "doc_id": "kb-3738",
+    "content_hash": "2e386930a0caa6dd6a5143838af337d3734d310930012f207885436164f22b2a",
+    "decision": "clean",
+    "reviewed_on": "2026-11-25",
+    "reason": ""
+  },
+  {
+    "doc_id": "kb-3739",
+    "content_hash": "374f935cafb19d5cb27c0e5e389fd70cbe222c9c181bbc999dde26a41c18e3f6",
+    "decision": "clean",
+    "reviewed_on": "2026-11-25",
+    "reason": ""
+  },
+  {
+    "doc_id": "kb-3740",
+    "content_hash": "8e4203b5690470f07567b83cbb2332c1c14d71d17a0a492f74d3f9f31c903e5c",
+    "decision": "clean",
+    "reviewed_on": "2026-11-25",
+    "reason": ""
+  },
+  {
+    "doc_id": "kb-3742",
+    "content_hash": "f3331da44084aa31e5585358e2f5f4bcbd2124a26d1b3cd54d002ab96f9ec60d",
+    "decision": "clean",
+    "reviewed_on": "2026-11-25",
+    "reason": ""
+  },
+  {
+    "doc_id": "kb-3745",
+    "content_hash": "cd1249cc5d05801dc3ca1baabaec22ecf4a01c65da64313075a5f01a4e48ea07",
+    "decision": "clean",
+    "reviewed_on": "2026-11-25",
+    "reason": ""
+  },
+  {
+    "doc_id": "kb-3746",
+    "content_hash": "719352e7242f435ced86d5e2d4eca07d19022a1af3998a575e12087a9ca7f34f",
+    "decision": "clean",
+    "reviewed_on": "2026-11-25",
+    "reason": ""
+  },
+  {
+    "doc_id": "kb-3747",
+    "content_hash": "d77f1d96f82cbc4f771c2a9cc6eb489da305aaf316e06c9d3cbcc2f6f37efa78",
+    "decision": "clean",
+    "reviewed_on": "2026-11-25",
+    "reason": ""
+  },
+  {
+    "doc_id": "kb-3749",
+    "content_hash": "0019fb5c7e27aeb78a725684a6d6f6a02134e12cc1354cd522b7af5ab52f860c",
+    "decision": "clean",
+    "reviewed_on": "2026-11-25",
+    "reason": ""
+  },
+  {
+    "doc_id": "kb-3765",
+    "content_hash": "125cc434c635f4564f62ef836b15e337e9e5d2c74b48a45f52812a58ddd5bf63",
+    "decision": "clean",
+    "reviewed_on": "2026-11-25",
+    "reason": ""
+  },
+  {
+    "doc_id": "kb-3766",
+    "content_hash": "edd37c48479bb21b7e6a81f95d5befae2ffc57090a233c2d2ed7627a8340dba9",
+    "decision": "permitted",
+    "reviewed_on": "2026-11-25",
+    "reason": "official organizational contact"
+  },
+  {
+    "doc_id": "kb-3858",
+    "content_hash": "e5aaa2dacd258f33113d617aba89efbb80103462009c1433130773e064addc15",
+    "decision": "permitted",
+    "reviewed_on": "2026-11-25",
+    "reason": "official organizational contact"
+  },
+  {
+    "doc_id": "kb-3859",
+    "content_hash": "364663ed6f2014126f65b063765648ae36256f2a7a55a600835bbb27b4631bcc",
+    "decision": "clean",
+    "reviewed_on": "2026-11-25",
+    "reason": ""
+  },
+  {
+    "doc_id": "kb-4928",
+    "content_hash": "233c5651c492f15d092b9ac2aa985ae3acd6eff797bd9b83b8c971d52095f2d2",
+    "decision": "clean",
+    "reviewed_on": "2026-11-25",
+    "reason": ""
+  },
+  {
+    "doc_id": "kb-5199",
+    "content_hash": "d1e5c2f00a806832cdebaa515e5016e0ec7093ae6dc8f393b0a47fec6b9f63c5",
+    "decision": "clean",
+    "reviewed_on": "2026-11-25",
+    "reason": ""
+  },
+  {
+    "doc_id": "kb-5317",
+    "content_hash": "c9a5aa4eb1e3de00ad9d985d21ec5c1800cae87c7faebcd4ffcde79370e7f9e7",
+    "decision": "clean",
+    "reviewed_on": "2026-11-25",
+    "reason": ""
+  },
+  {
+    "doc_id": "kb-6428",
+    "content_hash": "b48c143514510dd32259372c6ae86b623c94f9e62a63de28a24d58df0a0b4eb2",
+    "decision": "clean",
+    "reviewed_on": "2026-11-25",
+    "reason": ""
+  },
+  {
+    "doc_id": "kb-6632",
+    "content_hash": "a953e76e38dba4b29e3971666285e19fa73577f0c63ade0d0de595bb99ffd93c",
+    "decision": "clean",
+    "reviewed_on": "2026-11-25",
+    "reason": ""
+  }
+]

@@ -24,15 +24,23 @@ starting a new session.
 |---|---|
 | **Milestone** | M1: Document Ingestion (in progress, one branch per task) |
 | **Phase** | M0 (Phases 1–5) complete and committed |
-| **Application code** | Ingestion steps 1–5: crawler, cleaner, PII check, chunker, Gemini embedding provider (`backend/app/`) |
-| **Uncommitted work** | T-028 (embedding provider) on branch `feat/m1-embeddings` |
-| **Next step** | Owner commits T-028; does the PII review; optionally approves the live test; then T-029 (ChromaDB storage and ingest command) |
+| **Application code** | Ingestion steps 1–6 (part): crawler, cleaner, PII check, chunker, Gemini embedding provider, ChromaDB vector store provider (`backend/app/`); ingest command next (T-032) |
+| **Uncommitted work** | T-029 (vector store provider) and the PII review (`data/pii_review.json`) on branch `feat/m1-chroma-ingest` |
+| **Next step** | Owner reviews and commits T-029; then T-032 (ingest command; real run needs the owner's approval) |
 | **Blocking M1** | Nothing (approval requirement removed, D-014) |
 
 ## Progress Log
 
 ### 2026-11-25
 
+- **T-029 done (awaiting commit):** ChromaDB vector store provider, `chromadb` 1.5.9
+  (D-021). Gotchas: collection names need 3+ characters; cosine must be set at
+  creation (can't change later); metadata values can't be `None`; mypy needs
+  `list[Sequence[float]]` for embeddings. T-029 was split: the ingest command is
+  now T-032.
+- **PII review done (owner):** 99 articles `clean`, 14 `permitted` (official
+  organizational contacts), 0 excluded. Real chunker run: 212 chunks.
+- **T-028 and T-031 merged** (PR #6).
 - **T-031 done (awaiting commit):** Gemini API free tier only, development through
   production (D-020, RULES R12). PRD Open Question 9 resolved.
 - **T-028 done (awaiting commit):** embedding provider and typed settings; added

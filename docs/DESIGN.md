@@ -93,7 +93,8 @@ text.
 - **Collection safety check:** the ChromaDB collection stores `embedding_model`,
   `embedding_dim`, and `chunking_version` in its metadata. If they don't match the
   current configuration, the backend and the ingestion CLI **refuse to run** and ask
-  for re-ingestion, so vectors are never mixed.
+  for re-ingestion, so vectors are never mixed. Implemented in
+  `backend/app/providers/chroma_store.py` (T-029, D-021).
 
 ## 4. Retrieval
 
