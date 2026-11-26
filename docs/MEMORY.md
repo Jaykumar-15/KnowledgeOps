@@ -24,15 +24,23 @@ starting a new session.
 |---|---|
 | **Milestone** | M1: Document Ingestion (in progress, one branch per task) |
 | **Phase** | M0 (Phases 1–5) complete and committed |
-| **Application code** | Ingestion steps 1–3: crawler, cleaner, PII check (`backend/app/`) |
-| **Uncommitted work** | T-030 (rename to KnowledgeOps) on branch `chore/rename-knowledgeops` |
-| **Next step** | Owner commits T-030, then renames the GitHub repo, remote URL, and local folder; reviews the 14 flagged articles; then T-027 (chunker) |
+| **Application code** | Ingestion steps 1–4: crawler, cleaner, PII check, chunker (`backend/app/`) |
+| **Uncommitted work** | T-027 (chunker) on branch `feat/m1-chunker` |
+| **Next step** | Owner commits T-027 and does the PII review (needed before real chunks exist); then T-028 (Gemini embeddings) |
 | **Blocking M1** | Nothing (approval requirement removed, D-014) |
 
 ## Progress Log
 
 ### 2026-11-25
 
+- **T-027 done (awaiting commit):** chunker `backend/app/services/chunker.py`,
+  command `uv run python -m app.chunk` → `data/processed/kb/chunks.jsonl`. Dry run
+  on all 113 articles: 212 chunks (median 844, max 3,279 characters, 17 under 400
+  because those articles are short). 71 articles have no H2/H3 headings. The real
+  run gives 0 chunks until the PII review is done.
+- **T-030 merged** (PR #4). Gotcha: after renaming the local folder, `uv run pytest`
+  fails with "Failed to spawn: pytest" because `.venv` launchers hold the old path;
+  `uv run python -m pytest` works. Fix: owner re-creates `.venv` (`uv sync`).
 - **T-026 merged** to `main` (PR #3); this table had still listed it as uncommitted.
 - **T-030 done (awaiting commit):** project renamed to KnowledgeOps across 18 files
   (D-018), including package names, lock files, and the crawler User-Agent. Gotcha:
