@@ -58,6 +58,17 @@ Finalizes [D-006](DECISIONS.md#d-006-chunking-strategy).
   ([D-005](DECISIONS.md#d-005-embedding-model-gemini-embedding-2-at-768-dimensions)).
 - The chunking rules have a version number (`chunking_version`, starting at `1`).
   Changing any rule or value increases it and requires re-ingestion.
+- **Implementation (T-027,** `backend/app/services/chunker.py`**):**
+  - Headings deeper than H3 stay inside their section. An H3's title path includes
+    its H2: `Title › Section › Subsection`.
+  - A merged short section keeps the first section's title path; the merged-in
+    heading stays in the text as a line. The last short section of an article joins
+    the previous one instead, if the result fits the maximum.
+  - Sections are never merged across articles, so a short article is one short
+    chunk.
+  - A split part starts with `… ` and the overlap (cut at a word); a paragraph over
+    the maximum is cut at lines, then at words.
+  - Only documents marked `clean` or `permitted` in the PII review are chunked (§8).
 
 ## 3. Embedding
 

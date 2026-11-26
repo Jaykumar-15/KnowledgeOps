@@ -138,7 +138,17 @@ uv run python -m app.pii_check --decide kb-1190 permitted
 uv run python -m app.pii_check --decide kb-1190 excluded --reason "private contact details"
 ```
 
-The remaining steps (chunking, embedding, storage) are added in T-027 to T-029.
+**Step 4: chunk the reviewed articles (T-027, [DESIGN §2](DESIGN.md#2-chunking)).**
+Offline; chunks only documents marked `clean` or `permitted` in step 3.
+
+```bash
+uv run python -m app.chunk
+```
+
+Output goes to `data/processed/kb/chunks.jsonl` (git-ignored): one chunk per line,
+with its text and metadata. It prints how many documents were chunked or skipped and
+the chunk sizes. The remaining steps (embedding, storage) are added in T-028 and
+T-029.
 
 ## 7. Common Problems
 

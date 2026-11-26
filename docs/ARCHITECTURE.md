@@ -92,13 +92,16 @@ flowchart TD
 | Field | Example | Purpose |
 |---|---|---|
 | `doc_id` | `kb-6632` | Stable document identifier (portal article number, DESIGN §1) |
+| `chunk_id` | `kb-6632-3` | Unique chunk identifier (`<doc_id>-<chunk_index>`) |
 | `chunk_index` | `3` | Position within the document |
+| `heading` | `"Resetting Your Password › Using the portal"` (illustrative) | Title path the chunk text starts with (DESIGN §2) |
 | `title` | `"Resetting Your Password"` (illustrative) | Citation display |
 | `source_url` | URL or file path of the original | Citation link |
 | `category` | `information-technology`, `registrar`, `uncategorized` (portal top-level category, DESIGN §1) | Filtering and analytics |
 | `access_level` | `public` | Authorization filter (only `public` in MVP) |
 | `ingested_at` | ISO 8601 timestamp | Freshness |
 | `content_hash` | SHA-256 of the cleaned text | Change detection |
+| `chunking_version` | `1` | Chunking rules used (DESIGN §2) |
 
 ## 4. Question-Answering Workflow
 
