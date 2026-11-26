@@ -88,8 +88,13 @@ text.
   (`GEMINI_EMBEDDING_BATCH_SIZE`, D-019). Each text is sent as its own `Content` item:
   with `gemini-embedding-2`, a plain list of strings would give **one combined**
   embedding. Busy (408, 429, 5xx) and connection errors are retried 3 times (waits
-  2, 4, 8 s); other errors stop. Each response must have one 768-number vector per
+  2, 4, 8 s, or longer if a 429 asks for it, D-022); other errors stop. Each response must have one 768-number vector per
   text. Implemented in `backend/app/providers/gemini_embeddings.py` (T-028).
+  Ingestion packs whole small documents into one request of up to 20 chunks
+  (212 chunks → 11 requests), and stores each group as soon as it is embedded
+  (T-032). Free-tier pacing: Google counts each text as one request (100 a
+  minute), so the embedder sends at most `GEMINI_EMBEDDING_TEXTS_PER_MINUTE` (90)
+  texts a minute and honours the 429 `RetryInfo` delay (D-022).
 - **Collection safety check:** the ChromaDB collection stores `embedding_model`,
   `embedding_dim`, and `chunking_version` in its metadata. If they don't match the
   current configuration, the backend and the ingestion CLI **refuse to run** and ask

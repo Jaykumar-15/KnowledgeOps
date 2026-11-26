@@ -27,7 +27,6 @@ each, on a short-lived branch per task. M1 uses real public data (D-014, T-023).
 
 | ID | Task | Acceptance criteria | Status |
 |---|---|---|---|
-| T-032 | Ingest command `uv run python -m app.ingest`: embed and store reviewed chunks; report added/updated/skipped/removed; `--search` check | Upsert without duplicates; removes documents no longer listed; second run skips everything; similarity search returns sensible chunks (ROADMAP M1 exit criteria). Real run needs the owner's approval | ⬜ To do |
 
 ### Owner actions and external dependencies
 
@@ -69,6 +68,7 @@ each, on a short-lived branch per task. M1 uses real public data (D-014, T-023).
 | T-028 | Gemini embedding provider `backend/app/providers/gemini_embeddings.py` (only module importing `google-genai`) and typed settings `backend/app/core/config.py`: DESIGN §3 input formats, one `Content` per text in batches of 20, retries on busy/connection errors, checks one 768-number vector per text, errors never contain text; added `google-genai`, `pydantic-settings` (D-019); 14 offline tests with a fake client; one `live` test (not run, owner's approval needed) | 2026-11-25 |
 | T-031 | Record the Gemini API free-tier decision: RULES R12, D-020; PRD Open Question 9 resolved; SECURITY §1 and T-022 updated | 2026-11-25 |
 | T-029 | ChromaDB vector store provider `backend/app/providers/chroma_store.py` (only module importing `chromadb`): cosine collection, own embeddings, collection safety check, replace a document's chunks, delete documents, search filtered by `access_level`; added `chromadb` 1.5.9 (D-021); 16 offline tests with a fake collection, 3 `integration` tests with real ChromaDB in a temp folder | 2026-11-25 |
+| T-032 | Ingest command `uv run python -m app.ingest` (`--dry-run`, `--rebuild`, `--search`): rechecks the PII review, packs whole documents into batches of 20 chunks, stores each batch as soon as it is embedded (resumable), reports added/updated/skipped/removed and permitted-contact documents; free-tier pacing of 90 texts a minute plus `RetryInfo` waits in the embedder (D-022); 21 offline and 2 `integration` tests. Real run 2026-11-25: 113 documents, 212 chunks stored; second run skipped all 113; sample searches return the right article first. **M1 exit criteria met** | 2026-11-25 |
 
 ## Backlog
 

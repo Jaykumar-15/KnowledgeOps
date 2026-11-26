@@ -17,6 +17,7 @@ from app.providers.gemini_embeddings import (
     GeminiEmbedder,
     document_input,
     query_input,
+    retry_delay,
 )
 
 DIM = 4
@@ -61,20 +62,45 @@ class FakeClient:
         self.models = models
 
 
-def make(models: FakeModels, batch_size: int = 2) -> tuple[GeminiEmbedder, list[float]]:
-    waits: list[float] = []
+class FakeClock:
+    """Time that only moves when the embedder sleeps."""
+
+    def __init__(self) -> None:
+        self.now = 1000.0
+        self.waits: list[float] = []
+
+    def sleep(self, seconds: float) -> None:
+        self.waits.append(seconds)
+        self.now += seconds
+
+
+def make(
+    models: FakeModels, batch_size: int = 2, texts_per_minute: int = 1000
+) -> tuple[GeminiEmbedder, list[float]]:
+    clock = FakeClock()
     embedder = GeminiEmbedder(
         cast(genai.Client, FakeClient(models)),
         model="sample-embedding-model",
         dim=DIM,
         batch_size=batch_size,
-        sleep=waits.append,
+        texts_per_minute=texts_per_minute,
+        sleep=clock.sleep,
+        clock=lambda: clock.now,
     )
-    return embedder, waits
+    return embedder, clock.waits
 
 
-def api_error(code: int) -> errors.APIError:
-    return errors.APIError(code, {"error": {"code": code, "message": "fake"}})
+def api_error(code: int, retry_after: str | None = None) -> errors.APIError:
+    body: dict[str, Any] = {"error": {"code": code, "message": "fake"}}
+    if retry_after is not None:
+        body["error"]["details"] = [
+            {"@type": "type.googleapis.com/google.rpc.Help"},
+            {
+                "@type": "type.googleapis.com/google.rpc.RetryInfo",
+                "retryDelay": retry_after,
+            },
+        ]
+    return errors.APIError(code, body)
 
 
 ITEMS = [("Guide A", "one"), ("Guide B", "two"), ("", "three")]
@@ -162,6 +188,50 @@ def test_error_message_never_contains_the_text() -> None:
     assert raised.value.__cause__ is None
 
 
+def test_429_waits_as_long_as_google_asks() -> None:
+    models = FakeModels(failures=[api_error(429, retry_after="13s")])
+    embedder, waits = make(models)
+    assert len(embedder.embed_documents(ITEMS[:1])) == 1
+    assert waits == [14.0]  # Google's 13 s plus a second, instead of 2 s
+
+
+def test_retry_delay_is_capped_and_bad_values_ignored() -> None:
+    models = FakeModels(
+        failures=[api_error(429, retry_after="900s"), api_error(429, retry_after="x")]
+    )
+    embedder, waits = make(models)
+    embedder.embed_documents(ITEMS[:1])
+    assert waits == [120.0, 4.0]
+
+
+def test_retry_delay_reads_only_retry_info() -> None:
+    assert retry_delay(api_error(429, retry_after="13.5s")) == 13.5
+    assert retry_delay(api_error(429)) is None
+
+
+# --- Free-tier pacing (D-022) ---------------------------------------------------
+
+
+def test_pacing_waits_when_the_minute_budget_is_used() -> None:
+    models = FakeModels()
+    embedder, waits = make(models, batch_size=2, texts_per_minute=4)
+    embedder.embed_documents(ITEMS * 2)  # 6 texts: batches of 2, 2, 2
+    assert [len(call) for call in models.calls] == [2, 2, 2]
+    assert waits == [60.0]  # the third batch waits for the first to leave the window
+
+
+def test_pacing_does_not_wait_under_the_budget() -> None:
+    models = FakeModels()
+    embedder, waits = make(models, batch_size=2, texts_per_minute=6)
+    embedder.embed_documents(ITEMS * 2)
+    assert waits == []
+
+
+def test_texts_per_minute_must_fit_a_batch() -> None:
+    with pytest.raises(ValueError, match="texts_per_minute"):
+        make(FakeModels(), batch_size=20, texts_per_minute=10)
+
+
 # --- Response checks ------------------------------------------------------------
 
 
@@ -189,6 +259,7 @@ def test_settings_hide_the_key() -> None:
     assert "fake-key-123" not in repr(settings)
     assert settings.gemini_embedding_model == "gemini-embedding-2"
     assert settings.gemini_embedding_dim == 768
+    assert settings.gemini_embedding_texts_per_minute == 90
 
 
 def test_missing_key_is_a_clear_error(monkeypatch: pytest.MonkeyPatch) -> None:

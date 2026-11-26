@@ -147,15 +147,32 @@ uv run python -m app.chunk
 
 Output goes to `data/processed/kb/chunks.jsonl` (git-ignored): one chunk per line,
 with its text and metadata. It prints how many documents were chunked or skipped and
-the chunk sizes. The remaining steps (embedding, storage) are added in T-028 and
-T-029.
+the chunk sizes.
+
+**Step 5: embed and store (T-032).** Reads `chunks.jsonl`, checks that every document
+still matches an approved PII review, embeds new or changed documents with Gemini,
+and stores them in ChromaDB (`chroma_db/` at the repository root, git-ignored).
+Unchanged documents are skipped, and documents no longer in the file are removed.
+Ingesting and `--search` call Gemini (free tier, RULES R12) and need `GEMINI_API_KEY`
+in `.env`; `--dry-run` doesn't.
+
+```bash
+uv run python -m app.ingest --dry-run      # what would change; no Gemini calls
+uv run python -m app.ingest                # embed and store
+uv run python -m app.ingest --search "How do I order a diploma?"   # top 5 chunks
+uv run python -m app.ingest --rebuild      # after a "collection mismatch" error
+```
+
+It prints how many documents were added, updated, skipped, and removed, and how many
+include permitted official contacts (DESIGN §8). If a run stops (for example, at the
+free-tier quota), run it again: finished documents are skipped.
 
 ## 7. Common Problems
 
 | Problem | Cause and fix |
 |---|---|
 | Gemini rejects your key, or the wrong key is used | If a `GOOGLE_API_KEY` environment variable is set on your machine, it can take priority over `GEMINI_API_KEY` in the SDK. Check without printing the value: `echo ${GOOGLE_API_KEY:+is set}`. If it prints "is set", remove it from your shell profile. The backend passes the key explicitly to avoid this ([D-003](DECISIONS.md#d-003-google-genai-sdk)). |
-| Backend refuses to start with a "collection mismatch" error | The embedding model, dimension, or chunking version in your settings doesn't match the stored ChromaDB collection ([DESIGN §3](DESIGN.md#3-embedding)). Re-run ingestion to rebuild the collection. |
+| Backend refuses to start with a "collection mismatch" error | The embedding model, dimension, or chunking version in your settings doesn't match the stored ChromaDB collection ([DESIGN §3](DESIGN.md#3-embedding)). Rebuild it: `uv run python -m app.ingest --rebuild`. |
 | Wrong Python version | Run `uv run python --version`. It should print 3.12.x. If not, run `uv python install 3.12` and check the `.python-version` file. |
 | `.env` appears in `git status` | Stop. Don't commit. `.gitignore` should exclude it; check that the file is named exactly `.env`. |
 
