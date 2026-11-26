@@ -3,7 +3,7 @@
 | | |
 |---|---|
 | **Status** | Draft v0.2 (Phase 2: Core Documentation) |
-| **Last updated** | 2026-11-23 |
+| **Last updated** | 2026-11-26 |
 | **Related docs** | [PRD.md](PRD.md) · [ARCHITECTURE.md](ARCHITECTURE.md) |
 
 The project follows a **documentation-first, small-task** approach. Each milestone ends
@@ -35,7 +35,7 @@ Documentation and project setup only. No application logic.
 **Exit criteria:** All docs reviewed. The repo installs cleanly with no app logic.
 Knowledge source authorization is resolved, or at least tracked.
 
-## M1: Document Ingestion
+## M1: Document Ingestion (✅ complete, 2026-11-26)
 
 **Prerequisite:** At least one public knowledge source listed in
 `docs/DATA_SOURCES.md`, with its collection method and `robots.txt` check recorded

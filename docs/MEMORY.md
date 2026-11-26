@@ -3,7 +3,7 @@
 | | |
 |---|---|
 | **Status** | Living document |
-| **Last updated** | 2026-11-25 |
+| **Last updated** | 2026-11-26 |
 | **Related docs** | [TASKS.md](TASKS.md) · [ROADMAP.md](ROADMAP.md) · [RULES.md](RULES.md) |
 
 Shared, version-controlled memory of **ongoing project progress**: where things stand,
@@ -22,14 +22,19 @@ starting a new session.
 
 | | |
 |---|---|
-| **Milestone** | M1: Document Ingestion (in progress, one branch per task) |
-| **Phase** | M0 (Phases 1–5) complete and committed |
-| **Application code** | Ingestion steps 1–6 (part): crawler, cleaner, PII check, chunker, Gemini embedding provider, ChromaDB vector store provider (`backend/app/`); ingest command next (T-032) |
-| **Uncommitted work** | T-032 (ingest command, free-tier pacing) on branch `feat/m1-chroma-ingest`; T-029 committed as `b14952c` |
-| **Next step** | Owner commits T-032 and merges `feat/m1-chroma-ingest`; M1 exit criteria met (owner confirms M1 complete); then plan M2 (RAG API) |
-| **Blocking M1** | Nothing (approval requirement removed, D-014) |
+| **Milestone** | M1: Document Ingestion ✅ complete (owner confirmed 2026-11-26); M2 not yet planned |
+| **Phase** | M0 and M1 complete and merged |
+| **Application code** | Ingestion pipeline complete (`backend/app/`): crawler, cleaner, PII check, chunker, Gemini embedding provider, ChromaDB vector store provider, ingest command (T-032) |
+| **Uncommitted work** | None. T-029 and T-032 merged into `main` (PRs #7 and #8) |
+| **Next step** | Plan M2 (RAG API): break it into tasks in TASKS.md |
+| **Blocking M2** | Nothing |
 
 ## Progress Log
+
+### 2026-11-26
+
+- **T-029 and T-032 merged into `main`** (PRs #7 and #8). M1's ingestion pipeline
+  is complete. **M1 complete (owner confirmed).** `CLAUDE.md` current stage updated.
 
 ### 2026-11-25
 
@@ -38,7 +43,7 @@ starting a new session.
   100 a minute for `gemini-embedding-2`. Added pacing (90 texts a minute) and
   `RetryInfo`-based waits to the embedder. The 60 stored documents were kept, and
   the next run resumes.
-- **T-032 done (awaiting commit):** real run stored 113 documents (212 chunks);
+- **T-032 done:** real run stored 113 documents (212 chunks);
   a second run skipped all; sample searches ("order a diploma", "withdraw from a
   course", "mental health support") return the right article first (similarity
   about 0.77–0.81). **M1 exit criteria met.**

@@ -3,8 +3,8 @@
 | | |
 |---|---|
 | **Status** | Living document |
-| **Last updated** | 2026-11-25 |
-| **Current milestone** | M1: Document Ingestion ([ROADMAP.md](ROADMAP.md)) |
+| **Last updated** | 2026-11-26 |
+| **Current milestone** | M1: Document Ingestion (✅ complete 2026-11-26); M2 tasks not yet planned ([ROADMAP.md](ROADMAP.md)) |
 | **Related docs** | [ROADMAP.md](ROADMAP.md) · [RULES.md](RULES.md) · [MEMORY.md](MEMORY.md) |
 
 [ROADMAP.md](ROADMAP.md) tracks milestones. This file breaks the **current
@@ -22,7 +22,7 @@ milestone** into small tasks with acceptance criteria and status
 
 ## Current: M1 Document Ingestion
 
-M0 is complete (see **Done**). M1 is done one task at a time, with a review after
+**M1 is complete (owner confirmed 2026-11-26).** M0 is complete (see **Done**). M1 was done one task at a time, with a review after
 each, on a short-lived branch per task. M1 uses real public data (D-014, T-023).
 
 | ID | Task | Acceptance criteria | Status |
