@@ -43,6 +43,7 @@ in its owning document; entries link to it instead of repeating it.
 | [D-016](#d-016-cleaner-markdownify-article-number-ids-and-portal-categories) | Cleaner: markdownify, article-number IDs, and portal categories | Accepted |
 | [D-020](#d-020-gemini-api-free-tier-only) | Gemini API free tier only | Accepted |
 | [D-021](#d-021-chromadb-15x-cosine-collection-own-embeddings) | ChromaDB 1.5.x: cosine collection, own embeddings | Accepted |
+| [D-022](#d-022-free-tier-embedding-pacing-90-texts-per-minute) | Free-tier embedding pacing: 90 texts per minute | Accepted |
 
 **Not yet decided** (no entry until the owner decides): whether question logging is
 ever allowed (T-022, [PRD Open Question 6](PRD.md#12-open-questions)), and the
@@ -518,3 +519,31 @@ minimum-age requirement (Open Question 10).
   <https://docs.trychroma.com/docs/collections/delete-data> ·
   <https://docs.trychroma.com/reference/python/collection.md> ·
   <https://docs.trychroma.com/docs/overview/oss.md>
+
+## D-022: Free-tier embedding pacing: 90 texts per minute
+
+**Date:** 2026-11-25 · **Status:** Accepted (owner, T-032)
+
+- **Context:** The first real ingest run (T-032) stopped with HTTP 429 after about
+  100 texts. D-019 noted that the embedding rate limit is not published; the free
+  tier is required (D-020, RULES R12).
+- **Facts measured on 2026-11-25** (from the API's 429 error and the AI Studio
+  usage page): the quota is `embed_content_free_tier_requests`, **100 per minute**
+  for `gemini-embedding-2`, and **every text in a batch counts as one request**, so
+  batching saves calls but not quota. The 429 error includes a `RetryInfo` delay
+  (for example `13s`).
+- **Decision:**
+  - The embedder keeps a one-minute window of texts sent and waits before a batch
+    that would exceed `GEMINI_EMBEDDING_TEXTS_PER_MINUTE` (default **90**, below the
+    limit to leave room for other calls).
+  - On HTTP 429 it waits for Google's `RetryInfo` delay plus 1 s (at most 120 s)
+    when that is longer than its own backoff.
+- **Alternatives:** Re-running the command by hand after each 429 (works because
+  runs resume, but needs supervision); longer fixed backoff (slower and still
+  guesses).
+- **Consequences:** Embedding is limited to about 90 texts a minute: the 212 current
+  chunks take about 2.5 minutes. Only one process should embed at a time, because
+  the window is kept per process. If Google changes the limit, change the setting.
+  The daily limit was not measured.
+- **Sources:** <https://aistudio.google.com/docs/rate-limits> · the API's 429
+  response (quota ID `EmbedContentRequestsPerMinutePerUserPerProjectPerModel-FreeTier`)

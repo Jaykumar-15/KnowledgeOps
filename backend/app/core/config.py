@@ -28,11 +28,17 @@ class Settings(BaseSettings):
     gemini_embedding_dim: int = Field(default=768, ge=128, le=3072)
     # Texts per batch request. The API reference publishes no maximum (D-019).
     gemini_embedding_batch_size: int = Field(default=20, ge=1, le=100)
+    # Free-tier pacing: Google counts each text as one request; the limit is 100 per
+    # minute for gemini-embedding-2 (measured 2026-11-25, D-022).
+    gemini_embedding_texts_per_minute: int = Field(default=90, ge=1)
 
     # Vector store (D-002). A relative path is taken from the repository root, so
     # the default is the git-ignored chroma_db/ there, whichever folder you run from.
     chroma_persist_dir: Path = Path("chroma_db")
     chroma_collection: str = "university_docs"
+
+    # Retrieval (DESIGN §4).
+    rag_top_k: int = Field(default=5, ge=1, le=20)
 
     @property
     def chroma_path(self) -> Path:

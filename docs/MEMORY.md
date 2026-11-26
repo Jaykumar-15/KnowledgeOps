@@ -25,14 +25,28 @@ starting a new session.
 | **Milestone** | M1: Document Ingestion (in progress, one branch per task) |
 | **Phase** | M0 (Phases 1–5) complete and committed |
 | **Application code** | Ingestion steps 1–6 (part): crawler, cleaner, PII check, chunker, Gemini embedding provider, ChromaDB vector store provider (`backend/app/`); ingest command next (T-032) |
-| **Uncommitted work** | T-029 (vector store provider) and the PII review (`data/pii_review.json`) on branch `feat/m1-chroma-ingest` |
-| **Next step** | Owner reviews and commits T-029; then T-032 (ingest command; real run needs the owner's approval) |
+| **Uncommitted work** | T-032 (ingest command, free-tier pacing) on branch `feat/m1-chroma-ingest`; T-029 committed as `b14952c` |
+| **Next step** | Owner commits T-032 and merges `feat/m1-chroma-ingest`; M1 exit criteria met (owner confirms M1 complete); then plan M2 (RAG API) |
 | **Blocking M1** | Nothing (approval requirement removed, D-014) |
 
 ## Progress Log
 
 ### 2026-11-25
 
+- **Free-tier embedding limit found (D-022):** the first real ingest run hit HTTP
+  429 after 60 documents. Google counts **each text** in a batch as one request:
+  100 a minute for `gemini-embedding-2`. Added pacing (90 texts a minute) and
+  `RetryInfo`-based waits to the embedder. The 60 stored documents were kept, and
+  the next run resumes.
+- **T-032 done (awaiting commit):** real run stored 113 documents (212 chunks);
+  a second run skipped all; sample searches ("order a diploma", "withdraw from a
+  course", "mental health support") return the right article first (similarity
+  about 0.77–0.81). **M1 exit criteria met.**
+- **T-032 code:** `uv run python -m app.ingest`
+  (`--dry-run`, `--rebuild`, `--search`). Rechecks the PII review before storing.
+  Dry run on real data: 113 documents, 212 chunks to embed, 14 with permitted
+  contacts. Gotcha: embedding one document per request would have meant 113
+  requests; whole documents are now packed into batches of 20 chunks (11 requests).
 - **T-029 done (awaiting commit):** ChromaDB vector store provider, `chromadb` 1.5.9
   (D-021). Gotchas: collection names need 3+ characters; cosine must be set at
   creation (can't change later); metadata values can't be `None`; mypy needs
