@@ -11,9 +11,10 @@ It uses FastAPI (Python 3.12), Google Gemini + Gemini embeddings, ChromaDB, and 
 React + TypeScript + Tailwind frontend. Product scope: `docs/PRD.md`. System design:
 `docs/ARCHITECTURE.md`.
 
-**Current stage:** Milestone M0 (Foundation) complete: documentation plus the project
-skeleton (config, empty backend packages, placeholder frontend page). **No application
-logic exists yet.** The current phase and tasks are in `docs/TASKS.md`.
+**Current stage:** Milestone M1 (Document Ingestion) complete: the ingestion pipeline is built
+(crawl, clean, PII check, chunk, embed, store in ChromaDB). There is no API server or
+chat UI yet (from M2). The current milestone and tasks are in `docs/TASKS.md`; current
+state is in `docs/MEMORY.md`.
 
 ## Project rules (always loaded)
 
