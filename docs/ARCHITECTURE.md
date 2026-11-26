@@ -313,6 +313,7 @@ article or hidden text).
 | `CHAT_MAX_HISTORY_TURNS` | Maximum conversation turns accepted per request |
 | `CHAT_MAX_HISTORY_CHARS` | Maximum total characters of history accepted per request |
 | `GEMINI_EMBEDDING_DIM` | Embedding output dimension (must match the stored collection) |
+| `GEMINI_EMBEDDING_BATCH_SIZE` | Texts per embedding request (DESIGN §3) |
 | `RAG_MAX_OUTPUT_TOKENS` | Maximum length of a generated answer |
 | `SUPPORT_URL` | Official support link shown with "not found" responses (empty until provided) |
 | `CHAT_RATE_LIMIT_PER_MINUTE` | Maximum chat requests per client per minute (see `docs/API_SPEC.md` §5) |

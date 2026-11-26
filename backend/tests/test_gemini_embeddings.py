@@ -1,0 +1,197 @@
+"""Tests for the Gemini embedding provider (T-028). Fake client: no API calls."""
+
+from __future__ import annotations
+
+from typing import Any, cast
+
+import httpx
+import pytest
+from google import genai
+from google.genai import errors, types
+from pydantic import SecretStr
+from pydantic_settings import SettingsConfigDict
+
+from app.core.config import Settings
+from app.providers.gemini_embeddings import (
+    EmbeddingError,
+    GeminiEmbedder,
+    document_input,
+    query_input,
+)
+
+DIM = 4
+
+
+class OfflineSettings(Settings):
+    """Settings that never read the real .env file."""
+
+    model_config = SettingsConfigDict(env_file=None, extra="ignore")
+
+
+class FakeModels:
+    def __init__(self, failures: list[Exception] | None = None) -> None:
+        self.calls: list[list[str]] = []
+        self.failures = list(failures or [])
+        self.dim = DIM
+        self.drop_one = False
+
+    def embed_content(
+        self, *, model: str, contents: list[types.Content], config: Any
+    ) -> types.EmbedContentResponse:
+        assert model == "sample-embedding-model"
+        assert config.output_dimensionality == DIM
+        if self.failures:
+            raise self.failures.pop(0)
+        texts = []
+        for content in contents:
+            assert content.parts is not None and len(content.parts) == 1
+            texts.append(content.parts[0].text or "")
+        self.calls.append(texts)
+        if self.drop_one:
+            texts = texts[1:]
+        return types.EmbedContentResponse(
+            embeddings=[
+                types.ContentEmbedding(values=[float(len(t))] * self.dim) for t in texts
+            ]
+        )
+
+
+class FakeClient:
+    def __init__(self, models: FakeModels) -> None:
+        self.models = models
+
+
+def make(models: FakeModels, batch_size: int = 2) -> tuple[GeminiEmbedder, list[float]]:
+    waits: list[float] = []
+    embedder = GeminiEmbedder(
+        cast(genai.Client, FakeClient(models)),
+        model="sample-embedding-model",
+        dim=DIM,
+        batch_size=batch_size,
+        sleep=waits.append,
+    )
+    return embedder, waits
+
+
+def api_error(code: int) -> errors.APIError:
+    return errors.APIError(code, {"error": {"code": code, "message": "fake"}})
+
+
+ITEMS = [("Guide A", "one"), ("Guide B", "two"), ("", "three")]
+
+
+# --- Input format (DESIGN §3) ---------------------------------------------------
+
+
+def test_input_formats() -> None:
+    assert document_input("Guide", "Guide › Setup\n\nText") == (
+        "title: Guide | text: Guide › Setup\n\nText"
+    )
+    assert document_input("  ", "x") == "title: none | text: x"
+    assert (
+        query_input("How do I reset?") == "task: search result | query: How do I reset?"
+    )
+
+
+# --- Batching -------------------------------------------------------------------
+
+
+def test_documents_are_sent_in_batches_one_content_per_text() -> None:
+    models = FakeModels()
+    embedder, _ = make(models, batch_size=2)
+    vectors = embedder.embed_documents(ITEMS)
+    assert models.calls == [
+        ["title: Guide A | text: one", "title: Guide B | text: two"],
+        ["title: none | text: three"],
+    ]
+    assert len(vectors) == 3
+    assert all(len(v) == DIM for v in vectors)
+    # Order is kept: the fake's values are the input lengths.
+    assert vectors[2][0] == len("title: none | text: three")
+
+
+def test_query_uses_the_search_format() -> None:
+    models = FakeModels()
+    embedder, _ = make(models)
+    assert len(embedder.embed_query("Where is the library?")) == DIM
+    assert models.calls == [["task: search result | query: Where is the library?"]]
+
+
+def test_no_documents_means_no_requests() -> None:
+    models = FakeModels()
+    embedder, _ = make(models)
+    assert embedder.embed_documents([]) == []
+    assert models.calls == []
+
+
+# --- Retries --------------------------------------------------------------------
+
+
+@pytest.mark.parametrize(
+    "failure", [api_error(429), api_error(503), httpx.ConnectError("down")]
+)
+def test_busy_or_connection_errors_are_retried(failure: Exception) -> None:
+    models = FakeModels(failures=[failure, failure])
+    embedder, waits = make(models)
+    assert len(embedder.embed_documents(ITEMS[:1])) == 1
+    assert waits == [2.0, 4.0]
+
+
+def test_gives_up_after_the_retries() -> None:
+    models = FakeModels(failures=[api_error(429)] * 4)
+    embedder, waits = make(models)
+    with pytest.raises(EmbeddingError, match="HTTP 429"):
+        embedder.embed_documents(ITEMS[:1])
+    assert waits == [2.0, 4.0, 8.0]
+
+
+def test_client_errors_are_not_retried() -> None:
+    models = FakeModels(failures=[api_error(400)])
+    embedder, waits = make(models)
+    with pytest.raises(EmbeddingError, match="HTTP 400"):
+        embedder.embed_documents(ITEMS[:1])
+    assert waits == []
+
+
+def test_error_message_never_contains_the_text() -> None:
+    models = FakeModels(failures=[api_error(400)])
+    embedder, _ = make(models)
+    with pytest.raises(EmbeddingError) as raised:
+        embedder.embed_documents([("Guide", "private-looking text")])
+    assert "private-looking" not in str(raised.value)
+    assert raised.value.__cause__ is None
+
+
+# --- Response checks ------------------------------------------------------------
+
+
+def test_wrong_dimension_is_refused() -> None:
+    models = FakeModels()
+    models.dim = DIM + 1
+    embedder, _ = make(models)
+    with pytest.raises(EmbeddingError, match="dimensions"):
+        embedder.embed_documents(ITEMS[:1])
+
+
+def test_missing_embedding_is_refused() -> None:
+    models = FakeModels()
+    models.drop_one = True
+    embedder, _ = make(models)
+    with pytest.raises(EmbeddingError, match="expected 2 embeddings, got 1"):
+        embedder.embed_documents(ITEMS[:2])
+
+
+# --- Settings -------------------------------------------------------------------
+
+
+def test_settings_hide_the_key() -> None:
+    settings = OfflineSettings(gemini_api_key=SecretStr("fake-key-123"))
+    assert "fake-key-123" not in repr(settings)
+    assert settings.gemini_embedding_model == "gemini-embedding-2"
+    assert settings.gemini_embedding_dim == 768
+
+
+def test_missing_key_is_a_clear_error(monkeypatch: pytest.MonkeyPatch) -> None:
+    monkeypatch.delenv("GEMINI_API_KEY", raising=False)
+    with pytest.raises(EmbeddingError, match="GEMINI_API_KEY is not set"):
+        GeminiEmbedder.from_settings(OfflineSettings())

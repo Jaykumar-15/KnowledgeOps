@@ -3,7 +3,7 @@
 | | |
 |---|---|
 | **Status** | Draft v0.1 (Phase 3: Working Agreements) |
-| **Last updated** | 2026-11-20 |
+| **Last updated** | 2026-11-25 |
 | **Applies to** | Everyone working on this repository: people and AI assistants |
 | **Related docs** | [PRD.md](PRD.md) · [ARCHITECTURE.md](ARCHITECTURE.md) · [TASKS.md](TASKS.md) · [MEMORY.md](MEMORY.md) |
 
@@ -30,6 +30,7 @@ These apply to every change. Breaking one is a blocker, not a style issue.
 | R9 | **No application code or dependency installs outside an approved task.** | §3, §7 |
 | R10 | **Don't invent university facts** (policies, URLs, contacts, permissions, data). Record unknowns as open questions. | [PRD §12](PRD.md#12-open-questions) |
 | R11 | **Never overwrite, discard, or clean up existing uncommitted work without explicit approval.** This covers `git restore`, `git checkout -- <path>`, `git reset --hard`, `git stash`, `git clean`, and replacing, reverting, or tidying a file's uncommitted content beyond the approved change. If you're unsure whether something is someone's work in progress, stop and ask. | `CLAUDE.md` session workflow |
+| R12 | **Use only the Gemini API free tier, from development through production.** Never enable billing on the Google Cloud project behind the API key, and never use paid-only Gemini features. Design for free-tier limits: small configurable batches, back off and retry on HTTP 429, and fail with a clear error when the quota runs out. | [DECISIONS D-020](DECISIONS.md#d-020-gemini-api-free-tier-only) |
 
 ## 2. Documentation-First
 

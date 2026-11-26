@@ -83,8 +83,13 @@ text.
 
 - **Dimension:** 768 (`GEMINI_EMBEDDING_DIM`).
 - **Batching:** chunks are embedded in batches with retry and backoff
-  ([ARCHITECTURE §3](ARCHITECTURE.md#3-document-ingestion-workflow)). The batch size is
-  set during M1 from the current API limits.
+  ([ARCHITECTURE §3](ARCHITECTURE.md#3-document-ingestion-workflow)). The API reference
+  publishes no maximum batch size, so it is a setting with a cautious default of 20
+  (`GEMINI_EMBEDDING_BATCH_SIZE`, D-019). Each text is sent as its own `Content` item:
+  with `gemini-embedding-2`, a plain list of strings would give **one combined**
+  embedding. Busy (408, 429, 5xx) and connection errors are retried 3 times (waits
+  2, 4, 8 s); other errors stop. Each response must have one 768-number vector per
+  text. Implemented in `backend/app/providers/gemini_embeddings.py` (T-028).
 - **Collection safety check:** the ChromaDB collection stores `embedding_model`,
   `embedding_dim`, and `chunking_version` in its metadata. If they don't match the
   current configuration, the backend and the ingestion CLI **refuse to run** and ask
@@ -318,6 +323,7 @@ A single page:
 | Chunk target / max / min size | ~1,600 / ~3,200 / ~400 characters | Code (`chunking_version` 1) |
 | Chunk overlap | ~240 characters | Code (`chunking_version` 1) |
 | Embedding dimension | 768 | `GEMINI_EMBEDDING_DIM` |
+| Embedding batch size | 20 texts per request | `GEMINI_EMBEDDING_BATCH_SIZE` |
 | top-k | 5 | `RAG_TOP_K` |
 | Relevance threshold | Not set yet (measured in M1) | `RAG_MIN_RELEVANCE` |
 | Follow-up history in retrieval | Last 2 user questions | Code |

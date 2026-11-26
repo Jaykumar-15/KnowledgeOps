@@ -24,15 +24,25 @@ starting a new session.
 |---|---|
 | **Milestone** | M1: Document Ingestion (in progress, one branch per task) |
 | **Phase** | M0 (Phases 1–5) complete and committed |
-| **Application code** | Ingestion steps 1–4: crawler, cleaner, PII check, chunker (`backend/app/`) |
-| **Uncommitted work** | T-027 (chunker) on branch `feat/m1-chunker` |
-| **Next step** | Owner commits T-027 and does the PII review (needed before real chunks exist); then T-028 (Gemini embeddings) |
+| **Application code** | Ingestion steps 1–5: crawler, cleaner, PII check, chunker, Gemini embedding provider (`backend/app/`) |
+| **Uncommitted work** | T-028 (embedding provider) on branch `feat/m1-embeddings` |
+| **Next step** | Owner commits T-028; does the PII review; optionally approves the live test; then T-029 (ChromaDB storage and ingest command) |
 | **Blocking M1** | Nothing (approval requirement removed, D-014) |
 
 ## Progress Log
 
 ### 2026-11-25
 
+- **T-031 done (awaiting commit):** Gemini API free tier only, development through
+  production (D-020, RULES R12). PRD Open Question 9 resolved.
+- **T-028 done (awaiting commit):** embedding provider and typed settings; added
+  `google-genai` 3.6.1 and `pydantic-settings` 2.16.3 (D-019). Gotcha:
+  `gemini-embedding-2` combines a list of plain strings into **one** embedding;
+  send one `Content` per text to get one vector each. No batch limit or embedding
+  rate limit is published, so batch size is a setting (20). Live test written,
+  not run. In tests, a `Settings` subclass with `env_file=None` keeps the real
+  `.env` out (mypy rejects `_env_file=`).
+- **T-027 merged** (PR #5). `.venv` re-created by the owner; `uv run pytest` works.
 - **T-027 done (awaiting commit):** chunker `backend/app/services/chunker.py`,
   command `uv run python -m app.chunk` → `data/processed/kb/chunks.jsonl`. Dry run
   on all 113 articles: 212 chunks (median 844, max 3,279 characters, 17 under 400
