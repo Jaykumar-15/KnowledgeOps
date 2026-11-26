@@ -22,17 +22,24 @@ starting a new session.
 
 | | |
 |---|---|
-| **Milestone** | M1: Document Ingestion ✅ complete (owner confirmed 2026-11-26); M2 not yet planned |
+| **Milestone** | M2: RAG Question-Answering API 🟡 in progress (planned 2026-11-26, T-033) |
 | **Phase** | M0 and M1 complete and merged |
 | **Application code** | Ingestion pipeline complete (`backend/app/`): crawler, cleaner, PII check, chunker, Gemini embedding provider, ChromaDB vector store provider, ingest command (T-032) |
-| **Uncommitted work** | None. T-029 and T-032 merged into `main` (PRs #7 and #8) |
-| **Next step** | Plan M2 (RAG API): break it into tasks in TASKS.md |
+| **Uncommitted work** | T-033 (M2 plan) on branch `docs/m2-plan`, awaiting review and commit |
+| **Next step** | T-034: FastAPI app skeleton (after T-033 is merged) |
 | **Blocking M2** | Nothing |
 
 ## Progress Log
 
 ### 2026-11-26
 
+- **T-033 done (awaiting commit):** M2 planned as T-034 to T-043 in TASKS.md.
+  Owner decisions: measure `RAG_MIN_RELEVANCE` with real query embeddings (T-039;
+  it was never measured in M1) and refuse chat until it is set; own in-memory rate
+  limiter; new `503 service_busy` for Gemini 429 after retries; direct client IP
+  for rate limiting. Gotcha: the free-tier chat limit may be lower than our 20
+  requests a minute per client, and query embeddings share the 100-a-minute
+  embedding quota with ingestion (D-022).
 - **T-029 and T-032 merged into `main`** (PRs #7 and #8). M1's ingestion pipeline
   is complete. **M1 complete (owner confirmed).** `CLAUDE.md` current stage updated.
 
