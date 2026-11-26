@@ -42,6 +42,7 @@ in its owning document; entries link to it instead of repeating it.
 | [D-015](#d-015-crawler-libraries-httpx-and-beautiful-soup-own-robotstxt-reader) | Crawler libraries: httpx and Beautiful Soup; own robots.txt reader | Accepted |
 | [D-016](#d-016-cleaner-markdownify-article-number-ids-and-portal-categories) | Cleaner: markdownify, article-number IDs, and portal categories | Accepted |
 | [D-020](#d-020-gemini-api-free-tier-only) | Gemini API free tier only | Accepted |
+| [D-021](#d-021-chromadb-15x-cosine-collection-own-embeddings) | ChromaDB 1.5.x: cosine collection, own embeddings | Accepted |
 
 **Not yet decided** (no entry until the owner decides): whether question logging is
 ever allowed (T-022, [PRD Open Question 6](PRD.md#12-open-questions)), and the
@@ -477,3 +478,43 @@ minimum-age requirement (Open Question 10).
   <https://ai.google.dev/gemini-api/docs/rate-limits> ·
   <https://ai.google.dev/gemini-api/terms> ·
   <https://ai.google.dev/gemini-api/docs/logs-policy>
+
+## D-021: ChromaDB 1.5.x: cosine collection, own embeddings
+
+**Date:** 2026-11-25 · **Status:** Accepted (owner, T-029)
+
+- **Context:** T-029 needs the vector store chosen in D-002.
+- **Decision:**
+  - `chromadb` `>=1.5.9,<2`; `uv.lock` pins the exact version.
+  - The collection is created with `configuration={"hnsw": {"space": "cosine"}}`
+    (similarity = 1 − distance, DESIGN §4) and `embedding_function=None`, so Chroma's
+    own default embedding model is never used; vectors always come from Gemini.
+  - The safety-check values (`embedding_model`, `embedding_dim`,
+    `chunking_version`) are stored in the collection metadata (DESIGN §3).
+  - Updating a document deletes all its chunks, then adds the new ones, so a
+    document that gets shorter leaves no old chunks behind.
+- **Facts checked on 2026-11-25** (official docs, and tried in a temporary folder):
+  - 1.5.9 is the latest release (2026-05-05).
+  - `space` can't be changed after creation.
+  - Metadata passed to `get_or_create_collection` is ignored if the collection
+    exists.
+  - Metadata values may be strings, numbers, or booleans (not `None`).
+  - `delete(where={"doc_id": {"$in": [...]}})` works.
+  - A wrong vector length raises `InvalidArgumentError`.
+  - Collection names need 3–512 characters.
+  - Maximum batch: 5,461 records.
+  - Chroma no longer collects telemetry (since 1.5.4).
+- **Alternatives:** The legacy `metadata={"hnsw:space": "cosine"}` setting (no
+  longer shown in the docs); `upsert` per chunk (would leave stale chunks when a
+  document gets shorter).
+- **Consequences:** `chromadb` brings about 28 direct dependencies (including
+  `onnxruntime`, `grpcio`, `kubernetes`, OpenTelemetry), adding about 1,000 lines
+  to `uv.lock`. Integration tests (`uv run pytest -m integration`) use a real
+  collection in a temporary folder.
+- **Sources:** <https://pypi.org/project/chromadb/> ·
+  <https://docs.trychroma.com/docs/collections/configure> ·
+  <https://docs.trychroma.com/docs/collections/manage-collections> ·
+  <https://docs.trychroma.com/docs/collections/add-data> ·
+  <https://docs.trychroma.com/docs/collections/delete-data> ·
+  <https://docs.trychroma.com/reference/python/collection.md> ·
+  <https://docs.trychroma.com/docs/overview/oss.md>

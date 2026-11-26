@@ -304,7 +304,7 @@ article or hidden text).
 | `GEMINI_API_KEY` | Gemini API authentication (secret) |
 | `GEMINI_CHAT_MODEL` | Generation model name (chosen in `docs/DECISIONS.md`, Phase 4) |
 | `GEMINI_EMBEDDING_MODEL` | Embedding model name (chosen in `docs/DECISIONS.md`, Phase 4) |
-| `CHROMA_PERSIST_DIR` | Path to the ChromaDB data directory. Default: `chroma_db/`, which `.gitignore` excludes. A directory with a different name would not be ignored, so changing the default requires a matching `.gitignore` update. |
+| `CHROMA_PERSIST_DIR` | Path to the ChromaDB data directory. Default: `chroma_db/`, which `.gitignore` excludes. A directory with a different name would not be ignored, so changing the default requires a matching `.gitignore` update. A relative path is taken from the repository root. |
 | `CHROMA_COLLECTION` | Collection name |
 | `RAG_TOP_K` | Number of chunks retrieved |
 | `RAG_MIN_RELEVANCE` | Relevance threshold for the "not found" fallback |
