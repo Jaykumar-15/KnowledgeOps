@@ -25,8 +25,8 @@ starting a new session.
 | **Milestone** | M1: Document Ingestion (in progress, one branch per task) |
 | **Phase** | M0 (Phases 1–5) complete and committed |
 | **Application code** | Ingestion steps 1–5: crawler, cleaner, PII check, chunker, Gemini embedding provider (`backend/app/`) |
-| **Uncommitted work** | T-028 (embedding provider) on branch `feat/m1-embeddings` |
-| **Next step** | Owner commits T-028; does the PII review; optionally approves the live test; then T-029 (ChromaDB storage and ingest command) |
+| **Uncommitted work** | None. T-028 and T-031 committed as `9236337` and pushed to `feat/m1-embeddings`; not yet merged into `main` |
+| **Next step** | Owner reviews and merges `feat/m1-embeddings` into `main`; does the PII review; optionally approves the live test; then T-029 (ChromaDB storage and ingest command) |
 | **Blocking M1** | Nothing (approval requirement removed, D-014) |
 
 ## Progress Log
