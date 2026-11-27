@@ -3,7 +3,7 @@
 | | |
 |---|---|
 | **Status** | Living document (created in Phase 4, T-007) |
-| **Last updated** | 2026-11-25 |
+| **Last updated** | 2026-11-26 |
 | **Related docs** | [ARCHITECTURE.md](ARCHITECTURE.md) · [PRD.md](PRD.md) · [RULES.md](RULES.md) · [TASKS.md](TASKS.md) |
 
 The project's decision log. Each entry records **why** a significant or hard-to-reverse
@@ -44,6 +44,7 @@ in its owning document; entries link to it instead of repeating it.
 | [D-020](#d-020-gemini-api-free-tier-only) | Gemini API free tier only | Accepted |
 | [D-021](#d-021-chromadb-15x-cosine-collection-own-embeddings) | ChromaDB 1.5.x: cosine collection, own embeddings | Accepted |
 | [D-022](#d-022-free-tier-embedding-pacing-90-texts-per-minute) | Free-tier embedding pacing: 90 texts per minute | Accepted |
+| [D-023](#d-023-web-framework-fastapi-0165-and-uvicorn-054) | Web framework: FastAPI 0.165 and uvicorn 0.54 | Accepted |
 
 **Not yet decided** (no entry until the owner decides): whether question logging is
 ever allowed (T-022, [PRD Open Question 6](PRD.md#12-open-questions)), and the
@@ -547,3 +548,37 @@ minimum-age requirement (Open Question 10).
   The daily limit was not measured.
 - **Sources:** <https://aistudio.google.com/docs/rate-limits> · the API's 429
   response (quota ID `EmbedContentRequestsPerMinutePerUserPerProjectPerModel-FreeTier`)
+
+## D-023: Web framework: FastAPI 0.165 and uvicorn 0.54
+
+**Date:** 2026-11-26 · **Status:** Accepted (owner, T-034)
+
+- **Context:** M2 needs the HTTP API from [API_SPEC.md](API_SPEC.md). FastAPI and
+  Pydantic were already chosen in the PRD and ARCHITECTURE; T-034 adds them.
+- **Decision:**
+  - `fastapi` `>=0.165.0,<0.166` (plain, without the `[standard]` extras) and
+    `uvicorn` `>=0.54.0,<0.55` (plain, without uvloop, httptools, or watchfiles;
+    `--reload` still works). FastAPI is still 0.x, so the range stops at the next
+    minor version; `uv.lock` pins the exact versions.
+  - The interactive docs and OpenAPI schema (`/docs`, `/redoc`, `/openapi.json`)
+    are off: `/docs` loads scripts from a CDN
+    ([RULES §6](RULES.md#6-typescript--react-frontend), Third parties), and the
+    contract is API_SPEC.md.
+  - Request IDs come from our own pure ASGI middleware. A client's `X-Request-ID`
+    is ignored (untrusted input).
+  - `CORS_ALLOWED_ORIGINS` is a comma-separated string, because pydantic-settings
+    reads list settings as JSON.
+- **Facts checked on 2026-11-26** (PyPI): FastAPI 0.165.0 (2026-11-18) needs
+  Python 3.11+ and `starlette>=1.6.0` (1.10.0 installed); uvicorn 0.54.0
+  (2026-09-25) supports 3.10+. uvicorn was already installed as a dependency of
+  `chromadb`, so the lock file gains only `fastapi` and `starlette`. FastAPI's
+  test client uses `httpx`, which is already a dependency.
+- **Alternatives:** the `[standard]` extras (more packages, not needed);
+  Starlette alone (no Pydantic request models, more hand-written validation).
+- **Consequences:** Uvicorn's access log records the method, path, query string,
+  status, and client IP, never bodies. Chat content goes in the POST body, so it
+  isn't logged; the access log is reviewed again in T-042. Unexpected errors are
+  printed to the server console as tracebacks; T-042 checks they hold no request
+  content.
+- **Sources:** <https://pypi.org/project/fastapi/> ·
+  <https://pypi.org/project/uvicorn/> · <https://pypi.org/project/starlette/>

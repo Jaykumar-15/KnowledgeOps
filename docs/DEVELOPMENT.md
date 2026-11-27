@@ -9,8 +9,8 @@
 How to set up and run KnowledgeOps on a development machine.
 
 > **Commands confirmed on 2026-11-23 (T-020)** by running them on the project skeleton.
-> The only exception is the API server, which becomes available in M2. There is no
-> application logic yet.
+> The API server command was confirmed on 2026-11-26 (T-034): it serves
+> `GET /api/health`; the chat endpoint is built during M2.
 
 ---
 
@@ -60,7 +60,7 @@ Run from the `backend/` folder.
 | Task | Command |
 |---|---|
 | Install dependencies | `uv sync` |
-| Run the API server (port 8000, auto-reload) | `uv run uvicorn app.main:app --reload --port 8000` (**available from M2**) |
+| Run the API server (port 8000, auto-reload) | `uv run uvicorn app.main:app --reload --port 8000` (health check only until the M2 chat tasks are done) |
 | Run the default tests (offline, no API key needed) | `uv run pytest` |
 | Run `integration` tests (real ChromaDB in a temporary folder) | `uv run pytest -m integration` |
 | Run `live` tests (**real Gemini calls, costs money**, manual only) | `uv run pytest -m live` |
@@ -69,7 +69,10 @@ Run from the `backend/` folder.
 
 - Type checks: `uv run mypy .` (strict mode, [D-012](DECISIONS.md#d-012-backend-dev-tools-dependencies-added-when-first-used)).
 - Backend code lives in `backend/app/` (layers: `api/`, `services/`, `providers/`,
-  `core/`); tests live in `backend/tests/`. `app/main.py` is written in M2.
+  `core/`); tests live in `backend/tests/`. `app/main.py` is the server entry point;
+  the app itself is built in `app/api/app.py` (T-034). The interactive API docs
+  (`/docs`, `/redoc`, `/openapi.json`) are turned off; the contract is
+  [API_SPEC.md](API_SPEC.md).
 - Test groups are explained in [TEST_PLAN §2](TEST_PLAN.md#2-test-groups).
 
 ## 4. Frontend

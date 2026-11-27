@@ -24,15 +24,23 @@ starting a new session.
 |---|---|
 | **Milestone** | M2: RAG Question-Answering API 🟡 in progress (planned 2026-11-26, T-033) |
 | **Phase** | M0 and M1 complete and merged |
-| **Application code** | Ingestion pipeline complete (`backend/app/`): crawler, cleaner, PII check, chunker, Gemini embedding provider, ChromaDB vector store provider, ingest command (T-032) |
-| **Uncommitted work** | T-033 (M2 plan) on branch `docs/m2-plan`, awaiting review and commit |
-| **Next step** | T-034: FastAPI app skeleton (after T-033 is merged) |
+| **Application code** | Ingestion pipeline complete (`backend/app/`): crawler, cleaner, PII check, chunker, Gemini embedding provider, ChromaDB vector store provider, ingest command (T-032). API skeleton with health check (T-034) |
+| **Uncommitted work** | T-034 on branch `feat/m2-api-skeleton`, awaiting review and commit. T-033 merged (PR #10) |
+| **Next step** | T-035: chat request/response models and validation (after T-034 is merged) |
 | **Blocking M2** | Nothing |
 
 ## Progress Log
 
 ### 2026-11-26
 
+- **T-034 done (awaiting commit):** FastAPI app skeleton, `fastapi` 0.165.0 (D-023).
+  `uv run uvicorn app.main:app --reload --port 8000` serves `/api/health`.
+  Gotchas: Starlette's 500 handler runs **outside** all middleware, so it sets
+  `X-Request-ID` itself; `TestClient` needs `raise_server_exceptions=False` to
+  see the 500 response. pydantic-settings reads list settings as JSON, so
+  `CORS_ALLOWED_ORIGINS` is a comma-separated string. uvicorn's access log
+  includes query strings (review in T-042).
+- **T-033 merged** (PR #10).
 - **T-033 done (awaiting commit):** M2 planned as T-034 to T-043 in TASKS.md.
   Owner decisions: measure `RAG_MIN_RELEVANCE` with real query embeddings (T-039;
   it was never measured in M1) and refuse chat until it is set; own in-memory rate

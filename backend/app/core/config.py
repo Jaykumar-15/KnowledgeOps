@@ -40,6 +40,14 @@ class Settings(BaseSettings):
     # Retrieval (DESIGN §4).
     rag_top_k: int = Field(default=5, ge=1, le=20)
 
+    # Web (API_SPEC §1). A comma-separated list, as in .env.example; kept as a plain
+    # string because pydantic-settings would expect JSON for a list setting.
+    cors_allowed_origins: str = "http://localhost:5173"
+
+    @property
+    def cors_origins(self) -> list[str]:
+        return [o.strip() for o in self.cors_allowed_origins.split(",") if o.strip()]
+
     @property
     def chroma_path(self) -> Path:
         if self.chroma_persist_dir.is_absolute():
