@@ -28,7 +28,7 @@ in its owning document; entries link to it instead of repeating it.
 | [D-001](#d-001-python-312-managed-by-uv) | Python 3.12 managed by uv | Accepted |
 | [D-002](#d-002-chromadb-in-embedded-persistent-mode) | ChromaDB in embedded persistent mode | Accepted |
 | [D-003](#d-003-google-genai-sdk) | `google-genai` SDK | Accepted |
-| [D-004](#d-004-chat-model-gemini-38-flash) | Chat model `gemini-3.8-flash` | Proposed |
+| [D-004](#d-004-chat-model-gemini-38-flash) | Chat model `gemini-3.8-flash` | Accepted |
 | [D-005](#d-005-embedding-model-gemini-embedding-2-at-768-dimensions) | Embedding model `gemini-embedding-2` at 768 dimensions | Proposed |
 | [D-006](#d-006-chunking-strategy) | Chunking strategy | Accepted |
 | [D-007](#d-007-ingestion-is-a-cli-not-an-api-endpoint) | Ingestion is a CLI, not an API endpoint | Accepted |
@@ -45,6 +45,7 @@ in its owning document; entries link to it instead of repeating it.
 | [D-021](#d-021-chromadb-15x-cosine-collection-own-embeddings) | ChromaDB 1.5.x: cosine collection, own embeddings | Accepted |
 | [D-022](#d-022-free-tier-embedding-pacing-90-texts-per-minute) | Free-tier embedding pacing: 90 texts per minute | Accepted |
 | [D-023](#d-023-web-framework-fastapi-0165-and-uvicorn-054) | Web framework: FastAPI 0.165 and uvicorn 0.54 | Accepted |
+| [D-024](#d-024-chat-generation-thinking-level-low-2048-output-tokens-30-s-budget) | Chat generation: thinking level low, 2,048 output tokens, 30 s budget | Accepted |
 
 **Not yet decided** (no entry until the owner decides): whether question logging is
 ever allowed (T-022, [PRD Open Question 6](PRD.md#12-open-questions)), and the
@@ -109,7 +110,13 @@ minimum-age requirement (Open Question 10).
 
 ## D-004: Chat model `gemini-3.8-flash`
 
-**Date:** 2026-11-20 · **Status:** Proposed (owner may change it)
+**Date:** 2026-11-20 · **Status:** Accepted (owner, T-036, 2026-11-26)
+
+- **Rechecked on 2026-11-26 (T-036):** still Stable; no shutdown date announced
+  and no replacement named on the deprecations page; free of charge on the free
+  tier for input and output (thinking tokens count as output). Free-tier rate
+  limits are not published; AI Studio shows them per account. Thinking settings
+  are in [D-024](#d-024-chat-generation-thinking-level-low-2048-output-tokens-30-s-budget).
 
 - **Context:** Answers are generated from retrieved help-article text. The task needs
   good instruction following and grounding, low latency, and low cost, more than deep
@@ -582,3 +589,56 @@ minimum-age requirement (Open Question 10).
   content.
 - **Sources:** <https://pypi.org/project/fastapi/> ·
   <https://pypi.org/project/uvicorn/> · <https://pypi.org/project/starlette/>
+
+## D-024: Chat generation: thinking level low, 2,048 output tokens, 30 s budget
+
+**Date:** 2026-11-26 · **Status:** Accepted (owner, T-036)
+
+- **Context:** The Gemini chat provider (T-036) needs generation settings for
+  `gemini-3.8-flash` ([D-004](#d-004-chat-model-gemini-38-flash)) on the free tier
+  ([D-020](#d-020-gemini-api-free-tier-only)). DESIGN §5.3 had planned 800 output
+  tokens.
+- **Facts checked on 2026-11-26** (official docs and the installed SDK,
+  `google-genai` 3.6.1):
+  - `gemini-3.8-flash` thinks by default (level `medium`); allowed levels are
+    `low`, `medium`, `high`; `minimal` "is not supported and returns an error".
+    Thinking can't be turned off for this model.
+  - "`max_output_tokens` ... sets the maximum number of tokens a response can
+    generate, including thought tokens." With 800, thinking could use up the
+    budget and leave an empty or cut-off answer.
+  - The SDK's `HttpOptions.timeout` is in milliseconds; the SDK makes no retries
+    unless `retry_options` is set. `response.text` can include thought text, so
+    the provider joins only the non-thought parts.
+  - Free-tier chat rate limits are not published per model.
+- **Decision:**
+  - Thinking level **`low`** (`GEMINI_CHAT_THINKING_LEVEL`) and
+    `RAG_MAX_OUTPUT_TOKENS` **2,048**, leaving room for about 800 tokens of
+    visible answer after thinking.
+  - An answer that stops at the output limit (`MAX_TOKENS`) is an error
+    (`502 upstream_error`), never shown: a procedure cut off mid-way can mislead
+    more than "try again". Blocked prompts and other finish reasons are errors too.
+  - **30 s in total** per question, retries included (up to 3 attempts; each
+    request gets only the time left). On HTTP 429 the provider waits for Google's
+    `RetryInfo` delay only if it still fits; otherwise the API returns the new
+    **`503 service_busy`** with `Retry-After` (API_SPEC §4).
+  - The `RetryInfo` reader is shared with the embedder
+    (`app/providers/gemini_retry.py`).
+  - **One deadline per question.** `embed_query` and `generate` both accept a
+    `budget` in seconds, so the RAG service (T-038) can share the 30 s between the
+    query embedding and generation. With a budget, the embedder never sleeps past
+    it: free-tier pacing (D-022) or a 429 that needs a longer wait raises
+    `EmbeddingBusy` (→ `503 service_busy`), and a timeout raises
+    `EmbeddingTimeout` (→ `504`). Ingestion passes no budget and waits as before.
+- **Alternatives:** 800 tokens with `medium` thinking (risk of empty answers);
+  showing cut-off answers with a warning (misleading); `502` for quota errors
+  (the client can't tell when to retry).
+- **Consequences:** Answers may be slightly slower than with 800 tokens. If the
+  free-tier chat limit is lower than `CHAT_RATE_LIMIT_PER_MINUTE` (20), users can
+  see `service_busy`; the owner can read the real limit in AI Studio. Changing the
+  thinking level or token limit needs the evaluation set to be re-run (M4).
+- **Sources:** <https://aistudio.google.com/docs/models/gemini-3.8-flash> ·
+  <https://aistudio.google.com/docs/thinking> ·
+  <https://aistudio.google.com/docs/pricing> ·
+  <https://aistudio.google.com/docs/rate-limits> ·
+  <https://aistudio.google.com/docs/deprecations> · `google-genai` 3.6.1 source
+  (`types.HttpOptions`, `_api_client.retry_args`, `GenerateContentResponse.text`)

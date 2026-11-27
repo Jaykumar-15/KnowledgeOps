@@ -3,7 +3,7 @@
 | | |
 |---|---|
 | **Status** | Draft v0.1 (Phase 4, T-006) |
-| **Last updated** | 2026-11-25 |
+| **Last updated** | 2026-11-26 |
 | **Related docs** | [ARCHITECTURE.md](ARCHITECTURE.md) · [DECISIONS.md](DECISIONS.md) · [DATA_SOURCES.md](DATA_SOURCES.md) · [RULES.md](RULES.md) |
 
 [ARCHITECTURE.md](ARCHITECTURE.md) describes **what** happens in ingestion and
@@ -171,7 +171,9 @@ assistant: {earlier answer}
 | Setting | Value |
 |---|---|
 | Model | `GEMINI_CHAT_MODEL` ([D-004](DECISIONS.md#d-004-chat-model-gemini-38-flash)) |
-| Maximum output | **800** tokens (`RAG_MAX_OUTPUT_TOKENS`) |
+| Maximum output | **2,048** tokens (`RAG_MAX_OUTPUT_TOKENS`), **including thinking tokens** ([D-024](DECISIONS.md#d-024-chat-generation-thinking-level-low-2048-output-tokens-30-s-budget)) |
+| Thinking | Level **`low`** (`GEMINI_CHAT_THINKING_LEVEL`; `low`, `medium`, or `high`). It can't be turned off; `minimal` is not supported by `gemini-3.8-flash`. Thought parts are never shown or logged |
+| Time limit | **30 s** per question, retries included; on HTTP 429 the server waits only if Google's `RetryInfo` delay still fits, otherwise `service_busy` |
 | `temperature`, `top_p`, `top_k` | **Not set** (deprecated by Google since 2026-07-21) |
 | Tools / function calling | None ([ARCHITECTURE §7.4](ARCHITECTURE.md#74-llm-security-prompt-injection-and-output-handling)) |
 
@@ -189,8 +191,10 @@ After generation, the server processes the answer
 4. Otherwise the status is **answered**. The sources list contains each cited
    document once (title and `source_url` from chunk metadata, in order of first
    citation). Uncited chunks are not listed.
-5. If Gemini returns an error or a blocked response, the request fails with an HTTP
-   error (`upstream_error` or `upstream_timeout`) and a generic message. Nothing from
+5. If Gemini returns an error, a blocked response, or an answer cut off at the
+   output limit (`MAX_TOKENS`), the request fails with an HTTP error
+   (`upstream_error`, `service_busy`, or `upstream_timeout`) and a generic message.
+   A half-finished answer is never shown. Nothing from
    the prompt or the question is logged ([RULES R5](RULES.md#1-non-negotiable-rules)).
 
 The exact response and error formats are defined in
@@ -333,7 +337,8 @@ A single page:
 | top-k | 5 | `RAG_TOP_K` |
 | Relevance threshold | Not set yet (measured in M1) | `RAG_MIN_RELEVANCE` |
 | Follow-up history in retrieval | Last 2 user questions | Code |
-| Maximum answer length | 800 tokens | `RAG_MAX_OUTPUT_TOKENS` |
+| Maximum answer length | 2,048 tokens, including thinking | `RAG_MAX_OUTPUT_TOKENS` |
+| Thinking level | `low` | `GEMINI_CHAT_THINKING_LEVEL` |
 | Question length | 1,000 characters | `CHAT_MAX_QUESTION_CHARS` |
 | History turns | 6 | `CHAT_MAX_HISTORY_TURNS` |
 | History size | 6,000 characters | `CHAT_MAX_HISTORY_CHARS` |

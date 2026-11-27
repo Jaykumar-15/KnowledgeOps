@@ -14,12 +14,20 @@ tier, measured 2026-11-25). The embedder keeps a one-minute window of texts sent
 waits before a batch that would go over ``texts_per_minute``. On HTTP 429 it waits
 as long as Google's ``RetryInfo`` asks, if that is longer than its own backoff.
 
+Time budget (D-024): ``embed_query`` can be given a ``budget`` in seconds, so a
+chat question never waits longer than the API allows. With a budget, the embedder
+never sleeps past it: if pacing or a 429 needs a longer wait it raises
+``EmbeddingBusy`` at once, and each request gets only the time left
+(``EmbeddingTimeout`` when it runs out). Without a budget (ingestion), it waits as
+long as needed, as before.
+
 Errors never contain the input text (RULES R5), only the HTTP status.
 """
 
 from __future__ import annotations
 
 import logging
+import math
 import time
 from collections import deque
 from collections.abc import Callable, Sequence
@@ -29,18 +37,30 @@ from google import genai
 from google.genai import errors, types
 
 from app.core.config import Settings
+from app.providers.gemini_retry import RETRY_STATUS_CODES, retry_delay
 
 logger = logging.getLogger(__name__)
 
 MAX_RETRIES = 3
 BACKOFF_SECONDS = 2.0  # waits 2, 4, 8 seconds
-RETRY_STATUS_CODES = frozenset({408, 429, 500, 502, 503, 504})
 WINDOW_SECONDS = 60.0
 MAX_RETRY_DELAY = 120.0  # never wait longer than this for one retry
 
 
 class EmbeddingError(Exception):
     """Embedding failed. The message never contains the input text."""
+
+
+class EmbeddingBusy(EmbeddingError):
+    """The free-tier quota needs a longer wait than the time budget allows."""
+
+    def __init__(self, message: str, retry_after: int) -> None:
+        super().__init__(message)
+        self.retry_after = retry_after
+
+
+class EmbeddingTimeout(EmbeddingError):
+    """The time budget ran out before the embedding came back."""
 
 
 def document_input(title: str, text: str) -> str:
@@ -51,24 +71,6 @@ def document_input(title: str, text: str) -> str:
 def query_input(query: str) -> str:
     """Input format for a retrieval question (DESIGN §3)."""
     return f"task: search result | query: {query}"
-
-
-def retry_delay(error: errors.APIError) -> float | None:
-    """Seconds from Google's ``RetryInfo`` in the error details (e.g. "13s")."""
-    details = error.details if isinstance(error.details, dict) else {}
-    body = details.get("error")
-    items = body.get("details") if isinstance(body, dict) else None
-    for item in items if isinstance(items, list) else []:
-        if not isinstance(item, dict):
-            continue
-        if not str(item.get("@type", "")).endswith("google.rpc.RetryInfo"):
-            continue
-        value = str(item.get("retryDelay", ""))
-        try:
-            return float(value.removesuffix("s"))
-        except ValueError:
-            return None
-    return None
 
 
 class GeminiEmbedder:
@@ -119,13 +121,18 @@ class GeminiEmbedder:
             vectors.extend(self._embed_batch(texts[start : start + self.batch_size]))
         return vectors
 
-    def embed_query(self, query: str) -> list[float]:
-        return self._embed_batch([query_input(query)])[0]
+    def embed_query(self, query: str, budget: float | None = None) -> list[float]:
+        """Embed a question. With ``budget`` (seconds), never waits past it."""
+        deadline = None if budget is None else self._clock() + budget
+        return self._embed_batch([query_input(query)], deadline)[0]
 
     # --- Internals --------------------------------------------------------------
 
-    def _wait_for_quota(self, count: int) -> None:
-        """Wait until ``count`` more texts fit in the last minute's budget."""
+    def _wait_for_quota(self, count: int, deadline: float | None = None) -> None:
+        """Wait until ``count`` more texts fit in the last minute's budget.
+
+        With a ``deadline``, raise ``EmbeddingBusy`` instead of waiting past it.
+        """
         while True:
             now = self._clock()
             while self._sent and now - self._sent[0][0] >= WINDOW_SECONDS:
@@ -135,14 +142,29 @@ class GeminiEmbedder:
                 self._sent.append((now, count))
                 return
             wait = self._sent[0][0] + WINDOW_SECONDS - now
+            if deadline is not None and now + wait > deadline:
+                raise EmbeddingBusy(
+                    "free-tier embedding quota: wait longer than the time budget",
+                    retry_after=math.ceil(wait),
+                )
             logger.info("free-tier pacing: waiting %.0f s", wait)
             self._sleep(wait)
 
-    def _embed_batch(self, texts: list[str]) -> list[list[float]]:
+    def _embed_batch(
+        self, texts: list[str], deadline: float | None = None
+    ) -> list[list[float]]:
         contents = [types.Content(parts=[types.Part(text=text)]) for text in texts]
-        config = types.EmbedContentConfig(output_dimensionality=self.dim)
         for attempt in range(MAX_RETRIES + 1):
-            self._wait_for_quota(len(texts))
+            self._wait_for_quota(len(texts), deadline)
+            config = types.EmbedContentConfig(output_dimensionality=self.dim)
+            if deadline is not None:
+                remaining = deadline - self._clock()
+                if remaining <= 0:
+                    raise EmbeddingTimeout("embedding request: time budget used up")
+                # This request gets only the time that is left (milliseconds).
+                config.http_options = types.HttpOptions(
+                    timeout=max(1, int(remaining * 1000))
+                )
             try:
                 response = self._client.models.embed_content(
                     model=self.model, contents=contents, config=config
@@ -152,6 +174,12 @@ class GeminiEmbedder:
                 problem = f"HTTP {error.code}"
                 retry = error.code in RETRY_STATUS_CODES
                 asked = retry_delay(error)
+            except httpx.TimeoutException as error:
+                if deadline is not None:
+                    raise EmbeddingTimeout("embedding request: timed out") from None
+                problem = f"connection error ({type(error).__name__})"
+                retry = True
+                asked = None
             except httpx.TransportError as error:
                 problem = f"connection error ({type(error).__name__})"
                 retry = True
@@ -161,6 +189,13 @@ class GeminiEmbedder:
             wait = BACKOFF_SECONDS * 2**attempt
             if asked is not None:
                 wait = min(max(wait, asked + 1.0), MAX_RETRY_DELAY)
+            if deadline is not None and self._clock() + wait > deadline:
+                if problem == "HTTP 429":
+                    raise EmbeddingBusy(
+                        "embedding quota used up (HTTP 429)",
+                        retry_after=math.ceil(wait),
+                    )
+                raise EmbeddingError(f"Gemini embedding request failed: {problem}")
             logger.warning("embedding request: %s; retrying in %.0f s", problem, wait)
             self._sleep(wait)
         raise AssertionError("unreachable")  # pragma: no cover
