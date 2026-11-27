@@ -24,15 +24,28 @@ starting a new session.
 |---|---|
 | **Milestone** | M2: RAG Question-Answering API 🟡 in progress (planned 2026-11-26, T-033) |
 | **Phase** | M0 and M1 complete and merged |
-| **Application code** | Ingestion pipeline complete (`backend/app/`): crawler, cleaner, PII check, chunker, Gemini embedding provider, ChromaDB vector store provider, ingest command (T-032). API skeleton with health check (T-034); `POST /api/chat` input checks with a fake service (T-035) |
-| **Uncommitted work** | T-035 on branch `feat/m2-chat-validation`, awaiting review and commit. T-034 merged (PR #11) |
-| **Next step** | T-036: Gemini chat provider (after T-035 is merged) |
+| **Application code** | Ingestion pipeline complete (`backend/app/`): crawler, cleaner, PII check, chunker, Gemini embedding provider, ChromaDB vector store provider, ingest command (T-032). API skeleton with health check (T-034); `POST /api/chat` input checks with a fake service (T-035); Gemini chat provider (T-036) |
+| **Uncommitted work** | T-036 on branch `feat/m2-gemini-chat`, awaiting review and commit. T-035 merged (PR #12) |
+| **Next step** | T-037: prompt builder and citation processor (after T-036 is merged) |
 | **Blocking M2** | Nothing |
 
 ## Progress Log
 
 ### 2026-11-26
 
+- **T-036 done (awaiting commit):** Gemini chat provider; D-004 accepted, D-024
+  (thinking `low`, 2,048 output tokens, 30 s budget, `503 service_busy`).
+  Gotchas: `gemini-3.8-flash` **thinks by default and thinking tokens count
+  toward `max_output_tokens`**, so the planned 800 could give empty answers;
+  `minimal` thinking returns an error for this model; the SDK's `response.text`
+  can include thought text; `HttpOptions.timeout` is in **milliseconds**.
+  Free-tier chat rate limits aren't published (owner can check AI Studio).
+  Fixed in the same task: the embedder's free-tier pacing could **sleep up to
+  60 s** before a query embedding, breaking the 30 s chat limit. `embed_query`
+  and `generate` now take a `budget`; T-038 must pass one shared deadline.
+  Owner updated the local `.env` (`RAG_MAX_OUTPUT_TOKENS=2048`,
+  `GEMINI_CHAT_THINKING_LEVEL=low`).
+- **T-035 merged** (PR #12).
 - **T-035 done (awaiting commit):** `POST /api/chat` checks every API_SPEC §3.1
   rule before the (still fake) chat service runs. Gotchas: an unknown field's
   **key** is client text, so errors name its parent object instead; deeply

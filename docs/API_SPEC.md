@@ -142,7 +142,8 @@ All errors, on every endpoint, use one format:
 | 422 | `validation_error` | Input breaks a rule in §3.1 |
 | 429 | `rate_limited` | Rate limit exceeded (§5); includes a `Retry-After` header in seconds |
 | 500 | `internal_error` | Unexpected server error |
-| 502 | `upstream_error` | Gemini returned an error or a blocked response |
+| 502 | `upstream_error` | Gemini returned an error, a blocked response, or an answer cut off at the output limit |
+| 503 | `service_busy` | Gemini's free-tier quota is used up for now (HTTP 429 after retries, [D-024](DECISIONS.md#d-024-chat-generation-thinking-level-low-2048-output-tokens-30-s-budget)); includes a `Retry-After` header in seconds |
 | 504 | `upstream_timeout` | Gemini did not respond within 30 seconds |
 
 **Validation reasons** (`details[].reason`): `missing`, `empty`, `too_long`,

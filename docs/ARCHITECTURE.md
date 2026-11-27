@@ -3,7 +3,7 @@
 | | |
 |---|---|
 | **Status** | Draft v0.2 (Phase 2: Core Documentation) |
-| **Last updated** | 2026-11-25 |
+| **Last updated** | 2026-11-26 |
 | **Related docs** | [PRD.md](PRD.md) · [ROADMAP.md](ROADMAP.md) |
 
 This document describes the target architecture of KnowledgeOps. Detailed decisions
@@ -303,6 +303,7 @@ article or hidden text).
 |---|---|
 | `GEMINI_API_KEY` | Gemini API authentication (secret) |
 | `GEMINI_CHAT_MODEL` | Generation model name (chosen in `docs/DECISIONS.md`, Phase 4) |
+| `GEMINI_CHAT_THINKING_LEVEL` | Thinking level for generation: `low`, `medium`, or `high` (D-024) |
 | `GEMINI_EMBEDDING_MODEL` | Embedding model name (chosen in `docs/DECISIONS.md`, Phase 4) |
 | `GEMINI_EMBEDDING_TEXTS_PER_MINUTE` | Free-tier pacing for embedding (default 90; Google's limit is 100 texts a minute, D-022) |
 | `CHROMA_PERSIST_DIR` | Path to the ChromaDB data directory. Default: `chroma_db/`, which `.gitignore` excludes. A directory with a different name would not be ignored, so changing the default requires a matching `.gitignore` update. A relative path is taken from the repository root. |
@@ -315,7 +316,7 @@ article or hidden text).
 | `CHAT_MAX_HISTORY_CHARS` | Maximum total characters of history accepted per request |
 | `GEMINI_EMBEDDING_DIM` | Embedding output dimension (must match the stored collection) |
 | `GEMINI_EMBEDDING_BATCH_SIZE` | Texts per embedding request (DESIGN §3) |
-| `RAG_MAX_OUTPUT_TOKENS` | Maximum length of a generated answer |
+| `RAG_MAX_OUTPUT_TOKENS` | Maximum length of a generated answer, including thinking tokens |
 | `SUPPORT_URL` | Official support link shown with "not found" responses (empty until provided) |
 | `CHAT_RATE_LIMIT_PER_MINUTE` | Maximum chat requests per client per minute (see `docs/API_SPEC.md` §5) |
 

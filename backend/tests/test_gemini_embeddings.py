@@ -13,12 +13,14 @@ from pydantic_settings import SettingsConfigDict
 
 from app.core.config import Settings
 from app.providers.gemini_embeddings import (
+    EmbeddingBusy,
     EmbeddingError,
+    EmbeddingTimeout,
     GeminiEmbedder,
     document_input,
     query_input,
-    retry_delay,
 )
+from app.providers.gemini_retry import retry_delay
 
 DIM = 4
 
@@ -32,6 +34,7 @@ class OfflineSettings(Settings):
 class FakeModels:
     def __init__(self, failures: list[Exception] | None = None) -> None:
         self.calls: list[list[str]] = []
+        self.configs: list[Any] = []
         self.failures = list(failures or [])
         self.dim = DIM
         self.drop_one = False
@@ -41,6 +44,7 @@ class FakeModels:
     ) -> types.EmbedContentResponse:
         assert model == "sample-embedding-model"
         assert config.output_dimensionality == DIM
+        self.configs.append(config)
         if self.failures:
             raise self.failures.pop(0)
         texts = []
@@ -266,3 +270,79 @@ def test_missing_key_is_a_clear_error(monkeypatch: pytest.MonkeyPatch) -> None:
     monkeypatch.delenv("GEMINI_API_KEY", raising=False)
     with pytest.raises(EmbeddingError, match="GEMINI_API_KEY is not set"):
         GeminiEmbedder.from_settings(OfflineSettings())
+
+
+# --- Time budget for chat questions (D-024) ------------------------------------
+
+
+def test_query_without_budget_sets_no_timeout() -> None:
+    models = FakeModels()
+    embedder, _ = make(models)
+    embedder.embed_query("question")
+    assert models.configs[0].http_options is None
+
+
+def test_query_with_budget_gets_the_time_left_as_timeout() -> None:
+    models = FakeModels()
+    embedder, _ = make(models)
+    embedder.embed_query("question", budget=30)
+    assert models.configs[0].http_options.timeout == 30_000
+
+
+def test_pacing_longer_than_budget_is_busy_without_waiting() -> None:
+    models = FakeModels()
+    embedder, waits = make(models, batch_size=2, texts_per_minute=2)
+    embedder.embed_documents(ITEMS[:2])  # uses the whole minute
+    with pytest.raises(EmbeddingBusy) as caught:
+        embedder.embed_query("question", budget=30)
+    assert caught.value.retry_after == 60
+    assert waits == []
+    assert len(models.calls) == 1
+
+
+def test_pacing_within_budget_waits() -> None:
+    models = FakeModels()
+    embedder, waits = make(models, batch_size=2, texts_per_minute=2)
+    embedder.embed_documents(ITEMS[:2])
+    embedder.embed_query("question", budget=61)
+    assert waits == [60.0]
+
+
+def test_long_429_wait_with_budget_is_busy() -> None:
+    models = FakeModels([api_error(429, retry_after="41s")])
+    embedder, waits = make(models)
+    with pytest.raises(EmbeddingBusy) as caught:
+        embedder.embed_query("question", budget=30)
+    assert caught.value.retry_after == 42
+    assert waits == []
+
+
+def test_short_429_wait_with_budget_is_retried() -> None:
+    models = FakeModels([api_error(429, retry_after="3s")])
+    embedder, waits = make(models)
+    embedder.embed_query("question", budget=30)
+    assert waits == [4.0]
+    assert models.configs[1].http_options.timeout == 26_000
+
+
+def test_timeout_with_budget_is_not_retried() -> None:
+    models = FakeModels([httpx.ReadTimeout("slow")])
+    embedder, _ = make(models)
+    with pytest.raises(EmbeddingTimeout):
+        embedder.embed_query("question", budget=30)
+    assert models.calls == []
+
+
+def test_server_error_without_time_left_fails() -> None:
+    models = FakeModels([api_error(503)])
+    embedder, waits = make(models)
+    with pytest.raises(EmbeddingError, match="HTTP 503"):
+        embedder.embed_query("question", budget=1.5)  # the 2 s backoff won't fit
+    assert waits == []
+
+
+def test_ingestion_still_waits_without_budget() -> None:
+    models = FakeModels([httpx.ReadTimeout("slow"), api_error(429, retry_after="41s")])
+    embedder, waits = make(models)
+    embedder.embed_documents(ITEMS[:1])
+    assert waits == [2.0, 42.0]

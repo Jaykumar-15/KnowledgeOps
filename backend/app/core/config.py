@@ -9,6 +9,7 @@ from __future__ import annotations
 
 from functools import lru_cache
 from pathlib import Path
+from typing import Literal
 
 from pydantic import Field, SecretStr
 from pydantic_settings import BaseSettings, SettingsConfigDict
@@ -31,6 +32,12 @@ class Settings(BaseSettings):
     # Free-tier pacing: Google counts each text as one request; the limit is 100 per
     # minute for gemini-embedding-2 (measured 2026-11-25, D-022).
     gemini_embedding_texts_per_minute: int = Field(default=90, ge=1)
+
+    # Chat generation (DESIGN §5.3, D-004, D-024). Thinking tokens count toward
+    # rag_max_output_tokens; "minimal" thinking is not supported by gemini-3.8-flash.
+    gemini_chat_model: str = "gemini-3.8-flash"
+    gemini_chat_thinking_level: Literal["low", "medium", "high"] = "low"
+    rag_max_output_tokens: int = Field(default=2048, ge=256, le=65536)
 
     # Vector store (D-002). A relative path is taken from the repository root, so
     # the default is the git-ignored chroma_db/ there, whichever folder you run from.
