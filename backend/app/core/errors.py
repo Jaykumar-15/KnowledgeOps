@@ -6,7 +6,11 @@ stack traces (RULES R5, §5).
 
 from __future__ import annotations
 
+from collections.abc import Sequence
+from typing import Any
+
 from fastapi import FastAPI, Request
+from fastapi.exceptions import RequestValidationError
 from fastapi.responses import JSONResponse
 from pydantic import BaseModel
 from starlette.exceptions import HTTPException as StarletteHTTPException
@@ -17,6 +21,62 @@ from app.core.request_id import REQUEST_ID_HEADER, request_id_of
 class ErrorDetail(BaseModel):
     field: str
     reason: str
+
+
+# Pydantic error types mapped to API_SPEC §4 validation reasons. Anything else is
+# reported as invalid_type.
+_PYDANTIC_REASONS: dict[str, str] = {
+    "missing": "missing",
+    "extra_forbidden": "unexpected_field",
+    "literal_error": "invalid_role",  # the only Literal in a request is the role
+}
+VALIDATION_MESSAGE = "The request is not valid."
+
+
+class RequestRejected(Exception):
+    """Raised by routes to answer with an API_SPEC §4 error.
+
+    Carries only a code, a fixed message, and field/reason pairs: never input.
+    """
+
+    def __init__(
+        self,
+        status_code: int,
+        code: str,
+        message: str,
+        details: list[ErrorDetail] | None = None,
+    ) -> None:
+        super().__init__(code)
+        self.status_code = status_code
+        self.code = code
+        self.message = message
+        self.details = details
+
+
+def field_path(loc: Sequence[int | str]) -> str:
+    """``("history", 2, "role")`` -> ``"history[2].role"``; empty -> ``"body"``."""
+    path = ""
+    for part in loc:
+        if isinstance(part, int):
+            path += f"[{part}]"
+        else:
+            path += f".{part}" if path else part
+    return path or "body"
+
+
+def details_from_pydantic(errors: Sequence[Any]) -> list[ErrorDetail]:
+    """Field and reason only: Pydantic's ``input`` and ``msg`` are dropped."""
+    details: list[ErrorDetail] = []
+    for error in errors:
+        loc = [p for p in error.get("loc", ()) if isinstance(p, int | str)]
+        if loc and loc[0] == "body":  # FastAPI's own locations start with "body"
+            loc = loc[1:]
+        reason = _PYDANTIC_REASONS.get(str(error.get("type")), "invalid_type")
+        if reason == "unexpected_field":
+            # The unknown key is client-written text: name the object holding it.
+            loc = loc[:-1]
+        details.append(ErrorDetail(field=field_path(loc), reason=reason))
+    return details
 
 
 class ErrorBody(BaseModel):
@@ -70,6 +130,27 @@ async def _http_error(request: Request, exc: Exception) -> JSONResponse:
     return error_response(request, exc.status_code, code, message, headers=headers)
 
 
+async def _rejected(request: Request, exc: Exception) -> JSONResponse:
+    if not isinstance(exc, RequestRejected):
+        return error_response(request, 500, *_INTERNAL)
+    return error_response(
+        request, exc.status_code, exc.code, exc.message, details=exc.details
+    )
+
+
+async def _fastapi_validation_error(request: Request, exc: Exception) -> JSONResponse:
+    # Safety net: routes parse their own bodies, but FastAPI's default 422 would
+    # echo the input (API_SPEC §4, implementation note).
+    errors = exc.errors() if isinstance(exc, RequestValidationError) else []
+    return error_response(
+        request,
+        422,
+        "validation_error",
+        VALIDATION_MESSAGE,
+        details=details_from_pydantic(errors),
+    )
+
+
 async def _unexpected_error(request: Request, exc: Exception) -> JSONResponse:
     # Runs outside the request-ID middleware, so error_response sets the header.
     return error_response(request, 500, *_INTERNAL)
@@ -77,4 +158,6 @@ async def _unexpected_error(request: Request, exc: Exception) -> JSONResponse:
 
 def add_error_handlers(app: FastAPI) -> None:
     app.add_exception_handler(StarletteHTTPException, _http_error)
+    app.add_exception_handler(RequestRejected, _rejected)
+    app.add_exception_handler(RequestValidationError, _fastapi_validation_error)
     app.add_exception_handler(Exception, _unexpected_error)

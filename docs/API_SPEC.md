@@ -2,8 +2,8 @@
 
 | | |
 |---|---|
-| **Status** | Draft v0.1 (Phase 4, T-009) |
-| **Last updated** | 2026-11-20 |
+| **Status** | Draft v0.2 (v0.1 Phase 4, T-009; validation details T-035) |
+| **Last updated** | 2026-11-26 |
 | **Related docs** | [ARCHITECTURE.md](ARCHITECTURE.md) · [DESIGN.md](DESIGN.md) · [RULES.md](RULES.md) |
 
 The contract between the frontend (React) and the backend (FastAPI). The backend's
@@ -59,9 +59,14 @@ session ([ARCHITECTURE §4.1](ARCHITECTURE.md#41-session-only-conversation-conte
 | `question` | string | Required. 1 to 1,000 characters after trimming leading and trailing spaces (`CHAT_MAX_QUESTION_CHARS`). |
 | `history` | array of turns | Optional; defaults to `[]`. At most 6 turns (`CHAT_MAX_HISTORY_TURNS`) and 6,000 characters in total across all `content` values (`CHAT_MAX_HISTORY_CHARS`). Oldest first. |
 | `history[].role` | string | `"user"` or `"assistant"` only. Any other value (including `"system"`) is rejected. |
-| `history[].content` | string | Required, not empty. |
+| `history[].content` | string | Required, not empty or only whitespace. |
 
 - Unknown fields anywhere in the body are rejected.
+- Values are not converted: a number or `null` where a string or array is expected
+  is `invalid_type`.
+- **Lengths are counted in Unicode code points** (Python `len`). JavaScript's
+  `string.length` counts UTF-16 units, so an emoji counts 2 there and 1 here; the
+  frontend must count code points (for example `[...text].length`) to match.
 - History is untrusted input: it gives conversational context only, is never cited, and
   never affects authorization ([DESIGN §5](DESIGN.md#5-prompt)).
 - The request body may be at most **32 KB**.
@@ -143,6 +148,17 @@ All errors, on every endpoint, use one format:
 **Validation reasons** (`details[].reason`): `missing`, `empty`, `too_long`,
 `invalid_type`, `invalid_role`, `too_many_turns`, `history_too_long`,
 `unexpected_field`.
+
+- **`field`** is a path such as `question`, `history`, or `history[2].role`; `body`
+  means the whole request body.
+- A body that is not valid JSON (including invalid UTF-8 or nesting too deep) is
+  `422` with `{"field": "body", "reason": "invalid_type"}`.
+- For `unexpected_field`, `field` names the **object that holds** the unknown
+  field (`body` or `history[0]`), not the unknown key itself: the key is
+  client-written text and could carry question content.
+- All problems found are listed together. Shape problems (types, roles, unknown
+  fields) are checked first; the length limits are checked only once the shape is
+  valid.
 
 > **Implementation note:** FastAPI's default validation errors include the submitted
 > input values. They must be replaced with this format, so a rejected question is never

@@ -24,15 +24,23 @@ starting a new session.
 |---|---|
 | **Milestone** | M2: RAG Question-Answering API 🟡 in progress (planned 2026-11-26, T-033) |
 | **Phase** | M0 and M1 complete and merged |
-| **Application code** | Ingestion pipeline complete (`backend/app/`): crawler, cleaner, PII check, chunker, Gemini embedding provider, ChromaDB vector store provider, ingest command (T-032). API skeleton with health check (T-034) |
-| **Uncommitted work** | T-034 on branch `feat/m2-api-skeleton`, awaiting review and commit. T-033 merged (PR #10) |
-| **Next step** | T-035: chat request/response models and validation (after T-034 is merged) |
+| **Application code** | Ingestion pipeline complete (`backend/app/`): crawler, cleaner, PII check, chunker, Gemini embedding provider, ChromaDB vector store provider, ingest command (T-032). API skeleton with health check (T-034); `POST /api/chat` input checks with a fake service (T-035) |
+| **Uncommitted work** | T-035 on branch `feat/m2-chat-validation`, awaiting review and commit. T-034 merged (PR #11) |
+| **Next step** | T-036: Gemini chat provider (after T-035 is merged) |
 | **Blocking M2** | Nothing |
 
 ## Progress Log
 
 ### 2026-11-26
 
+- **T-035 done (awaiting commit):** `POST /api/chat` checks every API_SPEC §3.1
+  rule before the (still fake) chat service runs. Gotchas: an unknown field's
+  **key** is client text, so errors name its parent object instead; deeply
+  nested JSON raises `RecursionError` in `json.loads` (caught → `invalid_type`);
+  a Pydantic model defined inside a test function is invisible to FastAPI under
+  `from __future__ import annotations` (treated as a query parameter); JavaScript
+  counts emoji as 2 characters, the server as 1 (API_SPEC §3.1).
+- **T-034 merged** (PR #11).
 - **T-034 done (awaiting commit):** FastAPI app skeleton, `fastapi` 0.165.0 (D-023).
   `uv run uvicorn app.main:app --reload --port 8000` serves `/api/health`.
   Gotchas: Starlette's 500 handler runs **outside** all middleware, so it sets
