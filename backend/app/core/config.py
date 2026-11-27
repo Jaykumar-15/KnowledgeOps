@@ -22,6 +22,9 @@ class Settings(BaseSettings):
         env_file=REPO_ROOT / ".env",
         env_file_encoding="utf-8",
         extra="ignore",  # .env also holds settings for later milestones
+        # An empty value (RAG_MIN_RELEVANCE=, SUPPORT_URL=) means "not set": the
+        # default is used instead of failing to parse "".
+        env_ignore_empty=True,
     )
 
     gemini_api_key: SecretStr = SecretStr("")
@@ -44,8 +47,10 @@ class Settings(BaseSettings):
     chroma_persist_dir: Path = Path("chroma_db")
     chroma_collection: str = "university_docs"
 
-    # Retrieval (DESIGN §4).
+    # Retrieval (DESIGN §4). The threshold has no default: the server refuses to
+    # start until it is set (measured value 0.65, D-025).
     rag_top_k: int = Field(default=5, ge=1, le=20)
+    rag_min_relevance: float | None = Field(default=None, ge=0.0, le=1.0)
 
     # Chat request limits (DESIGN §7, API_SPEC §3.1).
     chat_max_question_chars: int = Field(default=1000, ge=1)
@@ -55,6 +60,9 @@ class Settings(BaseSettings):
     # Web (API_SPEC §1). A comma-separated list, as in .env.example; kept as a plain
     # string because pydantic-settings would expect JSON for a list setting.
     cors_allowed_origins: str = "http://localhost:5173"
+    # Official support link for "not found" answers; empty until the university
+    # provides one (PRD Open Question 8).
+    support_url: str | None = None
 
     @property
     def cors_origins(self) -> list[str]:

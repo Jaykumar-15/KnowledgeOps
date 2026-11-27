@@ -17,7 +17,14 @@ from pydantic_settings import SettingsConfigDict
 from app.api.app import create_app
 from app.api.chat import MAX_BODY_BYTES
 from app.core.config import Settings
-from app.services.chat import ChatAnswer, SourceRef, Turn
+from app.services.chat import (
+    AnswerBusy,
+    AnswerFailed,
+    AnswerTimeout,
+    ChatAnswer,
+    SourceRef,
+    Turn,
+)
 
 CANARY = "CANARY-7Q3"
 
@@ -306,3 +313,86 @@ def test_size_and_media_errors_never_echo_input(client: TestClient) -> None:
     assert CANARY not in raw_post(client, big, "application/json").text
     assert CANARY not in raw_post(client, CANARY.encode(), "text/plain").text
     assert CANARY not in raw_post(client, CANARY.encode(), "application/json").text
+
+
+# --- Answers and upstream errors (T-040) ---------------------------------------
+
+
+class ScriptedService:
+    def __init__(self, result: ChatAnswer | Exception) -> None:
+        self.result = result
+
+    def answer(self, question: str, history: Sequence[Turn]) -> ChatAnswer:
+        if isinstance(self.result, Exception):
+            raise self.result
+        return self.result
+
+
+NOT_FOUND = ChatAnswer(status="not_found", answer="Not found message.", sources=[])
+ANSWERED = ChatAnswer(
+    status="answered",
+    answer="Do it [1].",
+    sources=[SourceRef(title="Guide", url="https://example.invalid/guide")],
+)
+
+
+def scripted(result: ChatAnswer | Exception, **settings: Any) -> TestClient:
+    return TestClient(
+        create_app(OfflineSettings(**settings), chat_service=ScriptedService(result))
+    )
+
+
+def test_support_url_only_for_not_found() -> None:
+    url = "https://example.invalid/support"
+    not_found = post(scripted(NOT_FOUND, support_url=url), {"question": "Q?"})
+    assert not_found.json()["support_url"] == url
+    assert not_found.json()["sources"] == []
+    answered = post(scripted(ANSWERED, support_url=url), {"question": "Q?"})
+    assert answered.json()["support_url"] is None
+
+
+def test_support_url_is_null_when_not_configured() -> None:
+    response = post(scripted(NOT_FOUND), {"question": "Q?"})
+    assert response.json()["support_url"] is None
+
+
+@pytest.mark.parametrize(
+    ("error", "status", "code"),
+    [
+        (AnswerBusy("quota", retry_after=42), 503, "service_busy"),
+        (AnswerTimeout("slow"), 504, "upstream_timeout"),
+        (AnswerFailed("blocked"), 502, "upstream_error"),
+    ],
+)
+def test_upstream_errors_map_to_api_errors(
+    error: Exception, status: int, code: str
+) -> None:
+    response = post(scripted(error), {"question": CANARY, "history": [turn()]})
+    assert response.status_code == status
+    body = response.json()["error"]
+    assert body["code"] == code
+    assert "details" not in body
+    assert body["request_id"] == response.headers["X-Request-ID"]
+    assert CANARY not in response.text
+    if status == 503:
+        assert response.headers["Retry-After"] == "42"
+    else:
+        assert "Retry-After" not in response.headers
+
+
+def test_retry_after_is_at_least_one_second() -> None:
+    response = post(scripted(AnswerBusy("quota", retry_after=0)), {"question": "Q?"})
+    assert response.headers["Retry-After"] == "1"
+
+
+def test_unexpected_service_error_is_internal_error() -> None:
+    client = TestClient(
+        create_app(
+            OfflineSettings(), chat_service=ScriptedService(RuntimeError(CANARY))
+        ),
+        raise_server_exceptions=False,
+    )
+    response = post(client, {"question": "Q?"})
+    assert response.status_code == 500
+    assert response.json()["error"]["code"] == "internal_error"
+    assert CANARY not in response.text

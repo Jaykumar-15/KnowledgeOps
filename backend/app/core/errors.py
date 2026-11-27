@@ -45,12 +45,14 @@ class RequestRejected(Exception):
         code: str,
         message: str,
         details: list[ErrorDetail] | None = None,
+        headers: dict[str, str] | None = None,
     ) -> None:
         super().__init__(code)
         self.status_code = status_code
         self.code = code
         self.message = message
         self.details = details
+        self.headers = headers
 
 
 def field_path(loc: Sequence[int | str]) -> str:
@@ -134,7 +136,12 @@ async def _rejected(request: Request, exc: Exception) -> JSONResponse:
     if not isinstance(exc, RequestRejected):
         return error_response(request, 500, *_INTERNAL)
     return error_response(
-        request, exc.status_code, exc.code, exc.message, details=exc.details
+        request,
+        exc.status_code,
+        exc.code,
+        exc.message,
+        details=exc.details,
+        headers=exc.headers,
     )
 
 

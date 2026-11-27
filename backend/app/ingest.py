@@ -19,7 +19,7 @@ from datetime import UTC, datetime
 from pathlib import Path
 
 from app.core.config import Settings, get_settings
-from app.providers.chroma_store import ChromaStore, CollectionSettings, VectorStoreError
+from app.providers.chroma_store import ChromaStore, VectorStoreError
 from app.providers.gemini_embeddings import EmbeddingError, GeminiEmbedder
 from app.services.chunker import ACCESS_LEVEL, CHUNKING_VERSION, Chunk
 from app.services.ingest import (
@@ -36,6 +36,7 @@ from app.services.pii_check import (
     load_reviews,
     review_status,
 )
+from app.services.stores import open_store
 
 REPO_ROOT = Path(__file__).resolve().parents[2]
 DEFAULT_CHUNKS_FILE = REPO_ROOT / "data" / "processed" / "kb" / "chunks.jsonl"
@@ -62,18 +63,6 @@ def check_reviews(documents: dict[str, list[Chunk]], review_file: Path) -> list[
             + "; run `python -m app.pii_check`, then `python -m app.chunk`"
         )
     return permitted
-
-
-def open_store(settings: Settings) -> ChromaStore:
-    return ChromaStore.open(
-        settings.chroma_path,
-        settings.chroma_collection,
-        CollectionSettings(
-            embedding_model=settings.gemini_embedding_model,
-            embedding_dim=settings.gemini_embedding_dim,
-            chunking_version=CHUNKING_VERSION,
-        ),
-    )
 
 
 def print_report(report: IngestReport, *, permitted: int, dry_run: bool) -> None:

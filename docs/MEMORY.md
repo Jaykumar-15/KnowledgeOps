@@ -24,15 +24,23 @@ starting a new session.
 |---|---|
 | **Milestone** | M2: RAG Question-Answering API 🟡 in progress (planned 2026-11-26, T-033) |
 | **Phase** | M0 and M1 complete and merged |
-| **Application code** | Ingestion pipeline complete (`backend/app/`): crawler, cleaner, PII check, chunker, Gemini embedding provider, ChromaDB vector store provider, ingest command (T-032). API skeleton with health check (T-034); `POST /api/chat` input checks with a fake service (T-035); Gemini chat provider (T-036); prompt builder and citation checker (T-037); RAG service (T-038); relevance measurement command and the first evaluation set (T-039) |
-| **Uncommitted work** | T-039 on branch `feat/m2-relevance-threshold`, awaiting review and commit. T-038 merged (PR #15) |
-| **Next step** | T-040: connect `POST /api/chat` to the RAG service (after T-039 is merged) |
+| **Application code** | Ingestion pipeline complete (`backend/app/`): crawler, cleaner, PII check, chunker, Gemini embedding provider, ChromaDB vector store provider, ingest command (T-032). API skeleton with health check (T-034); `POST /api/chat` input checks with a fake service (T-035); Gemini chat provider (T-036); prompt builder and citation checker (T-037); RAG service (T-038); relevance measurement command and the first evaluation set (T-039); `POST /api/chat` connected to the RAG service (T-040) |
+| **Uncommitted work** | T-040 on branch `feat/m2-chat-endpoint`, awaiting review and commit. T-039 merged (PR #16) |
+| **Next step** | T-041: rate limiting (after T-040 is merged) |
 | **Blocking M2** | Nothing |
 
 ## Progress Log
 
 ### 2026-11-27
 
+- **T-040 done (awaiting commit):** the chat endpoint is live in the real server.
+  Startup refuses an incomplete setup with one line (checked for real: the
+  owner's `.env` still lacked `RAG_MIN_RELEVANCE`, and the server stopped with
+  the fix in the message; with the value passed as an environment variable it
+  started). Gotchas: an empty `.env` value like `RAG_MIN_RELEVANCE=` fails to
+  parse as a number unless `env_ignore_empty=True`; `ChromaStore.open` creates
+  an empty collection when none exists, so startup also checks the count.
+- **T-039 merged** (PR #16).
 - **T-039 done (awaiting commit):** relevance threshold **0.65** (D-025). Real
   measurement (40 query embeddings): retrieval found the right article first for
   all 30 answerable questions; in-scope lowest 0.720 vs out-of-scope highest

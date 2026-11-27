@@ -26,7 +26,13 @@ from app.core.errors import (
     details_from_pydantic,
 )
 from app.core.request_id import request_id_of
-from app.services.chat import ChatService, Turn
+from app.services.chat import (
+    AnswerBusy,
+    AnswerFailed,
+    AnswerTimeout,
+    ChatService,
+    Turn,
+)
 
 MAX_BODY_BYTES = 32 * 1024  # API_SPEC §3.1
 
@@ -105,14 +111,35 @@ def chat_router(service: ChatService, settings: Settings) -> APIRouter:
         chat_request = await parse_chat_request(request, settings)
         history = [Turn(role=t.role, content=t.content) for t in chat_request.history]
         # The service makes blocking calls (Gemini, ChromaDB): run it in a thread.
-        result = await run_in_threadpool(
-            service.answer, chat_request.question.strip(), history
-        )
+        try:
+            result = await run_in_threadpool(
+                service.answer, chat_request.question.strip(), history
+            )
+        except AnswerBusy as error:
+            raise RequestRejected(
+                503,
+                "service_busy",
+                "The assistant is busy right now. Please try again shortly.",
+                headers={"Retry-After": str(max(1, error.retry_after))},
+            ) from None
+        except AnswerTimeout:
+            raise RequestRejected(
+                504,
+                "upstream_timeout",
+                "The assistant took too long to answer. Please try again.",
+            ) from None
+        except AnswerFailed:
+            raise RequestRejected(
+                502,
+                "upstream_error",
+                "The assistant could not answer right now. Please try again.",
+            ) from None
         return ChatResponse(
             status=result.status,
             answer=result.answer,
             sources=[Source(title=s.title, url=s.url) for s in result.sources],
-            support_url=None,  # SUPPORT_URL is added with the real service (T-040)
+            # The support link is offered only when nothing was found (DESIGN §9).
+            support_url=settings.support_url if result.status == "not_found" else None,
             request_id=request_id_of(request),
         )
 
