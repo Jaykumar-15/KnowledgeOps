@@ -3,7 +3,7 @@
 | | |
 |---|---|
 | **Status** | Living document (created in Phase 4, T-007) |
-| **Last updated** | 2026-11-26 |
+| **Last updated** | 2026-11-27 |
 | **Related docs** | [ARCHITECTURE.md](ARCHITECTURE.md) · [PRD.md](PRD.md) · [RULES.md](RULES.md) · [TASKS.md](TASKS.md) |
 
 The project's decision log. Each entry records **why** a significant or hard-to-reverse
@@ -46,6 +46,7 @@ in its owning document; entries link to it instead of repeating it.
 | [D-022](#d-022-free-tier-embedding-pacing-90-texts-per-minute) | Free-tier embedding pacing: 90 texts per minute | Accepted |
 | [D-023](#d-023-web-framework-fastapi-0165-and-uvicorn-054) | Web framework: FastAPI 0.165 and uvicorn 0.54 | Accepted |
 | [D-024](#d-024-chat-generation-thinking-level-low-2048-output-tokens-30-s-budget) | Chat generation: thinking level low, 2,048 output tokens, 30 s budget | Accepted |
+| [D-025](#d-025-relevance-threshold-065) | Relevance threshold 0.65 | Accepted |
 
 **Not yet decided** (no entry until the owner decides): whether question logging is
 ever allowed (T-022, [PRD Open Question 6](PRD.md#12-open-questions)), and the
@@ -642,3 +643,37 @@ minimum-age requirement (Open Question 10).
   <https://aistudio.google.com/docs/rate-limits> ·
   <https://aistudio.google.com/docs/deprecations> · `google-genai` 3.6.1 source
   (`types.HttpOptions`, `_api_client.retry_args`, `GenerateContentResponse.text`)
+
+## D-025: Relevance threshold 0.65
+
+**Date:** 2026-11-27 · **Status:** Accepted (owner, T-039)
+
+- **Context:** `RAG_MIN_RELEVANCE` (DESIGN §4) decides when the server answers
+  "not found" without calling Gemini. It was planned for M1 but not measured
+  then.
+- **Measured on 2026-11-27** with `uv run python -m app.measure_relevance`: 40
+  hand-written questions (`data/eval/questions.jsonl`: 25 in scope, 5 follow-up,
+  10 out of scope), the stored collection (113 documents, 212 chunks),
+  `gemini-embedding-2` at 768 dimensions, top-k 5, 40 query embeddings (free
+  tier), no generation.
+  - All 30 answerable questions found the right article at **rank 1**.
+  - Right-article similarity: lowest **0.720**, median 0.784, highest 0.876.
+  - Out-of-scope best similarity: highest **0.703** ("What's my GPA?"), median
+    0.588, lowest 0.526. The closest were university-sounding near misses: GPA
+    0.703, another university's admissions 0.685, a Netflix password reset
+    0.679, another student's phone number 0.675.
+  - The groups are separated by only 0.017; the midpoint would be 0.71.
+- **Decision:** **0.65**. A wrong "not found" denies a student a correct answer,
+  while an off-topic question that passes costs one free-tier Gemini call and
+  still meets the grounding rules (the model's `NOT_FOUND`, and "no valid
+  citation → not found", DESIGN §6). 0.65 leaves a 0.07 margin below the lowest
+  answerable score (30 questions are a small sample) and still blocks clearly
+  off-topic questions (everything at 0.61 or below: weather, recipes, sport,
+  general knowledge, code).
+- **Alternatives:** 0.71 (no out-of-scope question passes, but almost no margin
+  for real wording); 0.68 (2 of 10 pass, 0.04 margin).
+- **Consequences:** 4 of the 10 out-of-scope questions reach Gemini and depend
+  on its grounding; T-043 checks them, and M4 measures correct refusal. Re-measure
+  when chunking, the embedding model or dimension, or the sources change, since
+  similarity values shift.
+- **Sources:** the measurement output above (re-run with the same command).

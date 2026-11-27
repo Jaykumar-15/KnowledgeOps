@@ -24,15 +24,23 @@ starting a new session.
 |---|---|
 | **Milestone** | M2: RAG Question-Answering API 🟡 in progress (planned 2026-11-26, T-033) |
 | **Phase** | M0 and M1 complete and merged |
-| **Application code** | Ingestion pipeline complete (`backend/app/`): crawler, cleaner, PII check, chunker, Gemini embedding provider, ChromaDB vector store provider, ingest command (T-032). API skeleton with health check (T-034); `POST /api/chat` input checks with a fake service (T-035); Gemini chat provider (T-036); prompt builder and citation checker (T-037); RAG service (T-038) |
-| **Uncommitted work** | T-038 on branch `feat/m2-rag-service`, awaiting review and commit. T-037 merged (PR #14) |
-| **Next step** | T-039: measure `RAG_MIN_RELEVANCE` (after T-038 is merged; real query embeddings, approved) |
+| **Application code** | Ingestion pipeline complete (`backend/app/`): crawler, cleaner, PII check, chunker, Gemini embedding provider, ChromaDB vector store provider, ingest command (T-032). API skeleton with health check (T-034); `POST /api/chat` input checks with a fake service (T-035); Gemini chat provider (T-036); prompt builder and citation checker (T-037); RAG service (T-038); relevance measurement command and the first evaluation set (T-039) |
+| **Uncommitted work** | T-039 on branch `feat/m2-relevance-threshold`, awaiting review and commit. T-038 merged (PR #15) |
+| **Next step** | T-040: connect `POST /api/chat` to the RAG service (after T-039 is merged) |
 | **Blocking M2** | Nothing |
 
 ## Progress Log
 
 ### 2026-11-27
 
+- **T-039 done (awaiting commit):** relevance threshold **0.65** (D-025). Real
+  measurement (40 query embeddings): retrieval found the right article first for
+  all 30 answerable questions; in-scope lowest 0.720 vs out-of-scope highest
+  0.703, a gap of only 0.017. University-sounding near misses (GPA, other
+  university, Netflix password) score close to real questions: the threshold
+  can't stop them, so grounding must (check in T-043). `data/eval/` didn't exist
+  yet; created with `questions.jsonl`. Owner must set `RAG_MIN_RELEVANCE=0.65`
+  in the local `.env`.
 - **T-038 done (awaiting commit):** RAG service connecting the providers, prompt
   builder, and citation checker behind the `ChatService` interface. Not yet
   used by the server: T-040 connects it once T-039 has measured the threshold.

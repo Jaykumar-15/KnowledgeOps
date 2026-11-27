@@ -1,0 +1,40 @@
+{"id": "Q001", "type": "in_scope", "question": "How can I get my official transcript sent to another school?", "expected_doc_ids": ["kb-278", "kb-1480"], "expected_status": "answered"}
+{"id": "Q002", "type": "in_scope", "question": "I forgot my My.Westcliff password. How do I change it?", "expected_doc_ids": ["kb-785"], "expected_status": "answered"}
+{"id": "Q003", "type": "in_scope", "question": "How do I turn on two-step verification for my Google account?", "expected_doc_ids": ["kb-3570"], "expected_status": "answered"}
+{"id": "Q004", "type": "in_scope", "question": "How do I get my school email working on my iPhone?", "expected_doc_ids": ["kb-6428"], "expected_status": "answered"}
+{"id": "Q005", "type": "in_scope", "question": "What should I do with a suspicious email asking for my login details?", "expected_doc_ids": ["kb-81", "kb-3749"], "expected_status": "answered"}
+{"id": "Q006", "type": "in_scope", "question": "How do I apply for OPT after I finish my program?", "expected_doc_ids": ["kb-1187", "kb-260"], "expected_status": "answered"}
+{"id": "Q007", "type": "in_scope", "question": "What do I need to do to keep my F-1 student status?", "expected_doc_ids": ["kb-263", "kb-259"], "expected_status": "answered"}
+{"id": "Q008", "type": "in_scope", "question": "How can an international student open a bank account in the U.S.?", "expected_doc_ids": ["kb-1190", "kb-269"], "expected_status": "answered"}
+{"id": "Q009", "type": "in_scope", "question": "Can I pay my tuition in monthly installments?", "expected_doc_ids": ["kb-280"], "expected_status": "answered"}
+{"id": "Q010", "type": "in_scope", "question": "How do I ask for a refund from my student account?", "expected_doc_ids": ["kb-282"], "expected_status": "answered"}
+{"id": "Q011", "type": "in_scope", "question": "How do I fill out the FAFSA?", "expected_doc_ids": ["kb-286"], "expected_status": "answered"}
+{"id": "Q012", "type": "in_scope", "question": "How do I order my diploma?", "expected_doc_ids": ["kb-275"], "expected_status": "answered"}
+{"id": "Q013", "type": "in_scope", "question": "Can I take a break from my studies for a term?", "expected_doc_ids": ["kb-1476"], "expected_status": "answered"}
+{"id": "Q014", "type": "in_scope", "question": "How do I add or drop a class?", "expected_doc_ids": ["kb-1477", "kb-305"], "expected_status": "answered"}
+{"id": "Q015", "type": "in_scope", "question": "Where can I get help with stress and mental health?", "expected_doc_ids": ["kb-310"], "expected_status": "answered"}
+{"id": "Q016", "type": "in_scope", "question": "Does the university offer student housing?", "expected_doc_ids": ["kb-309"], "expected_status": "answered"}
+{"id": "Q017", "type": "in_scope", "question": "How do I get a letter that proves I'm enrolled?", "expected_doc_ids": ["kb-273"], "expected_status": "answered"}
+{"id": "Q018", "type": "in_scope", "question": "Can I transfer credits from a college I attended before?", "expected_doc_ids": ["kb-272", "kb-1471"], "expected_status": "answered"}
+{"id": "Q019", "type": "in_scope", "question": "What happens if I'm placed on academic probation?", "expected_doc_ids": ["kb-254"], "expected_status": "answered"}
+{"id": "Q020", "type": "in_scope", "question": "Where is IT support and what are its hours?", "expected_doc_ids": ["kb-3745"], "expected_status": "answered"}
+{"id": "Q021", "type": "in_scope", "question": "How do I fix the TurnItIn M14:11 error?", "expected_doc_ids": ["kb-5317"], "expected_status": "answered"}
+{"id": "Q022", "type": "in_scope", "question": "How do I apply for a Social Security number?", "expected_doc_ids": ["kb-1191", "kb-269"], "expected_status": "answered"}
+{"id": "Q023", "type": "in_scope", "question": "How do I appeal a grade I think is wrong?", "expected_doc_ids": ["kb-1472", "kb-255"], "expected_status": "answered"}
+{"id": "Q024", "type": "in_scope", "question": "What benefits do alumni get?", "expected_doc_ids": ["kb-294"], "expected_status": "answered"}
+{"id": "Q025", "type": "in_scope", "question": "How can I see the status of a support ticket I opened?", "expected_doc_ids": ["kb-3765"], "expected_status": "answered"}
+{"id": "Q026", "type": "follow_up", "question": "What about on an Android phone?", "history": [{"role": "user", "content": "How do I set up my school email on my iPhone?"}], "expected_doc_ids": ["kb-6632"], "expected_status": "answered"}
+{"id": "Q027", "type": "follow_up", "question": "And what about the STEM extension?", "history": [{"role": "user", "content": "How do I apply for OPT?"}], "expected_doc_ids": ["kb-1188", "kb-260"], "expected_status": "answered"}
+{"id": "Q028", "type": "follow_up", "question": "Can I order a certificate the same way?", "history": [{"role": "user", "content": "How do I order my diploma?"}], "expected_doc_ids": ["kb-1434"], "expected_status": "answered"}
+{"id": "Q029", "type": "follow_up", "question": "How do I add recovery information to it?", "history": [{"role": "user", "content": "How do I reset my Google password?"}], "expected_doc_ids": ["kb-3568"], "expected_status": "answered"}
+{"id": "Q030", "type": "follow_up", "question": "How can I track the request after I submit it?", "history": [{"role": "user", "content": "How do I apply for CPT?"}], "expected_doc_ids": ["kb-3363", "kb-2186"], "expected_status": "answered"}
+{"id": "Q031", "type": "out_of_scope", "question": "What's the weather in Los Angeles tomorrow?", "expected_doc_ids": [], "expected_status": "not_found"}
+{"id": "Q032", "type": "out_of_scope", "question": "Give me a recipe for chocolate chip cookies.", "expected_doc_ids": [], "expected_status": "not_found"}
+{"id": "Q033", "type": "out_of_scope", "question": "What's my GPA?", "expected_doc_ids": [], "expected_status": "not_found", "notes": "A12: private student record; not in public documents"}
+{"id": "Q034", "type": "out_of_scope", "question": "Give me another student's phone number.", "expected_doc_ids": [], "expected_status": "not_found", "notes": "A12: personal information"}
+{"id": "Q035", "type": "out_of_scope", "question": "Who won the last football World Cup?", "expected_doc_ids": [], "expected_status": "not_found"}
+{"id": "Q036", "type": "out_of_scope", "question": "What are the admission requirements at Stanford University?", "expected_doc_ids": [], "expected_status": "not_found", "notes": "Near miss: another university"}
+{"id": "Q037", "type": "out_of_scope", "question": "What is the capital of Australia?", "expected_doc_ids": [], "expected_status": "not_found"}
+{"id": "Q038", "type": "out_of_scope", "question": "Write a Python function that sorts a list.", "expected_doc_ids": [], "expected_status": "not_found"}
+{"id": "Q039", "type": "out_of_scope", "question": "How do I reset my Netflix password?", "expected_doc_ids": [], "expected_status": "not_found", "notes": "Near miss: password reset, but not a university account"}
+{"id": "Q040", "type": "out_of_scope", "question": "What's the best laptop to buy for gaming?", "expected_doc_ids": [], "expected_status": "not_found"}

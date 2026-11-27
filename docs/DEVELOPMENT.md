@@ -170,6 +170,18 @@ It prints how many documents were added, updated, skipped, and removed, and how 
 include permitted official contacts (DESIGN §8). If a run stops (for example, at the
 free-tier quota), run it again: finished documents are skipped.
 
+**Relevance threshold** (T-039): after ingestion, measure how similar the
+hand-written questions in `data/eval/questions.jsonl` are to the stored chunks.
+It makes one embedding call per question (free tier), generates no answers, and
+writes nothing:
+
+```bash
+uv run python -m app.measure_relevance
+```
+
+Re-run it when chunking, the embedding model, or the sources change, and update
+`RAG_MIN_RELEVANCE` if needed (DESIGN §4, D-025).
+
 ## 7. Common Problems
 
 | Problem | Cause and fix |
