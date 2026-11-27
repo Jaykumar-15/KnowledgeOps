@@ -110,7 +110,7 @@ Applies to the similarity search in
 |---|---|
 | Similarity | Cosine similarity (the ChromaDB collection is created with cosine distance; similarity = 1 − distance). |
 | top-k | **5** chunks (`RAG_TOP_K`), filtered by `access_level` inside the query. The service also drops any returned chunk whose `access_level` isn't `public` (a second check). |
-| Relevance threshold | `RAG_MIN_RELEVANCE` is a minimum cosine similarity (0 to 1). Chunks below it are dropped; if none remain, the response is "not found" and Gemini is not called. **No value is set yet.** It is measured on the hand-written sample documents in M1 and recorded here. |
+| Relevance threshold | `RAG_MIN_RELEVANCE` is a minimum cosine similarity (0 to 1). Chunks below it are dropped; if none remain, the response is "not found" and Gemini is not called. **0.65** ([D-025](DECISIONS.md#d-025-relevance-threshold-065)), measured 2026-11-27 with the 40 hand-written questions in `data/eval/questions.jsonl` (`uv run python -m app.measure_relevance`). It blocks clearly off-topic questions; university-sounding near misses (for example "What's my GPA?") pass and are left to the grounding rules (§5–§6). Re-measure when chunking, the embedding model, or the sources change. |
 | Follow-up questions | **Simple combination:** the retrieval query is the current question plus the last **2** user questions from history (newest first), joined by new lines. Assistant turns are never used for retrieval. There is **no** extra Gemini call to rewrite the question (cheaper, faster, and less to attack). Revisited in M4 if follow-up retrieval is weak. |
 | Context order | Retrieved chunks are numbered `[1]` to `[n]` in order of similarity. |
 
@@ -352,7 +352,7 @@ A single page:
 | Embedding dimension | 768 | `GEMINI_EMBEDDING_DIM` |
 | Embedding batch size | 20 texts per request | `GEMINI_EMBEDDING_BATCH_SIZE` |
 | top-k | 5 | `RAG_TOP_K` |
-| Relevance threshold | Not set yet (measured in M1) | `RAG_MIN_RELEVANCE` |
+| Relevance threshold | 0.65 (measured 2026-11-27, D-025) | `RAG_MIN_RELEVANCE` |
 | Follow-up history in retrieval | Last 2 user questions | Code |
 | Maximum answer length | 2,048 tokens, including thinking | `RAG_MAX_OUTPUT_TOKENS` |
 | Thinking level | `low` | `GEMINI_CHAT_THINKING_LEVEL` |
