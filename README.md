@@ -96,8 +96,8 @@ npm ci
 npm run dev        # http://localhost:5173
 ```
 
-The API server (`uv run uvicorn app.main:app --reload --port 8000`) becomes available
-in M2.
+The API server (`uv run uvicorn app.main:app --reload --port 8000`, from `backend/`)
+is being built in M2; for now it serves only the health check (`/api/health`).
 
 ## Data and Privacy
 

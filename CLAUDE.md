@@ -12,8 +12,8 @@ React + TypeScript + Tailwind frontend. Product scope: `docs/PRD.md`. System des
 `docs/ARCHITECTURE.md`.
 
 **Current stage:** Milestone M1 (Document Ingestion) complete: the ingestion pipeline is built
-(crawl, clean, PII check, chunk, embed, store in ChromaDB). There is no API server or
-chat UI yet (from M2). The current milestone and tasks are in `docs/TASKS.md`; current
+(crawl, clean, PII check, chunk, embed, store in ChromaDB). M2 (RAG API) is in
+progress: the API server has a health check so far; there is no chat UI yet (M3). The current milestone and tasks are in `docs/TASKS.md`; current
 state is in `docs/MEMORY.md`.
 
 ## Project rules (always loaded)
@@ -52,6 +52,7 @@ uv run pytest                # default tests (offline)
 uv run ruff check .          # lint
 uv run ruff format .         # format (check only: --check)
 uv run mypy .                # type check (strict)
+uv run uvicorn app.main:app --reload --port 8000   # API server
 
 # Frontend (run from frontend/)
 npm ci                       # install from package-lock.json
