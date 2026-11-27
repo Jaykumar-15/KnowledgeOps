@@ -163,8 +163,16 @@ assistant: {earlier answer}
 
 - Text inside the blocks is cleaned so it cannot close or open a block: any
   `<history>`, `<context>`, or `<question>` tags (opening or closing) in user input,
-  history, or chunks are removed before the prompt is built.
+  history, or chunks are removed before the prompt is built. Matching ignores case
+  and spaces (`< /Context >`) and repeats until no tag is left, so nested tricks
+  like `<con<context>text>` don't survive.
 - The `<history>` block is omitted when there is no history.
+- Each chunk is written as `[n] ` followed by its stored text, which already starts
+  with the title path (`Title › Section`, DESIGN §2).
+- Citation markers (`[1]`, `[2, 3]`) are removed from earlier **assistant** turns:
+  they referred to an earlier turn's documents and must not be copied (§5.1 rule 5).
+- Implemented in `backend/app/services/prompt.py` (T-037); a test checks that the
+  code's system instruction matches §5.1 exactly.
 
 ### 5.3 Generation settings
 
@@ -183,14 +191,20 @@ After generation, the server processes the answer
 ([ARCHITECTURE §7.4](ARCHITECTURE.md#74-llm-security-prompt-injection-and-output-handling),
 "Server-side citations"):
 
-1. If the answer is `NOT_FOUND`, the status is **not found**.
-2. Find all citations of the form `[n]`. A citation is valid only if `n` matches a
-   chunk that was sent in `<context>`. Invalid citations are removed from the text.
+1. If the answer contains `NOT_FOUND` anywhere (as a whole word), the status is
+   **not found**.
+2. Find all citations of the form `[n]` (also `[n, m]`, read as `[n][m]`). A
+   citation is valid only if `n` matches a chunk that was sent in `<context>`.
+   Invalid citations are removed from the text, with the space before them when
+   they stand before punctuation.
 3. **Strict rule:** if no valid citation remains, the status is **not found**. An
    uncited answer is never shown.
 4. Otherwise the status is **answered**. The sources list contains each cited
    document once (title and `source_url` from chunk metadata, in order of first
    citation). Uncited chunks are not listed.
+   **Citations are renumbered** (owner decision, T-037) so that `[k]` in the answer
+   is entry `k` of the sources list; two chunks of the same document get the same
+   number, and repeats like `[1][1]` become `[1]`.
 5. If Gemini returns an error, a blocked response, or an answer cut off at the
    output limit (`MAX_TOKENS`), the request fails with an HTTP error
    (`upstream_error`, `service_busy`, or `upstream_timeout`) and a generic message.
