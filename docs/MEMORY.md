@@ -24,15 +24,22 @@ starting a new session.
 |---|---|
 | **Milestone** | M2: RAG Question-Answering API 🟡 in progress (planned 2026-11-26, T-033) |
 | **Phase** | M0 and M1 complete and merged |
-| **Application code** | Ingestion pipeline complete (`backend/app/`): crawler, cleaner, PII check, chunker, Gemini embedding provider, ChromaDB vector store provider, ingest command (T-032). API skeleton with health check (T-034); `POST /api/chat` input checks with a fake service (T-035); Gemini chat provider (T-036) |
-| **Uncommitted work** | T-036 on branch `feat/m2-gemini-chat`, awaiting review and commit. T-035 merged (PR #12) |
-| **Next step** | T-037: prompt builder and citation processor (after T-036 is merged) |
+| **Application code** | Ingestion pipeline complete (`backend/app/`): crawler, cleaner, PII check, chunker, Gemini embedding provider, ChromaDB vector store provider, ingest command (T-032). API skeleton with health check (T-034); `POST /api/chat` input checks with a fake service (T-035); Gemini chat provider (T-036); prompt builder and citation checker (T-037) |
+| **Uncommitted work** | T-037 on branch `feat/m2-prompt-citations`, awaiting review and commit. T-036 merged (PR #13) |
+| **Next step** | T-038: RAG service (after T-037 is merged) |
 | **Blocking M2** | Nothing |
 
 ## Progress Log
 
 ### 2026-11-26
 
+- **T-037 done (awaiting commit):** prompt builder and citation checker. Owner
+  decision: citations are **renumbered** so `[k]` matches entry `k` of the
+  sources list (DESIGN §6). Gotcha: chunk text already starts with its title
+  path, so DESIGN §5.2's `[1] {title} › {section}` header is just `[n] ` + text.
+  Also removes `[n]` from earlier assistant turns: after renumbering they point
+  at an older turn's sources, and a copied `[1]` would cite the wrong document.
+- **T-036 merged** (PR #13).
 - **T-036 done (awaiting commit):** Gemini chat provider; D-004 accepted, D-024
   (thinking `low`, 2,048 output tokens, 30 s budget, `503 service_busy`).
   Gotchas: `gemini-3.8-flash` **thinks by default and thinking tokens count
