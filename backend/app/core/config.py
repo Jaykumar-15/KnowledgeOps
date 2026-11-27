@@ -40,6 +40,11 @@ class Settings(BaseSettings):
     # Retrieval (DESIGN §4).
     rag_top_k: int = Field(default=5, ge=1, le=20)
 
+    # Chat request limits (DESIGN §7, API_SPEC §3.1).
+    chat_max_question_chars: int = Field(default=1000, ge=1)
+    chat_max_history_turns: int = Field(default=6, ge=0)
+    chat_max_history_chars: int = Field(default=6000, ge=0)
+
     # Web (API_SPEC §1). A comma-separated list, as in .env.example; kept as a plain
     # string because pydantic-settings would expect JSON for a list setting.
     cors_allowed_origins: str = "http://localhost:5173"

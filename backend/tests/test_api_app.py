@@ -7,12 +7,17 @@ import uuid
 import pytest
 from fastapi import FastAPI
 from fastapi.testclient import TestClient
+from pydantic import BaseModel
 from pydantic_settings import SettingsConfigDict
 
 from app.api.app import create_app
 from app.core.config import Settings
 
 ORIGIN = "http://localhost:5173"
+
+
+class TypedBody(BaseModel):
+    name: str
 
 
 class OfflineSettings(Settings):
@@ -143,3 +148,19 @@ def test_cors_origins_setting_is_comma_separated() -> None:
         cors_allowed_origins=" http://a.example , http://b.example ,"
     )
     assert settings.cors_origins == ["http://a.example", "http://b.example"]
+
+
+def test_fastapi_validation_errors_use_our_format_without_input() -> None:
+    app = make_app()
+
+    @app.post("/api/typed")
+    async def typed(body: TypedBody) -> None:
+        return None
+
+    client = TestClient(app)
+    response = client.post("/api/typed", json={"name": 5, "x": "SECRET-MARKER"})
+    assert response.status_code == 422
+    error = response.json()["error"]
+    assert error["code"] == "validation_error"
+    assert error["details"] == [{"field": "name", "reason": "invalid_type"}]
+    assert "SECRET-MARKER" not in response.text

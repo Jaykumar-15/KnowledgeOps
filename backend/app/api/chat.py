@@ -1,0 +1,119 @@
+"""``POST /api/chat`` (API_SPEC §3): checks the request, then asks the chat service.
+
+The body is read and parsed here, not by FastAPI, so that:
+- reading stops as soon as the body passes 32 KB (``413``);
+- FastAPI's default validation error, which echoes the input, never runs;
+- every error is the API_SPEC §4 format with field and reason only.
+
+Lengths are counted in Unicode code points (Python ``len``). The frontend must count
+the same way (API_SPEC §3.1).
+"""
+
+from __future__ import annotations
+
+import json
+
+from fastapi import APIRouter, Request
+from pydantic import ValidationError
+from starlette.concurrency import run_in_threadpool
+
+from app.api.chat_models import ChatRequest, ChatResponse, Source
+from app.core.config import Settings
+from app.core.errors import (
+    VALIDATION_MESSAGE,
+    ErrorDetail,
+    RequestRejected,
+    details_from_pydantic,
+)
+from app.core.request_id import request_id_of
+from app.services.chat import ChatService, Turn
+
+MAX_BODY_BYTES = 32 * 1024  # API_SPEC §3.1
+
+
+def _invalid(details: list[ErrorDetail]) -> RequestRejected:
+    return RequestRejected(422, "validation_error", VALIDATION_MESSAGE, details)
+
+
+def _too_large() -> RequestRejected:
+    return RequestRejected(413, "request_too_large", "The request is too large.")
+
+
+async def read_json_body(request: Request) -> object:
+    """Check the media type and size, then parse the JSON body."""
+    media_type = request.headers.get("content-type", "").split(";")[0].strip()
+    if media_type.lower() != "application/json":
+        raise RequestRejected(
+            415, "unsupported_media_type", "The request must be JSON."
+        )
+
+    declared = request.headers.get("content-length", "")
+    if declared.isdigit() and int(declared) > MAX_BODY_BYTES:
+        raise _too_large()
+    body = bytearray()
+    async for part in request.stream():
+        body.extend(part)
+        if len(body) > MAX_BODY_BYTES:
+            raise _too_large()
+
+    try:
+        return json.loads(body.decode("utf-8"))
+    except (UnicodeDecodeError, ValueError, RecursionError):
+        # Malformed JSON, invalid UTF-8, or nesting too deep (API_SPEC §4).
+        raise _invalid([ErrorDetail(field="body", reason="invalid_type")]) from None
+
+
+def check_limits(request: ChatRequest, settings: Settings) -> list[ErrorDetail]:
+    """The API_SPEC §3.1 rules that depend on settings. All problems are reported."""
+    details: list[ErrorDetail] = []
+    question = request.question.strip()
+    if not question:
+        details.append(ErrorDetail(field="question", reason="empty"))
+    elif len(question) > settings.chat_max_question_chars:
+        details.append(ErrorDetail(field="question", reason="too_long"))
+
+    for i, turn in enumerate(request.history):
+        if not turn.content.strip():
+            details.append(ErrorDetail(field=f"history[{i}].content", reason="empty"))
+    if len(request.history) > settings.chat_max_history_turns:
+        details.append(ErrorDetail(field="history", reason="too_many_turns"))
+    if sum(len(t.content) for t in request.history) > settings.chat_max_history_chars:
+        details.append(ErrorDetail(field="history", reason="history_too_long"))
+    return details
+
+
+async def parse_chat_request(request: Request, settings: Settings) -> ChatRequest:
+    data = await read_json_body(request)
+    try:
+        chat_request = ChatRequest.model_validate(data)
+    except ValidationError as error:
+        # include_input=False: the submitted values never reach the error.
+        raise _invalid(
+            details_from_pydantic(error.errors(include_input=False))
+        ) from None
+    details = check_limits(chat_request, settings)
+    if details:
+        raise _invalid(details)
+    return chat_request
+
+
+def chat_router(service: ChatService, settings: Settings) -> APIRouter:
+    router = APIRouter()
+
+    @router.post("/chat")
+    async def chat(request: Request) -> ChatResponse:
+        chat_request = await parse_chat_request(request, settings)
+        history = [Turn(role=t.role, content=t.content) for t in chat_request.history]
+        # The service makes blocking calls (Gemini, ChromaDB): run it in a thread.
+        result = await run_in_threadpool(
+            service.answer, chat_request.question.strip(), history
+        )
+        return ChatResponse(
+            status=result.status,
+            answer=result.answer,
+            sources=[Source(title=s.title, url=s.url) for s in result.sources],
+            support_url=None,  # SUPPORT_URL is added with the real service (T-040)
+            request_id=request_id_of(request),
+        )
+
+    return router
