@@ -3,7 +3,7 @@
 | | |
 |---|---|
 | **Status** | Living document |
-| **Last updated** | 2026-11-26 |
+| **Last updated** | 2026-11-27 |
 | **Related docs** | [TASKS.md](TASKS.md) · [ROADMAP.md](ROADMAP.md) · [RULES.md](RULES.md) |
 
 Shared, version-controlled memory of **ongoing project progress**: where things stand,
@@ -24,12 +24,21 @@ starting a new session.
 |---|---|
 | **Milestone** | M2: RAG Question-Answering API 🟡 in progress (planned 2026-11-26, T-033) |
 | **Phase** | M0 and M1 complete and merged |
-| **Application code** | Ingestion pipeline complete (`backend/app/`): crawler, cleaner, PII check, chunker, Gemini embedding provider, ChromaDB vector store provider, ingest command (T-032). API skeleton with health check (T-034); `POST /api/chat` input checks with a fake service (T-035); Gemini chat provider (T-036); prompt builder and citation checker (T-037) |
-| **Uncommitted work** | T-037 on branch `feat/m2-prompt-citations`, awaiting review and commit. T-036 merged (PR #13) |
-| **Next step** | T-038: RAG service (after T-037 is merged) |
+| **Application code** | Ingestion pipeline complete (`backend/app/`): crawler, cleaner, PII check, chunker, Gemini embedding provider, ChromaDB vector store provider, ingest command (T-032). API skeleton with health check (T-034); `POST /api/chat` input checks with a fake service (T-035); Gemini chat provider (T-036); prompt builder and citation checker (T-037); RAG service (T-038) |
+| **Uncommitted work** | T-038 on branch `feat/m2-rag-service`, awaiting review and commit. T-037 merged (PR #14) |
+| **Next step** | T-039: measure `RAG_MIN_RELEVANCE` (after T-038 is merged; real query embeddings, approved) |
 | **Blocking M2** | Nothing |
 
 ## Progress Log
+
+### 2026-11-27
+
+- **T-038 done (awaiting commit):** RAG service connecting the providers, prompt
+  builder, and citation checker behind the `ChatService` interface. Not yet
+  used by the server: T-040 connects it once T-039 has measured the threshold.
+  Gemini errors become service errors (`AnswerBusy`, `AnswerTimeout`,
+  `AnswerFailed`), so the API layer never imports provider types.
+- **T-037 merged** (PR #14).
 
 ### 2026-11-26
 
