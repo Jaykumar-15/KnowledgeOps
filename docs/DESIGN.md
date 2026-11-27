@@ -3,7 +3,7 @@
 | | |
 |---|---|
 | **Status** | Draft v0.1 (Phase 4, T-006) |
-| **Last updated** | 2026-11-26 |
+| **Last updated** | 2026-11-27 |
 | **Related docs** | [ARCHITECTURE.md](ARCHITECTURE.md) · [DECISIONS.md](DECISIONS.md) · [DATA_SOURCES.md](DATA_SOURCES.md) · [RULES.md](RULES.md) |
 
 [ARCHITECTURE.md](ARCHITECTURE.md) describes **what** happens in ingestion and
@@ -109,10 +109,13 @@ Applies to the similarity search in
 | Topic | Design |
 |---|---|
 | Similarity | Cosine similarity (the ChromaDB collection is created with cosine distance; similarity = 1 − distance). |
-| top-k | **5** chunks (`RAG_TOP_K`), filtered by `access_level` inside the query. |
+| top-k | **5** chunks (`RAG_TOP_K`), filtered by `access_level` inside the query. The service also drops any returned chunk whose `access_level` isn't `public` (a second check). |
 | Relevance threshold | `RAG_MIN_RELEVANCE` is a minimum cosine similarity (0 to 1). Chunks below it are dropped; if none remain, the response is "not found" and Gemini is not called. **No value is set yet.** It is measured on the hand-written sample documents in M1 and recorded here. |
-| Follow-up questions | **Simple combination:** the retrieval query is the current question plus the last **2** user questions from history, joined by new lines. There is **no** extra Gemini call to rewrite the question (cheaper, faster, and less to attack). Revisited in M4 if follow-up retrieval is weak. |
+| Follow-up questions | **Simple combination:** the retrieval query is the current question plus the last **2** user questions from history (newest first), joined by new lines. Assistant turns are never used for retrieval. There is **no** extra Gemini call to rewrite the question (cheaper, faster, and less to attack). Revisited in M4 if follow-up retrieval is weak. |
 | Context order | Retrieved chunks are numbered `[1]` to `[n]` in order of similarity. |
+
+Implemented in `backend/app/services/rag.py` (T-038), together with §5–§6. One
+30-second deadline covers the query embedding and generation (D-024).
 
 ## 5. Prompt
 
