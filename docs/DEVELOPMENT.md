@@ -9,8 +9,9 @@
 How to set up and run KnowledgeOps on a development machine.
 
 > **Commands confirmed on 2026-11-23 (T-020)** by running them on the project skeleton.
-> The API server command was confirmed on 2026-11-26 (T-034): it serves
-> `GET /api/health`; the chat endpoint is built during M2.
+> The API server command was confirmed on 2026-11-26 (T-034) and 2026-11-27
+> (T-040): it serves `GET /api/health` and `POST /api/chat`. The server needs a
+> complete setup to start (§7).
 
 ---
 
@@ -60,7 +61,7 @@ Run from the `backend/` folder.
 | Task | Command |
 |---|---|
 | Install dependencies | `uv sync` |
-| Run the API server (port 8000, auto-reload) | `uv run uvicorn app.main:app --reload --port 8000` (health check only until the M2 chat tasks are done) |
+| Run the API server (port 8000, auto-reload) | `uv run uvicorn app.main:app --reload --port 8000` (needs `GEMINI_API_KEY`, `RAG_MIN_RELEVANCE`, and an ingested collection; §7) |
 | Run the default tests (offline, no API key needed) | `uv run pytest` |
 | Run `integration` tests (real ChromaDB in a temporary folder) | `uv run pytest -m integration` |
 | Run `live` tests (**real Gemini calls, costs money**, manual only) | `uv run pytest -m live` |
@@ -187,6 +188,9 @@ Re-run it when chunking, the embedding model, or the sources change, and update
 | Problem | Cause and fix |
 |---|---|
 | Gemini rejects your key, or the wrong key is used | If a `GOOGLE_API_KEY` environment variable is set on your machine, it can take priority over `GEMINI_API_KEY` in the SDK. Check without printing the value: `echo ${GOOGLE_API_KEY:+is set}`. If it prints "is set", remove it from your shell profile. The backend passes the key explicitly to avoid this ([D-003](DECISIONS.md#d-003-google-genai-sdk)). |
+| Server stops with "KnowledgeOps API cannot start: RAG_MIN_RELEVANCE is not set" | Add `RAG_MIN_RELEVANCE=0.65` to `.env` (the measured value, [D-025](DECISIONS.md#d-025-relevance-threshold-065)). |
+| Server stops with "... GEMINI_API_KEY is not set" | Add your key to `.env` (§2). The message never shows the key. |
+| Server stops with "... collection ... is empty" | Run ingestion first (§6): `uv run python -m app.ingest`. |
 | Backend refuses to start with a "collection mismatch" error | The embedding model, dimension, or chunking version in your settings doesn't match the stored ChromaDB collection ([DESIGN §3](DESIGN.md#3-embedding)). Rebuild it: `uv run python -m app.ingest --rebuild`. |
 | Wrong Python version | Run `uv run python --version`. It should print 3.12.x. If not, run `uv python install 3.12` and check the `.python-version` file. |
 | `.env` appears in `git status` | Stop. Don't commit. `.gitignore` should exclude it; check that the file is named exactly `.env`. |

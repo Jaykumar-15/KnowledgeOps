@@ -24,17 +24,20 @@ import time
 from collections.abc import Callable, Sequence
 from typing import Protocol
 
-from app.providers.chroma_store import SearchHit
+from app.core.config import Settings
+from app.providers.chroma_store import SearchHit, VectorStoreError
 from app.providers.gemini_chat import (
     ChatBusy,
     ChatProviderError,
     ChatTimeout,
+    GeminiChat,
     Generation,
 )
 from app.providers.gemini_embeddings import (
     EmbeddingBusy,
     EmbeddingError,
     EmbeddingTimeout,
+    GeminiEmbedder,
 )
 from app.services.chat import (
     AnswerBusy,
@@ -45,10 +48,16 @@ from app.services.chat import (
 )
 from app.services.citations import not_found, process_answer
 from app.services.prompt import SYSTEM_INSTRUCTION, ContextChunk, build_prompt
+from app.services.stores import open_store
 
 ANSWER_TIME_LIMIT = 30.0  # seconds per question (API_SPEC §4, D-024)
 ACCESS_LEVEL = "public"  # MVP: every user may see public chunks only (D-009)
 FOLLOW_UP_QUESTIONS = 2  # earlier user questions added to the retrieval query
+
+
+class SetupError(Exception):
+    """The server can't answer questions with this configuration (no secrets in
+    the message)."""
 
 
 class QueryEmbedder(Protocol):
@@ -136,3 +145,32 @@ class RagService:
             raise AnswerFailed("generation failed") from None
 
         return process_answer(generation.text, chunks)
+
+
+def build_rag_service(settings: Settings) -> RagService:
+    """The real service for the API server. Refuses an incomplete setup (T-040)."""
+    if settings.rag_min_relevance is None:
+        raise SetupError(
+            "RAG_MIN_RELEVANCE is not set; add RAG_MIN_RELEVANCE=0.65 to .env "
+            "(DESIGN §4, D-025)"
+        )
+    if not settings.gemini_api_key.get_secret_value():
+        raise SetupError("GEMINI_API_KEY is not set (see DEVELOPMENT §2)")
+    try:
+        store = open_store(settings)
+        stored = store.count()
+    except VectorStoreError as error:
+        # Includes a collection built with other settings (DESIGN §3).
+        raise SetupError(f"{error}; see DEVELOPMENT §6") from None
+    if stored == 0:
+        raise SetupError(
+            f"collection {settings.chroma_collection!r} is empty; run "
+            "`uv run python -m app.ingest` first (DEVELOPMENT §6)"
+        )
+    return RagService(
+        embedder=GeminiEmbedder.from_settings(settings),
+        store=store,
+        generator=GeminiChat.from_settings(settings),
+        top_k=settings.rag_top_k,
+        min_relevance=settings.rag_min_relevance,
+    )

@@ -21,6 +21,7 @@ from app.core.config import Settings
 from app.providers.chroma_store import ChromaStore, CollectionSettings
 from app.services.chunker import Chunk
 from app.services.ingest import group_by_document, ingest
+from app.services.stores import open_store
 
 pytestmark = pytest.mark.integration
 
@@ -118,4 +119,4 @@ def test_command_dry_run_makes_no_changes(
     assert "Would be added: 1" in out
     assert "Chunks to embed: 1" in out
     assert "Documents with permitted official contacts: 1" in out
-    assert ingest_command.open_store(settings).count() == 0
+    assert open_store(settings).count() == 0

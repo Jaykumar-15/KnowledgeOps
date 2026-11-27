@@ -16,11 +16,11 @@ import sys
 from pathlib import Path
 
 from app.core.config import get_settings
-from app.ingest import open_store
 from app.providers.chroma_store import VectorStoreError
 from app.providers.gemini_embeddings import EmbeddingError, GeminiEmbedder
 from app.services.eval_set import EvalSetError, load_questions
 from app.services.relevance import Measurement, Summary, measure, summarize
+from app.services.stores import open_store
 
 REPO_ROOT = Path(__file__).resolve().parents[2]
 DEFAULT_QUESTIONS = REPO_ROOT / "data" / "eval" / "questions.jsonl"

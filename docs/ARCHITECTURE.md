@@ -309,7 +309,7 @@ article or hidden text).
 | `CHROMA_PERSIST_DIR` | Path to the ChromaDB data directory. Default: `chroma_db/`, which `.gitignore` excludes. A directory with a different name would not be ignored, so changing the default requires a matching `.gitignore` update. A relative path is taken from the repository root. |
 | `CHROMA_COLLECTION` | Collection name |
 | `RAG_TOP_K` | Number of chunks retrieved |
-| `RAG_MIN_RELEVANCE` | Relevance threshold for the "not found" fallback |
+| `RAG_MIN_RELEVANCE` | Relevance threshold for the "not found" fallback; required, the server refuses to start without it (D-025) |
 | `CORS_ALLOWED_ORIGINS` | Allowed frontend origin(s) |
 | `CHAT_MAX_QUESTION_CHARS` | Maximum question length |
 | `CHAT_MAX_HISTORY_TURNS` | Maximum conversation turns accepted per request |
@@ -322,7 +322,7 @@ article or hidden text).
 
 Starting values for these settings are in `docs/DESIGN.md` §11.
 
-These will be documented in `.env.example` in Phase 4. Names may still change.
+These are documented in `.env.example`. An empty value (for example `SUPPORT_URL=`) means "not set": the default is used (T-040).
 
 ## 9. Deployment
 
