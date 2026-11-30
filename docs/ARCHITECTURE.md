@@ -3,7 +3,7 @@
 | | |
 |---|---|
 | **Status** | Draft v0.2 (Phase 2: Core Documentation) |
-| **Last updated** | 2026-11-26 |
+| **Last updated** | 2026-11-30 |
 | **Related docs** | [PRD.md](PRD.md) · [ROADMAP.md](ROADMAP.md) |
 
 This document describes the target architecture of KnowledgeOps. Detailed decisions
@@ -288,8 +288,20 @@ article or hidden text).
 | Request ID, timestamp, endpoint, status (`answered` / `not_found` / `error`), latency, number of chunks retrieved, retrieved `doc_id`s, token usage, error type | Question text, conversation history, prompts, generated answers, retrieved chunk text, API keys, request bodies |
 
 - Exceptions are logged without request bodies or prompt contents.
-- Client IP addresses in default server access logs are reviewed as part of privacy
-  approval.
+- **Implemented in T-042** ([D-026](DECISIONS.md#d-026-metadata-only-logging-no-access-log-short-crash-reports)):
+  - Each `POST /api/chat` request writes **one metadata line** (logger `app.chat`):
+    `request_id`, `endpoint`, `status` (`answered` / `not_found` / `error`), `http`,
+    `latency_ms`, and, when there is one, the error `code` and the chunk counts,
+    `doc_ids`, and token counts. The RAG service reports these in an `AnswerTrace`
+    that is never sent to the client.
+  - **Uvicorn's access log is turned off in code** (`app/core/logging.py`): it
+    recorded client IP addresses. No IP address is logged anywhere.
+  - **Crash reports keep only the error type**: unexpected errors are logged as
+    `unhandled error type=<Name> request_id=<id>`; uvicorn's traceback is cut down
+    to the type. Exception messages and tracebacks can contain request content.
+  - A canary test checks every outcome (TEST_PLAN §3.3).
+- Any future change to logged fields (for example, adding client IPs) needs privacy
+  approval and a decision entry.
 - The frontend loads no analytics or third-party scripts that could capture question
   text.
 - The evaluation set (M4) uses hand-written questions, not real user questions.

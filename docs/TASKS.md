@@ -37,7 +37,6 @@ made while planning (2026-11-26, T-033):
 
 | ID | Task | Acceptance criteria | Status |
 |---|---|---|---|
-| T-042 | Metadata-only logging and canary test | Logs only the ARCHITECTURE §7.5 metadata fields; canary marker in question and history never appears in captured logs after answered, not-found, and error requests (TEST_PLAN §3.3, A10) | ⬜ To do |
 | T-043 | M2 exit check | With owner approval, a `live` run of sample in-scope and out-of-scope questions; citations checked by hand; results in MEMORY; ROADMAP, CLAUDE.md stage, and DEVELOPMENT updated. **M2 exit criteria:** valid citations for sample questions, correct refusal of out-of-scope ones | ⬜ To do |
 
 ### Owner actions and external dependencies
@@ -90,6 +89,7 @@ made while planning (2026-11-26, T-033):
 | T-039 | Relevance threshold measured: started the evaluation set `data/eval/questions.jsonl` (40 hand-written questions, TEST_PLAN §4.1 format: 25 in scope, 5 follow-up, 10 out of scope); loader `services/eval_set.py`, measurement `services/relevance.py`, command `python -m app.measure_relevance`; real run 2026-11-27 (40 query embeddings): right article rank 1 for all 30 answerable, lowest 0.720 vs out-of-scope highest 0.703; owner chose **0.65** (D-025); DESIGN §4/§11, `.env.example`, DEVELOPMENT §6 updated; 18 offline tests | 2026-11-27 |
 | T-040 | `POST /api/chat` connected to the RAG service: `build_rag_service` (real embedder, store, Gemini chat); the server **refuses to start** with one clear line when `RAG_MIN_RELEVANCE` or `GEMINI_API_KEY` is missing or the collection is empty or mismatched (owner decision); `open_store` moved to `services/stores.py`; `AnswerBusy`/`AnswerTimeout`/`AnswerFailed` → `503` (with `Retry-After`)/`504`/`502`; `support_url` only for `not_found`; settings `rag_min_relevance`, `support_url`, empty values mean unset; 13 offline and 5 `integration` tests; real server started (refusal and successful start checked, no Gemini calls) | 2026-11-27 |
 | T-041 | Rate limiting `backend/app/api/rate_limit.py`: own sliding one-minute window per direct client IP, `CHAT_RATE_LIMIT_PER_MINUTE` (20) on `POST /api/chat` only, checked before the body is read (invalid requests count, refused ones don't); `429 rate_limited` with `Retry-After`; memory only, never logged, idle clients swept; health and CORS preflight not limited; API_SPEC §5 details; 13 tests incl. A9 | 2026-11-30 |
+| T-042 | Metadata-only logging: one `app.chat` line per chat request (request ID, endpoint, status, HTTP status, latency, error code, chunk counts, `doc_ids`, tokens) from an `AnswerTrace` never sent to the client; `app/core/logging.py` turns off uvicorn's access log (IPs) and cuts crash reports to the error type (owner decisions, D-026); canary test across all outcomes through the real route, RAG service, and Gemini provider (A10); ARCHITECTURE §7.5, TEST_PLAN §3.3, DEVELOPMENT updated; 20 tests; real server checked (no access lines, no marker) | 2026-11-30 |
 
 ## Backlog
 

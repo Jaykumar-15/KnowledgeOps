@@ -82,6 +82,14 @@ After successful, "not found", and error requests, the captured logs must **not*
 contain the marker ([RULES R5](RULES.md#1-non-negotiable-rules),
 [ARCHITECTURE §7.5](ARCHITECTURE.md#75-logging-and-privacy-mvp-default)).
 
+Implemented in `backend/tests/test_logging_privacy.py` (T-042). The marker is also
+placed in a retrieved chunk, the model's answer, and Gemini's error messages, and the
+requests run through the real route, RAG service, and Gemini chat provider (with a
+fake Gemini client). Outcomes covered: answered, model `NOT_FOUND`, below threshold,
+`413`, `415`, `422`, `429`, `500`, `502` (including retries), `503`, and `504`. All
+loggers are captured at DEBUG. The tests also check the metadata line's fields, that
+client IP addresses are never logged, and the two uvicorn guards.
+
 ### 3.4 Frontend tests (Vitest)
 
 | Area | What is tested |

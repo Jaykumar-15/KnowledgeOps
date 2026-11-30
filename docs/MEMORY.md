@@ -24,15 +24,22 @@ starting a new session.
 |---|---|
 | **Milestone** | M2: RAG Question-Answering API 🟡 in progress (planned 2026-11-26, T-033) |
 | **Phase** | M0 and M1 complete and merged |
-| **Application code** | Ingestion pipeline complete (`backend/app/`): crawler, cleaner, PII check, chunker, Gemini embedding provider, ChromaDB vector store provider, ingest command (T-032). API skeleton with health check (T-034); `POST /api/chat` input checks with a fake service (T-035); Gemini chat provider (T-036); prompt builder and citation checker (T-037); RAG service (T-038); relevance measurement command and the first evaluation set (T-039); `POST /api/chat` connected to the RAG service (T-040); rate limiting (T-041) |
-| **Uncommitted work** | T-041 on branch `feat/m2-rate-limit`, awaiting review and commit. T-040 merged (PR #17) |
-| **Next step** | T-042: metadata-only logging and canary test (after T-041 is merged) |
+| **Application code** | Ingestion pipeline complete (`backend/app/`): crawler, cleaner, PII check, chunker, Gemini embedding provider, ChromaDB vector store provider, ingest command (T-032). API skeleton with health check (T-034); `POST /api/chat` input checks with a fake service (T-035); Gemini chat provider (T-036); prompt builder and citation checker (T-037); RAG service (T-038); relevance measurement command and the first evaluation set (T-039); `POST /api/chat` connected to the RAG service (T-040); rate limiting (T-041); metadata-only logging and canary test (T-042) |
+| **Uncommitted work** | T-042 on branch `feat/m2-metadata-logging`, awaiting review and commit. T-041 merged (PR #18) |
+| **Next step** | T-043: M2 exit check with real Gemini calls (after T-042 is merged; needs owner approval) |
 | **Blocking M2** | Nothing |
 
 ## Progress Log
 
 ### 2026-11-30
 
+- **T-042 done (awaiting commit):** metadata-only logging (D-026). Gotchas:
+  Starlette re-raises a crash after sending the 500, and uvicorn then logs the
+  full traceback (the message can hold input), so a filter on `uvicorn.error`
+  keeps only the type; uvicorn's access log records client IPs, so it is
+  disabled in code. Don't set `propagate=False` on the `app` logger: pytest's
+  `caplog` would stop seeing it.
+- **T-041 merged** (PR #18).
 - **T-041 done (awaiting commit):** in-memory rate limit, 20 chat requests per
   minute per client IP (API_SPEC §5). Checked before the body is read, so
   invalid requests count too; refused ones don't. Per process only. Gotcha:

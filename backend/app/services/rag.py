@@ -43,6 +43,7 @@ from app.services.chat import (
     AnswerBusy,
     AnswerFailed,
     AnswerTimeout,
+    AnswerTrace,
     ChatAnswer,
     Turn,
 )
@@ -129,8 +130,13 @@ class RagService:
             if hit.similarity >= self.min_relevance
             and hit.chunk.access_level == ACCESS_LEVEL  # second check, never trust
         ]
+        trace = AnswerTrace(
+            chunks_retrieved=len(hits),
+            chunks_used=len(chunks),
+            doc_ids=list(dict.fromkeys(chunk.doc_id for chunk in chunks)),
+        )
         if not chunks:
-            return not_found()  # Gemini is not called
+            return not_found().model_copy(update={"trace": trace})  # no Gemini call
 
         prompt = build_prompt(question, history, chunks)
         try:
@@ -144,7 +150,12 @@ class RagService:
         except ChatProviderError:
             raise AnswerFailed("generation failed") from None
 
-        return process_answer(generation.text, chunks)
+        trace.prompt_tokens = generation.prompt_tokens
+        trace.output_tokens = generation.output_tokens
+        trace.thinking_tokens = generation.thinking_tokens
+        return process_answer(generation.text, chunks).model_copy(
+            update={"trace": trace}
+        )
 
 
 def build_rag_service(settings: Settings) -> RagService:
