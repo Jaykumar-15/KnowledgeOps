@@ -12,6 +12,8 @@ the same way (API_SPEC §3.1).
 from __future__ import annotations
 
 import json
+import logging
+import time
 
 from fastapi import APIRouter, Request
 from pydantic import ValidationError
@@ -31,11 +33,17 @@ from app.services.chat import (
     AnswerBusy,
     AnswerFailed,
     AnswerTimeout,
+    AnswerTrace,
+    ChatAnswer,
     ChatService,
     Turn,
 )
 
 MAX_BODY_BYTES = 32 * 1024  # API_SPEC §3.1
+
+# One metadata line per chat request (ARCHITECTURE §7.5). Never the question,
+# history, prompt, answer, chunk text, API key, or client address (RULES R5).
+logger = logging.getLogger("app.chat")
 
 
 def _invalid(details: list[ErrorDetail]) -> RequestRejected:
@@ -126,12 +134,32 @@ def chat_router(
 
     @router.post("/chat")
     async def chat(request: Request) -> ChatResponse:
-        check_rate_limit(request, limiter)
+        started = time.perf_counter()
+        try:
+            check_rate_limit(request, limiter)
+            result = await _answer(request)
+        except RequestRejected as error:
+            log_request(request, started, error.status_code, code=error.code)
+            raise
+        except Exception as error:
+            log_request(request, started, 500, code="internal_error", kind=error)
+            raise
+        log_request(request, started, 200, result=result)
+        return ChatResponse(
+            status=result.status,
+            answer=result.answer,
+            sources=[Source(title=s.title, url=s.url) for s in result.sources],
+            # The support link is offered only when nothing was found (DESIGN §9).
+            support_url=settings.support_url if result.status == "not_found" else None,
+            request_id=request_id_of(request),
+        )
+
+    async def _answer(request: Request) -> ChatAnswer:
         chat_request = await parse_chat_request(request, settings)
         history = [Turn(role=t.role, content=t.content) for t in chat_request.history]
         # The service makes blocking calls (Gemini, ChromaDB): run it in a thread.
         try:
-            result = await run_in_threadpool(
+            return await run_in_threadpool(
                 service.answer, chat_request.question.strip(), history
             )
         except AnswerBusy as error:
@@ -153,13 +181,45 @@ def chat_router(
                 "upstream_error",
                 "The assistant could not answer right now. Please try again.",
             ) from None
-        return ChatResponse(
-            status=result.status,
-            answer=result.answer,
-            sources=[Source(title=s.title, url=s.url) for s in result.sources],
-            # The support link is offered only when nothing was found (DESIGN §9).
-            support_url=settings.support_url if result.status == "not_found" else None,
-            request_id=request_id_of(request),
-        )
 
     return router
+
+
+def log_request(
+    request: Request,
+    started: float,
+    http_status: int,
+    *,
+    result: ChatAnswer | None = None,
+    code: str | None = None,
+    kind: Exception | None = None,
+) -> None:
+    """Write the metadata line. Only fixed field names, numbers, codes, and IDs."""
+    fields: dict[str, object] = {
+        "request_id": request_id_of(request),
+        "endpoint": "POST /api/chat",
+        "status": result.status if result else "error",
+        "http": http_status,
+        "latency_ms": round((time.perf_counter() - started) * 1000),
+    }
+    if code:
+        fields["code"] = code
+    if kind is not None:
+        fields["type"] = type(kind).__name__
+    trace = result.trace if result and result.trace else None
+    if trace is not None:
+        fields.update(_trace_fields(trace))
+    logger.info(" ".join(f"{key}={value}" for key, value in fields.items()))
+
+
+def _trace_fields(trace: AnswerTrace) -> dict[str, object]:
+    fields: dict[str, object] = {
+        "chunks_retrieved": trace.chunks_retrieved,
+        "chunks_used": trace.chunks_used,
+        "doc_ids": ",".join(trace.doc_ids) or "-",
+    }
+    for name in ("prompt_tokens", "output_tokens", "thinking_tokens"):
+        value = getattr(trace, name)
+        if value is not None:
+            fields[name] = value
+    return fields

@@ -6,6 +6,7 @@ stack traces (RULES R5, §5).
 
 from __future__ import annotations
 
+import logging
 from collections.abc import Sequence
 from typing import Any
 
@@ -16,6 +17,8 @@ from pydantic import BaseModel
 from starlette.exceptions import HTTPException as StarletteHTTPException
 
 from app.core.request_id import REQUEST_ID_HEADER, request_id_of
+
+logger = logging.getLogger(__name__)
 
 
 class ErrorDetail(BaseModel):
@@ -160,6 +163,12 @@ async def _fastapi_validation_error(request: Request, exc: Exception) -> JSONRes
 
 async def _unexpected_error(request: Request, exc: Exception) -> JSONResponse:
     # Runs outside the request-ID middleware, so error_response sets the header.
+    # Only the error type is logged: its message could contain request content.
+    logger.error(
+        "unhandled error type=%s request_id=%s",
+        type(exc).__name__,
+        request_id_of(request),
+    )
     return error_response(request, 500, *_INTERNAL)
 
 

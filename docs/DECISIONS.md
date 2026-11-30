@@ -3,7 +3,7 @@
 | | |
 |---|---|
 | **Status** | Living document (created in Phase 4, T-007) |
-| **Last updated** | 2026-11-27 |
+| **Last updated** | 2026-11-30 |
 | **Related docs** | [ARCHITECTURE.md](ARCHITECTURE.md) · [PRD.md](PRD.md) · [RULES.md](RULES.md) · [TASKS.md](TASKS.md) |
 
 The project's decision log. Each entry records **why** a significant or hard-to-reverse
@@ -47,6 +47,7 @@ in its owning document; entries link to it instead of repeating it.
 | [D-023](#d-023-web-framework-fastapi-0165-and-uvicorn-054) | Web framework: FastAPI 0.165 and uvicorn 0.54 | Accepted |
 | [D-024](#d-024-chat-generation-thinking-level-low-2048-output-tokens-30-s-budget) | Chat generation: thinking level low, 2,048 output tokens, 30 s budget | Accepted |
 | [D-025](#d-025-relevance-threshold-065) | Relevance threshold 0.65 | Accepted |
+| [D-026](#d-026-metadata-only-logging-no-access-log-short-crash-reports) | Metadata-only logging; no access log; short crash reports | Accepted |
 
 **Not yet decided** (no entry until the owner decides): whether question logging is
 ever allowed (T-022, [PRD Open Question 6](PRD.md#12-open-questions)), and the
@@ -677,3 +678,35 @@ minimum-age requirement (Open Question 10).
   when chunking, the embedding model or dimension, or the sources change, since
   similarity values shift.
 - **Sources:** the measurement output above (re-run with the same command).
+
+## D-026: Metadata-only logging; no access log; short crash reports
+
+**Date:** 2026-11-30 · **Status:** Accepted (owner, T-042)
+
+- **Context:** RULES R5 and [D-010](#d-010-no-question-or-answer-content-in-logs)
+  forbid logging question, answer, history, or prompt content. ARCHITECTURE §7.5
+  lists the metadata that may be logged and says client IP addresses in access logs
+  need privacy review. Two sources of logs are outside our own code: uvicorn's
+  access log and uvicorn's crash reports.
+- **Facts checked on 2026-11-30:** uvicorn's access log (logger `uvicorn.access`)
+  records the client address and port, method, path with query string, and status.
+  When a request crashes, Starlette re-raises the error after sending the 500
+  response and uvicorn logs it with the full traceback (logger `uvicorn.error`);
+  the exception message can hold input values (for example, Pydantic validation
+  errors include the input).
+- **Decision:**
+  - One metadata line per chat request (`app.chat`), with only the §7.5 fields.
+  - **Uvicorn's access log is disabled in code**, so it is off however the server
+    is started. No IP address is logged.
+  - **Crash reports keep only the error type** and request ID; the message and
+    traceback are dropped (a filter on `uvicorn.error`).
+  - A canary test proves the marker never reaches any log (TEST_PLAN §3.3).
+- **Alternatives:** keep the access log and treat IP logging as an open privacy
+  question; keep full tracebacks for easier debugging.
+- **Consequences:** debugging an unexpected error means reproducing it locally;
+  the `request_id` links a user's report to the log line. Health checks and unknown
+  paths are not logged at all. Any change to the logged fields needs privacy
+  approval and a new entry.
+- **Sources:** uvicorn and Starlette source in the project's `.venv`
+  (`uvicorn` 0.54, `starlette` 1.10); checked by starting the server on
+  2026-11-30: no access lines, one `app.chat` line, no marker.

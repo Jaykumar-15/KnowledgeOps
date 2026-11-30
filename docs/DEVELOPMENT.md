@@ -183,6 +183,21 @@ uv run python -m app.measure_relevance
 Re-run it when chunking, the embedding model, or the sources change, and update
 `RAG_MIN_RELEVANCE` if needed (DESIGN §4, D-025).
 
+### Server logs
+
+The server prints one metadata line per chat request (ARCHITECTURE §7.5), for
+example:
+
+```
+2026-11-30T10:15:02Z INFO app.chat request_id=6f1c… endpoint=POST /api/chat status=answered http=200 latency_ms=2140 chunks_retrieved=5 chunks_used=3 doc_ids=kb-785,kb-3566 prompt_tokens=1210 output_tokens=96 thinking_tokens=180
+```
+
+Question text, answers, and IP addresses are never logged, and uvicorn's per-request
+access log is off. To investigate a problem, find its `request_id` (in the response
+and the `X-Request-ID` header) in the log. An unexpected error shows only its type
+(`unhandled error type=ValueError`): reproduce it locally to see the details
+([D-026](DECISIONS.md#d-026-metadata-only-logging-no-access-log-short-crash-reports)).
+
 ## 7. Common Problems
 
 | Problem | Cause and fix |

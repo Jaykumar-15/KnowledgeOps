@@ -9,10 +9,12 @@ from fastapi import FastAPI
 
 from app.api.app import create_app
 from app.core.config import get_settings
+from app.core.logging import configure_logging
 from app.services.rag import SetupError, build_rag_service
 
 
 def build_app() -> FastAPI:
+    configure_logging()
     settings = get_settings()
     try:
         service = build_rag_service(settings)

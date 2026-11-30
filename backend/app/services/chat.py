@@ -26,10 +26,25 @@ class SourceRef(BaseModel):
     url: str | None
 
 
+class AnswerTrace(BaseModel):
+    """Metadata about how an answer was made, for logging only (ARCHITECTURE §7.5).
+
+    Never holds text: only counts, document IDs, and token numbers.
+    """
+
+    chunks_retrieved: int = 0  # returned by the search
+    chunks_used: int = 0  # sent to Gemini (passed the threshold)
+    doc_ids: list[str] = []  # documents of the chunks sent, in order
+    prompt_tokens: int | None = None
+    output_tokens: int | None = None
+    thinking_tokens: int | None = None
+
+
 class ChatAnswer(BaseModel):
     status: Literal["answered", "not_found"]
     answer: str
     sources: list[SourceRef]
+    trace: AnswerTrace | None = None  # never sent to the client
 
 
 class ChatService(Protocol):
