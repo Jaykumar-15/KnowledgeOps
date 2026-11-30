@@ -18,6 +18,7 @@ from pydantic import ValidationError
 from starlette.concurrency import run_in_threadpool
 
 from app.api.chat_models import ChatRequest, ChatResponse, Source
+from app.api.rate_limit import RateLimiter
 from app.core.config import Settings
 from app.core.errors import (
     VALIDATION_MESSAGE,
@@ -103,11 +104,29 @@ async def parse_chat_request(request: Request, settings: Settings) -> ChatReques
     return chat_request
 
 
-def chat_router(service: ChatService, settings: Settings) -> APIRouter:
+def check_rate_limit(request: Request, limiter: RateLimiter) -> None:
+    """API_SPEC §5. Runs first, before the body is read. The client's address is
+    used only for counting, in memory; it is never logged."""
+    client = request.client.host if request.client else "unknown"
+    wait = limiter.check(client)
+    if wait is not None:
+        raise RequestRejected(
+            429,
+            "rate_limited",
+            "Too many requests. Please wait a moment.",
+            headers={"Retry-After": str(wait)},
+        )
+
+
+def chat_router(
+    service: ChatService, settings: Settings, limiter: RateLimiter | None = None
+) -> APIRouter:
     router = APIRouter()
+    limiter = limiter or RateLimiter(settings.chat_rate_limit_per_minute)
 
     @router.post("/chat")
     async def chat(request: Request) -> ChatResponse:
+        check_rate_limit(request, limiter)
         chat_request = await parse_chat_request(request, settings)
         history = [Turn(role=t.role, content=t.content) for t in chat_request.history]
         # The service makes blocking calls (Gemini, ChromaDB): run it in a thread.

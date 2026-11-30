@@ -3,7 +3,7 @@
 | | |
 |---|---|
 | **Status** | Living document |
-| **Last updated** | 2026-11-27 |
+| **Last updated** | 2026-11-30 |
 | **Related docs** | [TASKS.md](TASKS.md) · [ROADMAP.md](ROADMAP.md) · [RULES.md](RULES.md) |
 
 Shared, version-controlled memory of **ongoing project progress**: where things stand,
@@ -24,12 +24,21 @@ starting a new session.
 |---|---|
 | **Milestone** | M2: RAG Question-Answering API 🟡 in progress (planned 2026-11-26, T-033) |
 | **Phase** | M0 and M1 complete and merged |
-| **Application code** | Ingestion pipeline complete (`backend/app/`): crawler, cleaner, PII check, chunker, Gemini embedding provider, ChromaDB vector store provider, ingest command (T-032). API skeleton with health check (T-034); `POST /api/chat` input checks with a fake service (T-035); Gemini chat provider (T-036); prompt builder and citation checker (T-037); RAG service (T-038); relevance measurement command and the first evaluation set (T-039); `POST /api/chat` connected to the RAG service (T-040) |
-| **Uncommitted work** | T-040 on branch `feat/m2-chat-endpoint`, awaiting review and commit. T-039 merged (PR #16) |
-| **Next step** | T-041: rate limiting (after T-040 is merged) |
+| **Application code** | Ingestion pipeline complete (`backend/app/`): crawler, cleaner, PII check, chunker, Gemini embedding provider, ChromaDB vector store provider, ingest command (T-032). API skeleton with health check (T-034); `POST /api/chat` input checks with a fake service (T-035); Gemini chat provider (T-036); prompt builder and citation checker (T-037); RAG service (T-038); relevance measurement command and the first evaluation set (T-039); `POST /api/chat` connected to the RAG service (T-040); rate limiting (T-041) |
+| **Uncommitted work** | T-041 on branch `feat/m2-rate-limit`, awaiting review and commit. T-040 merged (PR #17) |
+| **Next step** | T-042: metadata-only logging and canary test (after T-041 is merged) |
 | **Blocking M2** | Nothing |
 
 ## Progress Log
+
+### 2026-11-30
+
+- **T-041 done (awaiting commit):** in-memory rate limit, 20 chat requests per
+  minute per client IP (API_SPEC §5). Checked before the body is read, so
+  invalid requests count too; refused ones don't. Per process only. Gotcha:
+  requests made at the same instant all expire together, so tests space them
+  out to show the window sliding.
+- **T-040 merged** (PR #17).
 
 ### 2026-11-27
 
