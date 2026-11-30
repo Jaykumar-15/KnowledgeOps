@@ -3,7 +3,7 @@
 | | |
 |---|---|
 | **Status** | Draft v0.2 (v0.1 Phase 4, T-009; validation details T-035) |
-| **Last updated** | 2026-11-26 |
+| **Last updated** | 2026-11-30 |
 | **Related docs** | [ARCHITECTURE.md](ARCHITECTURE.md) · [DESIGN.md](DESIGN.md) · [RULES.md](RULES.md) |
 
 The contract between the frontend (React) and the backend (FastAPI). The backend's
@@ -173,6 +173,9 @@ All errors, on every endpoint, use one format:
 | Client | Identified by IP address, used only in memory for counting. |
 | Storage | In memory only. Counts are never written to disk or logged, and reset when the server restarts. |
 | When exceeded | `429 rate_limited` with `Retry-After`. The frontend shows "Too many requests. Please wait a moment." |
+| What counts | Every `POST /api/chat` request that is accepted by the limiter, **including invalid ones** (`413`, `415`, `422`): the limit is checked before the body is read. Requests refused with `429` don't count, so a client that waits recovers. CORS preflight (`OPTIONS`) requests don't count. |
+| Window | Sliding: a request is refused when 20 accepted requests fall in the last 60 seconds. `Retry-After` is the seconds until the oldest of them leaves the window (at least 1). |
+| Scope | Per server process. If hosting ever runs several worker processes, each counts separately. Implemented in `backend/app/api/rate_limit.py` (T-041). |
 
 Rate limiting protects the Gemini quota and budget
 ([PRD §9](PRD.md#9-non-functional-requirements), Cost). Behaviour behind a proxy (which
