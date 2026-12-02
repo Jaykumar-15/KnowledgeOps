@@ -3,7 +3,7 @@
 | | |
 |---|---|
 | **Status** | Living document |
-| **Last updated** | 2026-11-26 |
+| **Last updated** | 2026-12-01 |
 | **Current milestone** | M2: RAG Question-Answering API (🟡 in progress, planned 2026-11-26) ([ROADMAP.md](ROADMAP.md)) |
 | **Related docs** | [ROADMAP.md](ROADMAP.md) · [RULES.md](RULES.md) · [MEMORY.md](MEMORY.md) |
 
@@ -37,7 +37,9 @@ made while planning (2026-11-26, T-033):
 
 | ID | Task | Acceptance criteria | Status |
 |---|---|---|---|
-| T-043 | M2 exit check | With owner approval, a `live` run of sample in-scope and out-of-scope questions; citations checked by hand; results in MEMORY; ROADMAP, CLAUDE.md stage, and DEVELOPMENT updated. **M2 exit criteria:** valid citations for sample questions, correct refusal of out-of-scope ones | ⬜ To do |
+| T-045 | Pace the evaluation for the chat budget (D-029: 9 a minute, 400 a day): the 5 s delay (12/min) exceeds the budget | `run_eval` default delay ≥ 7 s; the run stops cleanly when the daily quota is used up; offline tests for pacing; DEVELOPMENT/TEST_PLAN usage updated. (Splitting the set across days is no longer needed: the 40 questions fit in one day.) | ⬜ To do |
+| T-046 | Align the API rate limit with the chat budget: `CHAT_RATE_LIMIT_PER_MINUTE` defaults to 20 but the budget is 9 a minute (D-029) | Default lowered to 9; `.env.example` and API_SPEC §5 updated; existing rate-limit tests updated | ⬜ To do |
+| T-043 | M2 exit check | With owner approval, a `live` run of sample in-scope and out-of-scope questions; citations checked by hand; results in MEMORY; ROADMAP, CLAUDE.md stage, and DEVELOPMENT updated. **M2 exit criteria:** valid citations for sample questions, correct refusal of out-of-scope ones. *Progress:* evaluation command built; first real run (2026-11-30) failed on Gemini overload and found a bug (fixed, D-027); rerun pending | 🟡 In progress |
 
 ### Owner actions and external dependencies
 
@@ -90,6 +92,8 @@ made while planning (2026-11-26, T-033):
 | T-040 | `POST /api/chat` connected to the RAG service: `build_rag_service` (real embedder, store, Gemini chat); the server **refuses to start** with one clear line when `RAG_MIN_RELEVANCE` or `GEMINI_API_KEY` is missing or the collection is empty or mismatched (owner decision); `open_store` moved to `services/stores.py`; `AnswerBusy`/`AnswerTimeout`/`AnswerFailed` → `503` (with `Retry-After`)/`504`/`502`; `support_url` only for `not_found`; settings `rag_min_relevance`, `support_url`, empty values mean unset; 13 offline and 5 `integration` tests; real server started (refusal and successful start checked, no Gemini calls) | 2026-11-27 |
 | T-041 | Rate limiting `backend/app/api/rate_limit.py`: own sliding one-minute window per direct client IP, `CHAT_RATE_LIMIT_PER_MINUTE` (20) on `POST /api/chat` only, checked before the body is read (invalid requests count, refused ones don't); `429 rate_limited` with `Retry-After`; memory only, never logged, idle clients swept; health and CORS preflight not limited; API_SPEC §5 details; 13 tests incl. A9 | 2026-11-30 |
 | T-042 | Metadata-only logging: one `app.chat` line per chat request (request ID, endpoint, status, HTTP status, latency, error code, chunk counts, `doc_ids`, tokens) from an `AnswerTrace` never sent to the client; `app/core/logging.py` turns off uvicorn's access log (IPs) and cuts crash reports to the error type (owner decisions, D-026); canary test across all outcomes through the real route, RAG service, and Gemini provider (A10); ARCHITECTURE §7.5, TEST_PLAN §3.3, DEVELOPMENT updated; 20 tests; real server checked (no access lines, no marker) | 2026-11-30 |
+| T-044 | Free-tier chat budget recorded (D-028): Google's limits read from AI Studio 2026-12-01 (`gemini-3.8-flash` 5/min, 250K TPM, 20/day; `gemini-embedding-2` 100/min, 30K TPM, 1K/day; per project, daily reset at midnight Pacific); owner's budget **3 a minute, 16 a day**; `config.py` comment and DEVELOPMENT §6 updated; no behaviour change | 2026-12-01 |
+| T-047 | Chat model switched to `gemini-3.5-flash-lite` (D-029; D-004 and D-028 superseded): Google's free-tier limits 15/min, 500/day; owner's budget **9 a minute, 400 a day**; thinking stays `low`; settings and docs only, no logic change; offline tests, ruff, mypy pass. **Live smoke test 5/5** (owner approved): Q001 answered citing kb-278/kb-1480; Q034 refused; Q026 answered citing kb-6632; 2-turn chat through the real server ("How do I apply for CPT?" → Q030 with the real answer as history) answered, turn 2 citing kb-3363; server log held metadata only | 2026-12-01 |
 
 ## Backlog
 
@@ -104,3 +108,13 @@ Unprioritized. Each item is promoted to a task when its milestone starts.
 - PII check: remove a single passage from a document instead of excluding the
   whole document (DESIGN §8.2, D-017).
 - Owner: enable GitHub Dependabot alerts ([SECURITY §5](SECURITY.md#5-dependencies)).
+- Evaluation "conversation mode": feed each real answer back as history for the
+  next question, so multi-turn chats can be scored automatically (T-047 tests this
+  by hand).
+- Citation accuracy: tighten the prompt so each claim cites only a source that
+  supports it, and consider a check beyond "cited document was in the context"
+  (MEMORY 2026-12-01: wrong citations in a manual test). Decide after the T-043
+  evaluation shows how often it happens.
+- Adversarial test: indirectly worded requests for another person's contact
+  details (for example "How to find student contact number?") must be refused,
+  not reinterpreted (MEMORY 2026-12-01).

@@ -5,6 +5,7 @@ from __future__ import annotations
 from typing import Any, cast
 
 import httpx
+import httpx2
 import pytest
 from google import genai
 from google.genai import errors, types
@@ -239,10 +240,29 @@ def test_server_error_is_retried() -> None:
     assert clock.waits == [1.0, 2.0]
 
 
-def test_connection_error_is_retried() -> None:
-    chat, models, _ = make(httpx.ConnectError("down"), OK)
+# google-genai raises httpx2 errors by default, httpx errors as a fallback (D-027).
+CONNECTION_ERRORS = [
+    httpx2.ConnectError("down"),
+    httpx2.RemoteProtocolError("dropped"),
+    httpx.ConnectError("down"),
+    httpx.RemoteProtocolError("dropped"),
+]
+TIMEOUTS = [httpx2.ReadTimeout("slow"), httpx.ReadTimeout("slow")]
+
+
+@pytest.mark.parametrize("error", CONNECTION_ERRORS)
+def test_connection_error_is_retried(error: Exception) -> None:
+    chat, models, _ = make(error, OK)
     chat.generate(SYSTEM, PROMPT)
     assert len(models.calls) == 2
+
+
+@pytest.mark.parametrize("error", CONNECTION_ERRORS)
+def test_repeated_connection_errors_fail_cleanly(error: Exception) -> None:
+    chat, models, _ = make(error, error, error)
+    with pytest.raises(ChatFailed, match=type(error).__name__):
+        chat.generate(SYSTEM, PROMPT)
+    assert len(models.calls) == 3
 
 
 def test_each_retry_gets_only_the_time_left() -> None:
@@ -268,8 +288,9 @@ def test_server_errors_fail_after_three_attempts() -> None:
     assert len(models.calls) == 3
 
 
-def test_timeout_is_not_retried() -> None:
-    chat, models, _ = make(httpx.ReadTimeout("slow"))
+@pytest.mark.parametrize("error", TIMEOUTS)
+def test_timeout_is_not_retried(error: Exception) -> None:
+    chat, models, _ = make(error)
     with pytest.raises(ChatTimeout):
         chat.generate(SYSTEM, PROMPT)
     assert len(models.calls) == 1
@@ -315,6 +336,7 @@ def test_total_time_never_exceeds_limit() -> None:
     [
         api_error(400),
         api_error(429, retry_after="60s"),
+        httpx2.ReadTimeout(CANARY),
         httpx.ReadTimeout(CANARY),
         answer(text(CANARY), finish=types.FinishReason.MAX_TOKENS),
         answer(text(CANARY), finish=types.FinishReason.SAFETY),
@@ -333,7 +355,10 @@ def test_errors_never_contain_text(
 
 
 def test_retry_logs_never_contain_text(caplog: pytest.LogCaptureFixture) -> None:
-    chat, _, _ = make(api_error(503), httpx.ConnectError(CANARY), OK)
+    # Three attempts: two failures with the marker, then an answer.
+    chat, _, _ = make(
+        httpx2.RemoteProtocolError(CANARY), httpx.ConnectError(CANARY), OK
+    )
     chat.generate(SYSTEM, PROMPT)
     assert "retrying" in caplog.text
     assert CANARY not in caplog.text

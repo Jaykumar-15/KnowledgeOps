@@ -181,9 +181,9 @@ assistant: {earlier answer}
 
 | Setting | Value |
 |---|---|
-| Model | `GEMINI_CHAT_MODEL` ([D-004](DECISIONS.md#d-004-chat-model-gemini-38-flash)) |
+| Model | `GEMINI_CHAT_MODEL`, default `gemini-3.5-flash-lite` ([D-029](DECISIONS.md#d-029-chat-model-gemini-35-flash-lite-budget-9-per-minute-400-per-day)) |
 | Maximum output | **2,048** tokens (`RAG_MAX_OUTPUT_TOKENS`), **including thinking tokens** ([D-024](DECISIONS.md#d-024-chat-generation-thinking-level-low-2048-output-tokens-30-s-budget)) |
-| Thinking | Level **`low`** (`GEMINI_CHAT_THINKING_LEVEL`; `low`, `medium`, or `high`). It can't be turned off; `minimal` is not supported by `gemini-3.8-flash`. Thought parts are never shown or logged |
+| Thinking | Level **`low`** (`GEMINI_CHAT_THINKING_LEVEL`; `low`, `medium`, or `high`). It can't be turned off. The model's own default is `minimal`, which the setting does not allow ([D-029](DECISIONS.md#d-029-chat-model-gemini-35-flash-lite-budget-9-per-minute-400-per-day)). Thought parts are never shown or logged |
 | Time limit | **30 s** per question, retries included; on HTTP 429 the server waits only if Google's `RetryInfo` delay still fits, otherwise `service_busy` |
 | `temperature`, `top_p`, `top_k` | **Not set** (deprecated by Google since 2026-07-21) |
 | Tools / function calling | None ([ARCHITECTURE §7.4](ARCHITECTURE.md#74-llm-security-prompt-injection-and-output-handling)) |

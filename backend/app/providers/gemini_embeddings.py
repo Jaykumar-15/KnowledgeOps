@@ -32,12 +32,16 @@ import time
 from collections import deque
 from collections.abc import Callable, Sequence
 
-import httpx
 from google import genai
 from google.genai import errors, types
 
 from app.core.config import Settings
-from app.providers.gemini_retry import RETRY_STATUS_CODES, retry_delay
+from app.providers.gemini_retry import (
+    RETRY_STATUS_CODES,
+    TIMEOUT_ERRORS,
+    TRANSPORT_ERRORS,
+    retry_delay,
+)
 
 logger = logging.getLogger(__name__)
 
@@ -174,13 +178,13 @@ class GeminiEmbedder:
                 problem = f"HTTP {error.code}"
                 retry = error.code in RETRY_STATUS_CODES
                 asked = retry_delay(error)
-            except httpx.TimeoutException as error:
+            except TIMEOUT_ERRORS as error:
                 if deadline is not None:
                     raise EmbeddingTimeout("embedding request: timed out") from None
                 problem = f"connection error ({type(error).__name__})"
                 retry = True
                 asked = None
-            except httpx.TransportError as error:
+            except TRANSPORT_ERRORS as error:
                 problem = f"connection error ({type(error).__name__})"
                 retry = True
                 asked = None

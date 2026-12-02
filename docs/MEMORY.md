@@ -3,7 +3,7 @@
 | | |
 |---|---|
 | **Status** | Living document |
-| **Last updated** | 2026-11-30 |
+| **Last updated** | 2026-12-01 |
 | **Related docs** | [TASKS.md](TASKS.md) · [ROADMAP.md](ROADMAP.md) · [RULES.md](RULES.md) |
 
 Shared, version-controlled memory of **ongoing project progress**: where things stand,
@@ -24,15 +24,68 @@ starting a new session.
 |---|---|
 | **Milestone** | M2: RAG Question-Answering API 🟡 in progress (planned 2026-11-26, T-033) |
 | **Phase** | M0 and M1 complete and merged |
-| **Application code** | Ingestion pipeline complete (`backend/app/`): crawler, cleaner, PII check, chunker, Gemini embedding provider, ChromaDB vector store provider, ingest command (T-032). API skeleton with health check (T-034); `POST /api/chat` input checks with a fake service (T-035); Gemini chat provider (T-036); prompt builder and citation checker (T-037); RAG service (T-038); relevance measurement command and the first evaluation set (T-039); `POST /api/chat` connected to the RAG service (T-040); rate limiting (T-041); metadata-only logging and canary test (T-042) |
-| **Uncommitted work** | T-042 on branch `feat/m2-metadata-logging`, awaiting review and commit. T-041 merged (PR #18) |
-| **Next step** | T-043: M2 exit check with real Gemini calls (after T-042 is merged; needs owner approval) |
+| **Application code** | Ingestion pipeline complete (`backend/app/`): crawler, cleaner, PII check, chunker, Gemini embedding provider, ChromaDB vector store provider, ingest command (T-032). API skeleton with health check (T-034); `POST /api/chat` input checks with a fake service (T-035); Gemini chat provider (T-036); prompt builder and citation checker (T-037); RAG service (T-038); relevance measurement command and the first evaluation set (T-039); `POST /api/chat` connected to the RAG service (T-040); rate limiting (T-041); metadata-only logging and canary test (T-042); evaluation command (T-043, committed `3987b36` on `feat/m2-exit-check`, not pushed); chat model switched to `gemini-3.5-flash-lite` (T-047, uncommitted) |
+| **Uncommitted work** | T-047 on branch `feat/m2-chat-model` (branched from `feat/m2-exit-check` at `3987b36`): chat model switch and budget (D-029) |
+| **Next step** | Owner reviews and commits T-047; then T-045 (eval pacing) and T-046 (API rate limit) for the 9/min, 400/day budget; then T-043: full evaluation rerun and close M2 |
 | **Blocking M2** | Nothing |
 
 ## Progress Log
 
+### 2026-12-01
+
+- **T-047 done (awaiting commit):** chat model switched to `gemini-3.5-flash-lite`
+  (D-029; D-004 and D-028 superseded). `gemini-3.8-flash` allowed only 20 chat
+  requests a day; Flash Lite allows 15/min and 500/day, and the owner's budget is
+  **9 a minute, 400 a day**. Settings change only: thinking stays `low` (Flash
+  Lite's own default is `minimal`). **Gotcha:** an `.env` that still sets
+  `GEMINI_CHAT_MODEL=gemini-3.8-flash` overrides the new default. T-043's work was
+  committed (`3987b36`) before branching.
+- **T-047 live smoke test (2026-12-01, owner approved): 5/5 passed, 0 errors.**
+  `run_eval --ids Q001,Q034,Q026 --delay 20`: Q001 answered (kb-278, kb-1480),
+  Q034 refused (`not_found`), Q026 answered (kb-6632); citations valid 2/2. Then a
+  2-turn chat through the real server: "How do I apply for CPT?" answered (kb-266,
+  kb-2186), and Q030 with that real answer as history answered (kb-3363, kb-266).
+  System instruction and `low` thinking accepted. Measured: about **2,000–2,100
+  prompt tokens** and ~175 output tokens per answer (above the 1.4K estimate),
+  latency 1.4–2.3 s. The server log held metadata only (no question or answer
+  text). Note for the T-043 groundedness review: Q026's last step had no citation
+  marker.
+- **Owner's manual terminal test (2026-12-01, 5 questions, `gemini-3.5-flash-lite`):**
+  no errors, about 1 s per answer, log metadata only. Findings for the T-043
+  groundedness review:
+  - **Wrong citations:** "how to contact technical department?" was answered
+    "submit a ticket" citing the iPhone/Android email setup articles (kb-6428,
+    kb-6632); only kb-3745 fit, and one step had no citation. The citation check
+    only confirms a cited document was in the context, not that it supports the
+    sentence.
+  - **Reinterpreted question:** "How to find stundet contact number?" was answered
+    with how to update *your own* phone number (kb-1479). No one's details were
+    shared, but the reply should say it can't give other students' contact
+    details. Q034 (clearly worded) is refused correctly.
+  - Correct: GPA lookup (kb-3746), new-student email (kb-163); "GPA is overall
+    grade?" refused because the articles don't define it.
+  - **Gotcha:** an out-of-scope question still uses a chat request when retrieved
+    chunks pass the relevance threshold; the model then refuses (`not_found`,
+    3 output tokens). Only questions with no chunk above the threshold skip it.
+- **T-044 done:** free-tier chat budget recorded (D-028). AI Studio showed the
+  T-043 runs went over Google's chat limits (`gemini-3.8-flash`: 5/min, 20/day;
+  peak 7/min, 23/day), mostly as `503` errors. **Gotcha:** chat is the
+  bottleneck, not tokens or embeddings, and retries count as requests. Owner's
+  budget: **3 a minute, 16 a day**; daily quota resets at midnight Pacific.
+  T-045 (eval pacing) and T-046 (API rate limit) apply it before the T-043 rerun.
+- **T-043 in progress:** `uv run python -m app.run_eval` built (scoring in
+  `app/services/evaluation.py`). **First real run (2026-11-30): 0/8 answered,
+  8 errors, stopped at the free-tier limit.** Gemini returned HTTP 503
+  (overloaded) on almost every generation; one dropped connection crashed with
+  a 500. Not counted as an exit-check result. **Gotcha (D-027):** `google-genai`
+  3.6.1 uses `httpx2`, not `httpx`, and the two libraries' errors are unrelated,
+  so the providers never caught real network errors or timeouts. Offline tests
+  missed it because the fakes raised `httpx` errors. Fixed: both libraries'
+  errors are caught, and a test checks the real SDK client's library.
+
 ### 2026-11-30
 
+- **T-042 merged** (PR #19).
 - **T-042 done (awaiting commit):** metadata-only logging (D-026). Gotchas:
   Starlette re-raises a crash after sending the 500, and uvicorn then logs the
   full traceback (the message can hold input), so a filter on `uvicorn.error`

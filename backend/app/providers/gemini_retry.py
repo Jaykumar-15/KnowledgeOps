@@ -1,8 +1,23 @@
-"""Retry helpers shared by the Gemini providers (D-022, D-024)."""
+"""Retry helpers shared by the Gemini providers (D-022, D-024, D-027)."""
 
 from __future__ import annotations
 
+import httpx
+import httpx2
 from google.genai import errors
+
+# google-genai sends requests with httpx2 by default, or with httpx when httpx2 is
+# missing or GOOGLE_GENAI_HTTP_CLIENT=httpx. The two libraries' error classes are
+# unrelated, so the providers catch both (D-027). Timeouts are transport errors
+# too: catch TIMEOUT_ERRORS first.
+TIMEOUT_ERRORS: tuple[type[Exception], ...] = (
+    httpx.TimeoutException,
+    httpx2.TimeoutException,
+)
+TRANSPORT_ERRORS: tuple[type[Exception], ...] = (
+    httpx.TransportError,
+    httpx2.TransportError,
+)
 
 # HTTP statuses worth retrying: timeouts, quota (429), and server errors.
 RETRY_STATUS_CODES = frozenset({408, 429, 500, 502, 503, 504})

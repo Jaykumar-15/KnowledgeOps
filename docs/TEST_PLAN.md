@@ -159,7 +159,7 @@ AI-based grading of groundedness may be added later; it would be a new decision 
 Re-run the evaluation set when any of these change: the chat model, the embedding
 model or dimension, chunking, the prompt, top-k, or the relevance threshold. Also
 re-run it when Google announces a deprecation affecting the configured model
-([D-004](DECISIONS.md#d-004-chat-model-gemini-38-flash)). Results are summarized (metric
+([D-029](DECISIONS.md#d-029-chat-model-gemini-35-flash-lite-budget-9-per-minute-400-per-day)). Results are summarized (metric
 values and date) in [MEMORY.md](MEMORY.md); where detailed results are stored is
 decided in M4.
 

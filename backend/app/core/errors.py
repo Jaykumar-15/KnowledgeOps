@@ -16,6 +16,7 @@ from fastapi.responses import JSONResponse
 from pydantic import BaseModel
 from starlette.exceptions import HTTPException as StarletteHTTPException
 
+from app.core.logging import error_type
 from app.core.request_id import REQUEST_ID_HEADER, request_id_of
 
 logger = logging.getLogger(__name__)
@@ -166,7 +167,7 @@ async def _unexpected_error(request: Request, exc: Exception) -> JSONResponse:
     # Only the error type is logged: its message could contain request content.
     logger.error(
         "unhandled error type=%s request_id=%s",
-        type(exc).__name__,
+        error_type(exc),
         request_id_of(request),
     )
     return error_response(request, 500, *_INTERNAL)

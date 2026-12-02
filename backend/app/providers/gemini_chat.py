@@ -1,4 +1,4 @@
-"""Gemini chat provider (T-036, DESIGN §5.3, D-004, D-024).
+"""Gemini chat provider (T-036, DESIGN §5.3, D-029, D-024).
 
 The only module that calls the Gemini generation API. It sends one system
 instruction and one user message, with no tools and no sampling settings
@@ -12,7 +12,7 @@ Free tier (RULES R12, D-020): on HTTP 429 the provider waits for Google's
 ``RetryInfo`` delay if it still fits in the time limit; otherwise it raises
 ``ChatBusy`` with a ``retry_after`` for the client.
 
-Thinking: ``gemini-3.8-flash`` thinks by default, and thinking tokens count toward
+Thinking: the chat model (D-029) always thinks, and thinking tokens count toward
 ``max_output_tokens``. An answer cut off by that limit is an error, never a
 half-finished answer (D-024).
 
@@ -28,13 +28,17 @@ import time
 from collections.abc import Callable
 from typing import Literal
 
-import httpx
 from google import genai
 from google.genai import errors, types
 from pydantic import BaseModel
 
 from app.core.config import Settings
-from app.providers.gemini_retry import RETRY_STATUS_CODES, retry_delay
+from app.providers.gemini_retry import (
+    RETRY_STATUS_CODES,
+    TIMEOUT_ERRORS,
+    TRANSPORT_ERRORS,
+    retry_delay,
+)
 
 logger = logging.getLogger(__name__)
 
@@ -134,9 +138,9 @@ class GeminiChat:
                 if error.code not in RETRY_STATUS_CODES:
                     raise ChatFailed(f"Gemini chat request failed: {problem}") from None
                 asked = retry_delay(error) if error.code == 429 else None
-            except httpx.TimeoutException:
+            except TIMEOUT_ERRORS:
                 raise ChatTimeout("Gemini chat request: timed out") from None
-            except httpx.TransportError as error:
+            except TRANSPORT_ERRORS as error:
                 problem = f"connection error ({type(error).__name__})"
                 asked = None
 
