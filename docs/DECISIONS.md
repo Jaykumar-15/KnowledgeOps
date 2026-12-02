@@ -886,6 +886,10 @@ to the new chat model; its thinking facts are in
 - **Consequences:** rarer Markdown (headings, tables, code blocks, deeper nesting)
   shows as plain text. If answers start using it often, revisit with a new entry.
   Malicious-Markdown tests in T-050 cover the safety rules.
+- **Update 2026-12-02 (owner, T-063):** inline code (`` `text` ``) is added to the
+  subset: shown in a monospace font without the backticks, as escaped text (no
+  links, no HTML). Answers had shown the backticks as literal characters. Code
+  blocks stay plain text.
 
 ## D-031: Frontend calls the API directly at `VITE_API_BASE_URL`
 

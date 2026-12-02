@@ -359,11 +359,13 @@ A single page:
 
 ### 10.3 Rendering and accessibility
 
-- **Rendering:** sanitized Markdown only (paragraphs, lists, bold), by our own
+- **Rendering:** sanitized Markdown only (paragraphs, lists, bold, inline code), by our own
   renderer ([D-030](DECISIONS.md#d-030-answer-rendering-own-markdown-subset-renderer)).
   Supported (`AnswerText`, T-050): paragraphs split at blank lines, `1.`/`1)` and
   `-`/`*`/`+` list items, one nested level (indent of 2 or more; deeper indents stay
-  at that level), and `**bold**`. Anything else, including headings, code, tables,
+  at that level), `**bold**`, and `` `inline code` `` (T-063: one backtick on each
+  side, on one line, shown in a monospace font without the backticks; `**` inside
+  code stays literal). Anything else, including headings, code blocks, tables,
   images, and links, is shown as plain text.
   No raw HTML and no images. URLs in the answer text are shown as plain text; only
   the Sources list has links ([ARCHITECTURE §7.4](ARCHITECTURE.md#74-llm-security-prompt-injection-and-output-handling)).
