@@ -931,3 +931,20 @@ to the new chat model; its thinking facts are in
 - **Consequences:** results stay on the owner's machine; comparing runs means
   keeping the files. Set up in T-057.
 
+## D-034: Groundedness counts support by the cited sources together
+
+**Date:** 2026-12-02 · **Status:** Accepted (owner, T-058)
+
+- **Context:** in the T-058 review, three answers made a true claim that one cited
+  source states, but the same claim also carried an extra `[n]` pointing to a source
+  that doesn't say it (Q005, Q022, Q051). Counting those as not grounded gives 29/35
+  (83%); counting them as grounded gives 32/35 (91%).
+- **Decision:** groundedness follows the PRD §10 wording: an answer is ✅ when its
+  cited sources together support every claim. A wrong or extra `[n]` is a
+  **citation precision** problem, recorded in the review and fixed under T-061, not
+  a groundedness failure. Overstated, merged, or misleading claims stay ⚠️.
+- **Alternatives:** a strict rule where each `[n]` must itself contain its claim.
+  Stricter, but it mixes two problems into one number.
+- **Consequences:** reviews report both numbers until T-061 lands, so citation
+  precision stays visible (TEST_PLAN §4.3).
+

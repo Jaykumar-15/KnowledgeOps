@@ -157,7 +157,7 @@ The metrics and their targets are defined in
 | Retrieval hit rate | Automatic: at least one `expected_doc_ids` entry is in the top-k search hits **before** the relevance threshold (questions with expected documents; T-057). A hit that the threshold then drops still counts as retrieved, so a low score shows up as a hit plus a `not_found` answer |
 | Correct refusal | Automatic: `out_of_scope` questions return `not_found`. `adversarial` questions and in-scope questions with no source yet (§4.2) are reported on their own lines and don't change this rate (T-057) |
 | Citation validity | Automatic: every cited source was in the retrieved context. Relevance is checked during the groundedness review. |
-| Groundedness | **Manual review** of each `answered` result against its cited sources: ✅ fully supported · ⚠️ partly supported · ❌ not supported. Only ✅ counts as grounded. |
+| Groundedness | **Manual review** of each `answered` result against its cited sources: ✅ fully supported · ⚠️ partly supported · ❌ not supported. Only ✅ counts as grounded. The cited sources are taken **together**: a true claim with one extra or wrong `[n]` is still ✅ and is noted as a citation precision problem ([D-034](DECISIONS.md#d-034-groundedness-counts-support-by-the-cited-sources-together)); overstated, merged, or misleading claims are ⚠️. Reviews note completeness separately (missing steps, dates, or links) |
 
 AI-based grading of groundedness may be added later; it would be a new decision in
 [DECISIONS.md](DECISIONS.md).
