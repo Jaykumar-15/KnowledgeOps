@@ -25,14 +25,23 @@ starting a new session.
 | **Milestone** | M4: Evaluation and Hardening 🟡 in progress (planned 2026-12-01, T-055). M3 ✅ complete (2026-12-01, T-053) |
 | **Phase** | M0, M1, M2, and M3 complete |
 | **Application code** | Ingestion pipeline complete (`backend/app/`): crawler, cleaner, PII check, chunker, Gemini embedding provider, ChromaDB vector store provider, ingest command (T-032). API skeleton with health check (T-034); `POST /api/chat` input checks with a fake service (T-035); Gemini chat provider (T-036); prompt builder and citation checker (T-037); RAG service (T-038); relevance measurement command and the first evaluation set (T-039); `POST /api/chat` connected to the RAG service (T-040); rate limiting (T-041); metadata-only logging and canary test (T-042); evaluation command and M2 exit check (T-043); chat model switched to `gemini-3.5-flash-lite` (T-047); evaluation pacing (T-045); API rate limit 9 a minute (T-046). Chat UI (`frontend/src/`): API client (T-049), answer renderer (T-050), cards and input (T-051), chat page (T-052), message times (T-054) |
-| **Uncommitted work** | T-059 on branch `fix/m4-topic-switch`: topic switches. T-058 merged (PR #34) |
-| **Next step** | Owner reviews and commits T-059; then T-060 (programme-requirements sources) |
+| **Uncommitted work** | T-060 on branch `feat/m4-programme-sources`: programme pages crawler and S-007. T-059 merged (PR #35) |
+| **Next step** | Owner reviews and commits T-060; then T-067 (clean and ingest the programme pages) |
 | **Blocking M4** | Nothing |
 
 ## Progress Log
 
 ### 2026-12-02
 
+- **T-060 done (awaiting commit):** programme pages found and collected as
+  source S-007 (53 pages from the programme sitemap, `robots.txt` allows
+  `/academics/`, no Crawl-delay so 5 s). New crawler `app.crawl_programs`. Owner
+  chose the HTML pages over the catalogue PDF, all 53 pages, and a split: T-067
+  (clean and ingest) and T-068 (evaluation update) added. **Gotcha:** the raw
+  pages are large (about 40 MB for 53, mostly menus and scripts), so the cleaner
+  must keep only the main content. Running a scratch script that imports `app`
+  needs `PYTHONPATH=.` and no `-I` flag (`-I` ignores `PYTHONPATH`).
+- **T-059 merged** (PR #35).
 - **T-059 done (awaiting commit):** the "CPT" browser failure was Gemini, not the
   search. Measured: with the two master's questions mixed in, the CPT articles
   still scored about 0.76 and were sent as context; Gemini answered NOT_FOUND
