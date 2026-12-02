@@ -25,15 +25,21 @@ starting a new session.
 | **Milestone** | M4: Evaluation and Hardening 🟡 in progress (planned 2026-12-01, T-055). M3 ✅ complete (2026-12-01, T-053) |
 | **Phase** | M0, M1, M2, and M3 complete |
 | **Application code** | Ingestion pipeline complete (`backend/app/`): crawler, cleaner, PII check, chunker, Gemini embedding provider, ChromaDB vector store provider, ingest command (T-032). API skeleton with health check (T-034); `POST /api/chat` input checks with a fake service (T-035); Gemini chat provider (T-036); prompt builder and citation checker (T-037); RAG service (T-038); relevance measurement command and the first evaluation set (T-039); `POST /api/chat` connected to the RAG service (T-040); rate limiting (T-041); metadata-only logging and canary test (T-042); evaluation command and M2 exit check (T-043); chat model switched to `gemini-3.5-flash-lite` (T-047); evaluation pacing (T-045); API rate limit 9 a minute (T-046). Chat UI (`frontend/src/`): API client (T-049), answer renderer (T-050), cards and input (T-051), chat page (T-052), message times (T-054) |
-| **Uncommitted work** | T-061 on branch `fix/m4-citation-quality`: citation quality. T-070 merged (PR #39) |
-| **Next step** | Owner reviews and commits T-061; then T-062 (answer completeness, ~12 chat calls) |
+| **Uncommitted work** | T-062 on branch `fix/m4-answer-completeness`: answer completeness. T-061 merged (PR #40) |
+| **Next step** | Owner reviews and commits T-062; then T-063 (inline code display, no calls) |
 | **Blocking M4** | Nothing |
 
 ## Progress Log
 
 ### 2026-12-02
 
-- **T-061 done (awaiting commit):** citations tidied in code and placed better by
+- **T-062 done (awaiting commit):** short documents (up to 8,000 characters) are
+  sent whole and answers include every step, date, fee, and form (D-039). Missing
+  steps came from the search sending only part of a long article, not from the
+  output limit. Watch: answers still tend to leave out "apply with this form" or
+  "see this guide" when the article gives only a link (Q009, Q016, ⚠️ minor; links
+  are not allowed in answers). 16 chat calls.
+- **T-061 done:** citations tidied in code and placed better by
   the prompt (D-038); answers no longer open with "Based on the provided
   documents". Watch: the T-069 wording "what <context> says" made the model say
   "The provided context describes…"; prompt words leak into answers. Q023 (two

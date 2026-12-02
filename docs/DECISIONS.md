@@ -1031,3 +1031,28 @@ to the new chat model; its thinking facts are in
   exit check (T-066) confirms nothing dropped. The model still sometimes cites
   every item of a one-document list (Q051); the tidy-up keeps that harmless.
 
+## D-039: Whole short documents in the context and complete answers
+
+**Date:** 2026-12-02 · **Status:** Accepted (owner, T-062)
+
+- **Context:** T-058 found answers that stop or skip steps (Q004, Q026, Q027) and
+  answers that leave out how to apply, fees, or times (Q009, Q012, Q016). The
+  answer length limit was not the cause (no answer was cut off). For the first
+  group, the 5 chunks sent were only part of a longer article (kb-6428: 5 of 8;
+  kb-6632: 4 of 7), so the missing steps never reached Gemini. For the second
+  group the whole article was sent, but rule 8 asked for short answers.
+- **Decision:** the context has one item per found document; a document of up to
+  8,000 characters is sent whole, in chunk order, and the context is capped at
+  24,000 characters (DESIGN §4, `RAG_DOC_MAX_CHARS`, `RAG_CONTEXT_MAX_CHARS`).
+  Rule 8 asks for every step, condition, date or deadline, fee, form, and contact
+  the reader needs to act on the question, and nothing unrelated; rule 9 asks to
+  name a form or page instead of writing a link (links stay out, ARCHITECTURE
+  §7.4).
+- **Alternatives:** a higher top-k (more unrelated chunks, changes the hit-rate
+  measurement; still in the backlog for list questions such as master's credits);
+  adding only the neighbouring chunks (still misses steps in 7–8 chunk articles);
+  a larger output limit (not the cause).
+- **Consequences:** prompts are larger (still far below the free-tier token
+  limits), and citations name documents rather than chunks. The 19 documents over
+  8,000 characters still send only their found chunks. The prompt changed again;
+  the full re-run in T-066 confirms nothing dropped.

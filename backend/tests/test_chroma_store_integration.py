@@ -67,6 +67,20 @@ def test_store_round_trip_and_reopen(tmp_path: Path) -> None:
     assert hits[0].chunk.text.startswith("Sample text for kb-1")
 
 
+def test_document_chunks_are_whole_documents_in_order(tmp_path: Path) -> None:
+    store = ChromaStore.open(tmp_path, NAME, SETTINGS)
+    store.replace_document(
+        "kb-1", [chunk("kb-1", 2), chunk("kb-1", 0), chunk("kb-1", 1)], [[1, 0, 0]] * 3
+    )
+    store.replace_document("kb-2", [chunk("kb-2", 0)], [[0, 1, 0]])
+    store.replace_document(
+        "kb-3", [chunk("kb-3", 0, access_level="restricted")], [[1, 0, 0]]
+    )
+    chunks = store.document_chunks(["kb-1", "kb-3"], access_level="public")
+    assert [c.chunk_id for c in chunks] == ["kb-1-0", "kb-1-1", "kb-1-2"]
+    assert store.document_chunks([], access_level="public") == []
+
+
 def test_replace_and_delete(tmp_path: Path) -> None:
     store = ChromaStore.open(tmp_path, NAME, SETTINGS)
     store.replace_document(

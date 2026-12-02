@@ -84,6 +84,7 @@ def test_complete_setup_builds_the_service(tmp_path: Path) -> None:
     store.replace_document("kb-1", [stored("kb-1")], [[0.1] * 128])
     service = build_rag_service(settings)
     assert service.min_relevance == 0.65 and service.top_k == 5
+    assert service.doc_max_chars == 8000 and service.context_max_chars == 24000
 
 
 # --- A full request through the route ------------------------------------------

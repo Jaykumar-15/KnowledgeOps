@@ -53,6 +53,11 @@ class Settings(BaseSettings):
     # start until it is set (measured value 0.65, D-025).
     rag_top_k: int = Field(default=5, ge=1, le=20)
     rag_min_relevance: float | None = Field(default=None, ge=0.0, le=1.0)
+    # Whole documents in the context (DESIGN §4, D-039): a found document up to
+    # this many characters is sent whole (0 = only the found chunks), and the
+    # context stops growing at the second limit.
+    rag_doc_max_chars: int = Field(default=8000, ge=0)
+    rag_context_max_chars: int = Field(default=24000, ge=1000)
 
     # Chat request limits (DESIGN §7, API_SPEC §3.1).
     chat_max_question_chars: int = Field(default=1000, ge=1)

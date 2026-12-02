@@ -321,6 +321,8 @@ article or hidden text).
 | `CHROMA_PERSIST_DIR` | Path to the ChromaDB data directory. Default: `chroma_db/`, which `.gitignore` excludes. A directory with a different name would not be ignored, so changing the default requires a matching `.gitignore` update. A relative path is taken from the repository root. |
 | `CHROMA_COLLECTION` | Collection name |
 | `RAG_TOP_K` | Number of chunks retrieved |
+| `RAG_DOC_MAX_CHARS` | A found document up to this many characters is sent whole (default 8,000; 0 sends only the found chunks; DESIGN §4, D-039) |
+| `RAG_CONTEXT_MAX_CHARS` | Maximum context size in characters (default 24,000; DESIGN §4, D-039) |
 | `RAG_MIN_RELEVANCE` | Relevance threshold for the "not found" fallback; required, the server refuses to start without it (D-025) |
 | `CORS_ALLOWED_ORIGINS` | Allowed frontend origin(s) |
 | `CHAT_MAX_QUESTION_CHARS` | Maximum question length |

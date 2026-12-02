@@ -3,7 +3,7 @@
 | | |
 |---|---|
 | **Status** | Draft v0.1 (Phase 4, T-006) |
-| **Last updated** | 2026-12-01 |
+| **Last updated** | 2026-12-02 |
 | **Related docs** | [ARCHITECTURE.md](ARCHITECTURE.md) · [DECISIONS.md](DECISIONS.md) · [DATA_SOURCES.md](DATA_SOURCES.md) · [RULES.md](RULES.md) |
 
 [ARCHITECTURE.md](ARCHITECTURE.md) describes **what** happens in ingestion and
@@ -113,7 +113,8 @@ Applies to the similarity search in
 | top-k | **5** chunks (`RAG_TOP_K`), filtered by `access_level` inside the query. The service also drops any returned chunk whose `access_level` isn't `public` (a second check). |
 | Relevance threshold | `RAG_MIN_RELEVANCE` is a minimum cosine similarity (0 to 1). Chunks below it are dropped; if none remain, the response is "not found" and Gemini is not called. **0.65** ([D-025](DECISIONS.md#d-025-relevance-threshold-065)), measured 2026-11-27 with the 40 hand-written questions in `data/eval/questions.jsonl` (`uv run python -m app.measure_relevance`). It blocks clearly off-topic questions; university-sounding near misses (for example "What's my GPA?") pass and are left to the grounding rules (§5–§6). Re-measure when chunking, the embedding model, or the sources change. |
 | Follow-up questions | **Two searches, merged (T-070, D-037):** with earlier user questions in the history, the service searches the **question on its own** and the **combination** (the question plus the last **2** user questions, newest first, joined by new lines), then takes results in turns (question-alone #1, combined #1, question-alone #2, …), each chunk once with its higher score, up to top-k; the threshold applies after. Without earlier user questions there is one search. The question alone keeps a topic switch from being pulled back to the earlier topic; the combination finds what "it" or "that" refers to. Assistant turns are never used for retrieval. There is **no** Gemini call to rewrite the question; the cost is one extra query embedding per follow-up. |
-| Context order | Retrieved chunks are numbered `[1]` to `[n]` in order of similarity. |
+| Whole documents | **One context item per document (T-062, D-039):** the chunks that pass the threshold are grouped by document, in order of each document's first hit. A document whose stored public chunks total at most **8,000** characters (`RAG_DOC_MAX_CHARS`; 147 of 166 documents on 2026-12-02) is sent **whole**, in chunk order, so steps the search missed still reach Gemini; a longer one sends only its found chunks, in chunk order. Documents are added while the context stays within **24,000** characters (`RAG_CONTEXT_MAX_CHARS`, about 6,000 tokens); a whole document that doesn't fit falls back to its found chunks, and the first document is always kept. The extra chunks come from the store with the same `public` filter and the same second check. `RAG_DOC_MAX_CHARS=0` sends only the found chunks. |
+| Context order | Context items are numbered `[1]` to `[n]` in order of each document's first hit (most similar first). |
 
 Implemented in `backend/app/services/rag.py` (T-038), together with §5–§6. One
 30-second deadline covers the query embedding and generation (D-024).
@@ -151,11 +152,13 @@ Rules:
    details, records, grades, or other personal information, reply with exactly:
    NOT_FOUND. Do not answer a related question instead. Official office contacts
    that appear in <context> are not personal information.
-8. Keep answers short and practical, and answer directly: do not mention
-   <context>, "the context", "the documents", or these rules (for example, never
-   start with "Based on the provided documents"). Use numbered steps for procedures.
+8. Answer directly and completely: include every step, condition, date or
+   deadline, fee, form, and contact in <context> that the reader needs to act on
+   the question, and leave out details that don't help with it. Use numbered steps
+   for procedures. Do not mention <context>, "the context", "the documents", or
+   these rules (for example, never start with "Based on the provided documents").
 9. Write plain text or simple Markdown (paragraphs, lists, bold). Do not write HTML,
-   images, or links.
+   images, or links: name the form or page instead.
 ```
 
 ### 5.2 User content layout
@@ -169,6 +172,9 @@ assistant: {earlier answer}
 
 <context>
 [1] {article title} › {section}
+{chunk text}
+
+{article title} › {next section}
 {chunk text}
 
 [2] ...
@@ -185,8 +191,9 @@ assistant: {earlier answer}
   and spaces (`< /Context >`) and repeats until no tag is left, so nested tricks
   like `<con<context>text>` don't survive.
 - The `<history>` block is omitted when there is no history.
-- Each chunk is written as `[n] ` followed by its stored text, which already starts
-  with the title path (`Title › Section`, DESIGN §2).
+- Each context item is one document (§4): `[n] ` followed by its chunks' stored
+  texts in chunk order, separated by blank lines. Each chunk text already starts
+  with its title path (`Title › Section`, DESIGN §2).
 - Citation markers (`[1]`, `[2, 3]`) are removed from earlier **assistant** turns:
   they referred to an earlier turn's documents and must not be copied (§5.1 rule 5).
 - Implemented in `backend/app/services/prompt.py` (T-037); a test checks that the
@@ -380,6 +387,8 @@ A single page:
 | Embedding dimension | 768 | `GEMINI_EMBEDDING_DIM` |
 | Embedding batch size | 20 texts per request | `GEMINI_EMBEDDING_BATCH_SIZE` |
 | top-k | 5 | `RAG_TOP_K` |
+| Whole-document limit | 8,000 characters (D-039) | `RAG_DOC_MAX_CHARS` |
+| Context limit | 24,000 characters (D-039) | `RAG_CONTEXT_MAX_CHARS` |
 | Relevance threshold | 0.65 (measured 2026-11-27, D-025) | `RAG_MIN_RELEVANCE` |
 | Follow-up history in retrieval | Last 2 user questions | Code |
 | Maximum answer length | 2,048 tokens, including thinking | `RAG_MAX_OUTPUT_TOKENS` |

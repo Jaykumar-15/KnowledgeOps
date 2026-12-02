@@ -21,6 +21,7 @@ from app.services.citations import NOT_FOUND_MESSAGE
 from app.services.prompt import SYSTEM_INSTRUCTION
 from app.services.rag import (
     RagService,
+    build_context,
     merge_hits,
     retrieval_queries,
     retrieval_query,
@@ -410,3 +411,140 @@ def test_errors_never_contain_question_text() -> None:
         with pytest.raises((AnswerFailed, AnswerBusy)) as caught:
             service.answer(CANARY, [user(CANARY)])
         assert CANARY not in str(caught.value)
+
+
+# --- Whole documents in the context (T-062, D-039) --------------------------------
+
+
+def part(
+    doc: str, index: int, size: int = 100, access_level: str = "public"
+) -> StoredChunk:
+    chunk = hit(doc, 0.0, index=index, access_level=access_level).chunk
+    return chunk.model_copy(update={"text": f"{doc}.{index} " + "x" * (size - 4)})
+
+
+def found(doc: str, index: int, similarity: float = 0.8, size: int = 100) -> SearchHit:
+    return SearchHit(chunk=part(doc, index, size), similarity=similarity)
+
+
+def test_short_document_is_sent_whole_in_chunk_order() -> None:
+    whole = {"a": [part("a", 2), part("a", 0), part("a", 1)]}
+    items = build_context(
+        [found("a", 2)], whole, doc_max_chars=300, context_max_chars=10_000
+    )
+    assert len(items) == 1
+    text = items[0].text
+    assert text.index("a.0") < text.index("a.1") < text.index("a.2")
+
+
+def test_long_document_sends_only_its_found_chunks_as_one_item() -> None:
+    whole = {"a": [part("a", n) for n in range(4)]}
+    items = build_context(
+        [found("a", 3), found("a", 1)],
+        whole,
+        doc_max_chars=399,
+        context_max_chars=10_000,
+    )
+    assert [item.doc_id for item in items] == ["a"]
+    assert "a.0" not in items[0].text
+    assert items[0].text.index("a.1") < items[0].text.index("a.3")
+
+
+def test_one_item_per_document_in_order_of_first_hit() -> None:
+    hits = [found("b", 0), found("a", 0), found("b", 1)]
+    items = build_context(hits, {}, doc_max_chars=0, context_max_chars=10_000)
+    assert [item.doc_id for item in items] == ["b", "a"]
+    assert items[0].title == "Title b"
+    assert items[0].source_url == "https://example.invalid/b"
+
+
+def test_context_limit_falls_back_to_found_chunks_then_skips() -> None:
+    whole = {
+        "a": [part("a", 0, 500)],
+        "b": [part("b", n, 300) for n in range(2)],  # 600 whole, 300 found
+        "c": [part("c", 0, 300)],
+    }
+    hits = [found("a", 0, size=500), found("b", 1, size=300), found("c", 0, size=300)]
+    items = build_context(hits, whole, doc_max_chars=1000, context_max_chars=1000)
+    assert [item.doc_id for item in items] == ["a", "b"]
+    assert "b.0" not in items[1].text  # 500 + 600 is too much; 500 + 300 fits
+
+
+def test_first_document_is_kept_even_over_the_limit() -> None:
+    items = build_context(
+        [found("a", 0, size=3000)], {}, doc_max_chars=0, context_max_chars=1000
+    )
+    assert [item.doc_id for item in items] == ["a"]
+
+
+def test_stored_chunks_missing_a_found_chunk_are_not_used() -> None:
+    whole = {"a": [part("a", 0)]}  # the found chunk a.1 isn't among them
+    items = build_context(
+        [found("a", 1)], whole, doc_max_chars=10_000, context_max_chars=10_000
+    )
+    assert "a.1" in items[0].text and "a.0" not in items[0].text
+
+
+class DocumentStore(FakeStore):
+    def __init__(self, hits: list[SearchHit], stored: list[StoredChunk]) -> None:
+        super().__init__(hits)
+        self.stored = stored
+        self.document_calls: list[tuple[list[str], str]] = []
+
+    def document_chunks(
+        self, doc_ids: Sequence[str], *, access_level: str
+    ) -> list[StoredChunk]:
+        self.document_calls.append((list(doc_ids), access_level))
+        return [c for c in self.stored if c.doc_id in doc_ids]
+
+
+def make_with_documents(
+    store: DocumentStore, doc_max_chars: int = 8000
+) -> tuple[RagService, FakeGenerator]:
+    clock = FakeClock()
+    generator = FakeGenerator()
+    service = RagService(
+        embedder=FakeEmbedder(clock),
+        store=store,
+        generator=generator,
+        top_k=5,
+        min_relevance=0.6,
+        documents=store,
+        doc_max_chars=doc_max_chars,
+        clock=lambda: clock.now,
+    )
+    return service, generator
+
+
+def test_service_sends_found_documents_whole_and_public_only() -> None:
+    store = DocumentStore(
+        [found("a", 1), found("b", 0), found("low", 0, similarity=0.1)],
+        [
+            part("a", 0),
+            part("a", 1),
+            part("a", 2, access_level="restricted"),  # never trusted
+            part("b", 0),
+        ],
+    )
+    service, generator = make_with_documents(store)
+    result = service.answer("Q?", [])
+    assert store.document_calls == [(["a", "b"], "public")]  # below threshold: no
+    prompt = generator.calls[0][1]
+    assert "a.0" in prompt and "a.1" in prompt and "a.2" not in prompt
+    assert "[1] a.0" in prompt and "[2] b.0" in prompt
+    assert result.trace is not None and result.trace.chunks_used == 2
+
+
+def test_whole_documents_can_be_turned_off() -> None:
+    store = DocumentStore([found("a", 1)], [part("a", 0), part("a", 1)])
+    service, generator = make_with_documents(store, doc_max_chars=0)
+    service.answer("Q?", [])
+    assert store.document_calls == []
+    assert "a.0" not in generator.calls[0][1]
+
+
+def test_no_document_lookup_when_nothing_passes() -> None:
+    store = DocumentStore([found("a", 0, similarity=0.1)], [part("a", 0)])
+    service, generator = make_with_documents(store)
+    service.answer("Q?", [])
+    assert store.document_calls == [] and generator.calls == []
