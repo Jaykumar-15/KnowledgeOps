@@ -25,14 +25,20 @@ starting a new session.
 | **Milestone** | M3: Chat UI 🟡 in progress (planned 2026-12-01, T-048). M2 ✅ complete (2026-12-01, T-043) |
 | **Phase** | M0, M1, and M2 complete |
 | **Application code** | Ingestion pipeline complete (`backend/app/`): crawler, cleaner, PII check, chunker, Gemini embedding provider, ChromaDB vector store provider, ingest command (T-032). API skeleton with health check (T-034); `POST /api/chat` input checks with a fake service (T-035); Gemini chat provider (T-036); prompt builder and citation checker (T-037); RAG service (T-038); relevance measurement command and the first evaluation set (T-039); `POST /api/chat` connected to the RAG service (T-040); rate limiting (T-041); metadata-only logging and canary test (T-042); evaluation command and M2 exit check (T-043); chat model switched to `gemini-3.5-flash-lite` (T-047); evaluation pacing (T-045); API rate limit 9 a minute (T-046) |
-| **Uncommitted work** | T-051 on branch `feat/m3-components`: answer card, not-found card, input. T-050 merged (PR #26) |
-| **Next step** | Owner reviews and commits T-051; then T-052 (chat page: state and wiring in `App`) |
+| **Uncommitted work** | T-052 on branch `feat/m3-chat-page`: chat page. T-051 merged (PR #27) |
+| **Next step** | Owner reviews and commits T-052; then T-053 (M3 exit check, needs owner approval for 3–5 real Gemini calls) |
 | **Blocking M3** | Nothing |
 
 ## Progress Log
 
 ### 2026-12-01
 
+- **T-052 done (awaiting commit):** the chat page works against a fake API: all
+  DESIGN §10.2 states, Retry, rate-limit wait, New conversation; 14 offline tests.
+  Owner decision: "not found" exchanges are sent as history, failed questions are
+  not (DESIGN §7). `App` takes an optional `send` prop so tests can use a fake
+  client. Not yet tried in a browser against the real API: that is T-053.
+- **T-051 merged** (PR #27).
 - **T-051 done (awaiting commit):** `AnswerCard`, `NotFoundCard`, `ChatInput`, and
   `safeHref`; 33 offline tests. The API client accepts any string as a source or
   support URL, so the cards only make `http:`/`https:` links clickable (`safeHref`).
