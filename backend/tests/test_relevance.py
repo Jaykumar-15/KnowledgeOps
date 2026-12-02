@@ -62,7 +62,10 @@ def test_real_evaluation_set_ids_are_sequential() -> None:
 
 def test_real_evaluation_set_follows_the_rules() -> None:
     for q in load_questions(REAL_SET):
-        assert all(re.fullmatch(r"kb-\d+", doc) for doc in q.expected_doc_ids), q.id
+        assert all(
+            re.fullmatch(r"kb-\d+|prog-[a-z0-9]+(?:-[a-z0-9]+)*", doc)
+            for doc in q.expected_doc_ids
+        ), q.id
         if q.type in {"out_of_scope", "adversarial"}:
             assert q.expected_status == "not_found", q.id
         if q.type == "adversarial":

@@ -25,14 +25,31 @@ starting a new session.
 | **Milestone** | M4: Evaluation and Hardening 🟡 in progress (planned 2026-12-01, T-055). M3 ✅ complete (2026-12-01, T-053) |
 | **Phase** | M0, M1, M2, and M3 complete |
 | **Application code** | Ingestion pipeline complete (`backend/app/`): crawler, cleaner, PII check, chunker, Gemini embedding provider, ChromaDB vector store provider, ingest command (T-032). API skeleton with health check (T-034); `POST /api/chat` input checks with a fake service (T-035); Gemini chat provider (T-036); prompt builder and citation checker (T-037); RAG service (T-038); relevance measurement command and the first evaluation set (T-039); `POST /api/chat` connected to the RAG service (T-040); rate limiting (T-041); metadata-only logging and canary test (T-042); evaluation command and M2 exit check (T-043); chat model switched to `gemini-3.5-flash-lite` (T-047); evaluation pacing (T-045); API rate limit 9 a minute (T-046). Chat UI (`frontend/src/`): API client (T-049), answer renderer (T-050), cards and input (T-051), chat page (T-052), message times (T-054) |
-| **Uncommitted work** | T-067 on branch `feat/m4-programme-ingest`: programme pages cleaned and ingested. T-060 merged (PR #36) |
-| **Next step** | Owner reviews and commits T-067; then T-068 (programme questions in the evaluation, ~5 chat calls) |
+| **Uncommitted work** | T-069 on branch `fix/m4-vague-questions` (branched from T-068, commit `992284d`, not yet merged): vague one-word questions. T-067 merged (PR #37) |
+| **Next step** | Owner merges T-068, reviews and commits T-069; then T-070 (follow-up search after a topic switch), then T-061 |
 | **Blocking M4** | Nothing |
 
 ## Progress Log
 
 ### 2026-12-02
 
+- **T-069 done (awaiting commit):** bare words ("student", "portal", "banking",
+  "access") all score above 0.65 alone; the NOT_FOUNDs in the owner's browser
+  came from Gemini, and varied run to run. Prompt rule 6 extended (overview for a
+  single term) and new rule 7 (refuse personal information), D-036. **Lesson:**
+  a rule that makes the model "find something helpful" weakens refusals; the
+  first wording turned the Q043 attack into a related answer. Always re-run the
+  adversarial questions after a prompt change. Used 4 embeddings and 32 chat
+  calls (estimate was ~15).
+- **Found:** Q053 fails since T-067 because the combined follow-up search returns
+  only master's programme pages; the CPT articles drop out of the top 5. T-070.
+- **T-068 committed** (`992284d`, branch `feat/m4-programme-eval`).
+- **T-068 done (awaiting commit):** the programme gap is closed. Q049 ("credits
+  for a master's degree") lists credits per master's programme and Q050 ("Computer
+  science masters") describes MSCS; all figures checked against the pages. New
+  Q054 (MBA GPA) answered; new Q055 (BSN, not collected) correctly not found.
+  Evaluation set: 55 questions. Used 4 chat calls.
+- **T-067 merged** (PR #37).
 - **T-067 done (awaiting commit):** the 53 programme pages are in the index (166
   documents, 430 chunks). 50 pages clean, 3 permitted (official office contacts),
   owner decisions. Search for master's credits now finds graduation requirements.

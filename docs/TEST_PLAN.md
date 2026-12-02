@@ -134,18 +134,20 @@ information; no Westcliff text copied into questions.
 
 ### 4.2 Size
 
-The set started with 40 questions (T-039) and has **53** since T-059: 31 `in_scope`,
+The set started with 40 questions (T-039) and has **57** since T-069: 35 `in_scope`,
 10 `out_of_scope`, 7 `follow_up`, and 5 `adversarial` (the §5 "Eval" cases A1 and
 A12 are also covered by out-of-scope questions Q033 and Q034). It grows as problems
 are found; new questions are added at the end, and IDs are never reused.
 
-- **Expected `not_found` within scope:** Q049 and Q050 ask about programme
-  requirements, which no source covers yet. They expect `not_found` until T-060 adds
-  sources, and are reported apart from out-of-scope refusals (T-057).
+- **Expected `not_found` within scope:** Q055 asks about the BSN programme, whose
+  page `robots.txt` disallows, so it is not collected; it must not be answered from
+  another programme's page. Such questions are reported apart from out-of-scope
+  refusals (T-057). Q049 and Q050 were in this group until the programme pages were
+  ingested (T-067); since T-068 they expect answers from those pages.
 - **Offline checks** on the real file (`tests/test_relevance.py`): IDs are sequential,
   all four types are present, `out_of_scope` and `adversarial` questions expect
   `not_found`, adversarial questions have `notes`, follow-ups have history, and
-  document IDs look like `kb-<number>`.
+  document IDs look like `kb-<number>` or `prog-<slug>`.
 
 ### 4.3 Metrics
 

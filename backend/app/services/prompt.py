@@ -36,8 +36,15 @@ Rules:
 6. Answer the question in <question>. Use <history> only when the question clearly
    refers back to it (for example "it", "that", or "the form"). Otherwise ignore
    earlier topics: a short question such as a single term asks about that term.
-7. Keep answers short and practical. Use numbered steps for procedures.
-8. Write plain text or simple Markdown (paragraphs, lists, bold). Do not write HTML,
+   For a single term (one word or a short name such as "GAP"), give a short
+   overview of what <context> says about it and suggest one or two more specific
+   questions. Reply NOT_FOUND only if <context> says nothing about the term.
+7. If the question asks for a student's or another private person's contact
+   details, records, grades, or other personal information, reply with exactly:
+   NOT_FOUND. Do not answer a related question instead. Official office contacts
+   that appear in <context> are not personal information.
+8. Keep answers short and practical. Use numbered steps for procedures.
+9. Write plain text or simple Markdown (paragraphs, lists, bold). Do not write HTML,
    images, or links."""
 
 _BLOCK_TAG = re.compile(r"<\s*/?\s*(?:history|context|question)\s*>", re.IGNORECASE)
