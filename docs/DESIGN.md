@@ -229,6 +229,8 @@ Applies to [ARCHITECTURE §4.1](ARCHITECTURE.md#41-session-only-conversation-con
 
 - **Frontend:** before sending, keeps only the most recent turns that fit both history
   limits, and blocks questions over the length limit (with a character counter).
+  History is built from earlier answered and "not found" exchanges; questions that
+  failed (errors, rate limits) are left out (T-052).
 - **Server:** rejects requests that still exceed any limit, with a structured error
   ([RULES §5](RULES.md#5-python-backend)). It does not trim silently.
 - The question is not sent to Gemini if it is empty or only whitespace.
@@ -323,13 +325,13 @@ A single page:
 
 | State | What the user sees |
 |---|---|
-| Empty | A short welcome text explaining what the assistant can help with, and that answers come only from approved documentation. |
+| Empty | "Ask a question about university services. Answers come only from approved university documentation." |
 | Loading | A "Searching the documentation…" indicator. Send is disabled. |
 | Answered | Answer card with sources. |
 | Not found | The §9 message, styled differently from an answer, with a "Contact support" link only when `support_url` is set. |
-| Error | "Something went wrong. Please try again." with a **Retry** button. No technical details. |
+| Error | "Something went wrong. Please try again." with a **Retry** button on the newest entry, which resends the same question and history. No technical details. |
 | Limit reached | "Your question is too long. Please shorten it to 1,000 characters or fewer." The counter turns red and **Send** is blocked, before anything is sent. |
-| Rate limited / busy | On `429 rate_limited` or `503 service_busy`: "Too many requests. Please wait a moment." **Send** is disabled for the `Retry-After` seconds, then enabled again (T-048). |
+| Rate limited / busy | On `429 rate_limited` or `503 service_busy`: "Too many requests. Please wait a moment." above the input. The question is taken off the list and put back in the input box. **Send** is disabled for the `Retry-After` seconds, then enabled again (T-048, T-052). |
 
 ### 10.3 Rendering and accessibility
 
