@@ -104,6 +104,18 @@ Vite builds the value into the page, so it is never a secret.
 For local development, `CORS_ALLOWED_ORIGINS` is set to the frontend address
 (`http://localhost:5173`).
 
+**Run the whole app (chat page):**
+
+1. Backend, from `backend/`: `uv run uvicorn app.main:app --reload --port 8000`. It
+   needs `GEMINI_API_KEY`, `RAG_MIN_RELEVANCE`, and an ingested collection, or it
+   refuses to start with one clear line (§6).
+2. Frontend, from `frontend/`: `npm run dev`. If port 5173 is already in use, a dev
+   server is probably still running: use it (it reloads changed files) or stop it
+   first; the port is fixed (`strictPort`), so a second one won't start.
+3. Open `http://localhost:5173`. Each question is one real Gemini call and counts
+   toward the free-tier budget (§6, D-029). Refreshing the page clears the
+   conversation by design (D-008).
+
 ## 6. Ingestion (Planned: available from M1)
 
 Ingestion is a command-line tool, not an API endpoint

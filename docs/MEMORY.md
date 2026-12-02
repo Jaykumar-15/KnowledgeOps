@@ -22,17 +22,27 @@ starting a new session.
 
 | | |
 |---|---|
-| **Milestone** | M3: Chat UI 🟡 in progress (planned 2026-12-01, T-048). M2 ✅ complete (2026-12-01, T-043) |
-| **Phase** | M0, M1, and M2 complete |
-| **Application code** | Ingestion pipeline complete (`backend/app/`): crawler, cleaner, PII check, chunker, Gemini embedding provider, ChromaDB vector store provider, ingest command (T-032). API skeleton with health check (T-034); `POST /api/chat` input checks with a fake service (T-035); Gemini chat provider (T-036); prompt builder and citation checker (T-037); RAG service (T-038); relevance measurement command and the first evaluation set (T-039); `POST /api/chat` connected to the RAG service (T-040); rate limiting (T-041); metadata-only logging and canary test (T-042); evaluation command and M2 exit check (T-043); chat model switched to `gemini-3.5-flash-lite` (T-047); evaluation pacing (T-045); API rate limit 9 a minute (T-046) |
-| **Uncommitted work** | T-054 on branch `feat/m3-timestamps`: message times. T-052 merged (PR #28) |
-| **Next step** | Owner reviews and commits T-054; then T-053 (M3 exit check, needs owner approval for 3–5 real Gemini calls) |
-| **Blocking M3** | Nothing |
+| **Milestone** | M3: Chat UI ✅ complete (2026-12-01, T-053). Next: M4 Evaluation and Hardening (not planned yet) |
+| **Phase** | M0, M1, M2, and M3 complete |
+| **Application code** | Ingestion pipeline complete (`backend/app/`): crawler, cleaner, PII check, chunker, Gemini embedding provider, ChromaDB vector store provider, ingest command (T-032). API skeleton with health check (T-034); `POST /api/chat` input checks with a fake service (T-035); Gemini chat provider (T-036); prompt builder and citation checker (T-037); RAG service (T-038); relevance measurement command and the first evaluation set (T-039); `POST /api/chat` connected to the RAG service (T-040); rate limiting (T-041); metadata-only logging and canary test (T-042); evaluation command and M2 exit check (T-043); chat model switched to `gemini-3.5-flash-lite` (T-047); evaluation pacing (T-045); API rate limit 9 a minute (T-046). Chat UI (`frontend/src/`): API client (T-049), answer renderer (T-050), cards and input (T-051), chat page (T-052), message times (T-054) |
+| **Uncommitted work** | T-053 on branch `docs/m3-exit-check`: M3 exit check docs. T-054 merged (PR #29) |
+| **Next step** | Owner reviews and commits T-053; then plan M4 (break it into tasks) |
+| **Blocking M4** | Nothing |
 
 ## Progress Log
 
 ### 2026-12-01
 
+- **T-053 done (awaiting commit): M3 exit criteria met.** Evidence: the owner's
+  browser tests (about 40 real questions in four sessions) showed answers with
+  source links, follow-ups using history, and not-found answers; keyboard-only
+  pass 5/5 (owner); contrast 22/22 colour pairs pass WCAG 2.1 AA (lowest text
+  6.4:1, lowest border or focus outline 4.8:1), calculated from the `oklch`
+  colours in the built CSS. Owner decision: refreshing the page keeps clearing
+  the conversation (D-008 unchanged; `sessionStorage` and a leave-page warning
+  were offered and declined). **Gotcha:** a dev server left running holds port
+  5173 and `strictPort` stops a second one (DEVELOPMENT §5).
+- **T-054 merged** (PR #29).
 - **T-054 done (awaiting commit):** message times inside each box (owner chose the
   style: bottom right, smaller and lighter than the text), response time on
   answers, live 0.1 s response-time counter while loading (restarts for each

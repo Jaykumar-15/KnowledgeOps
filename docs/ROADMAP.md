@@ -3,7 +3,7 @@
 | | |
 |---|---|
 | **Status** | Draft v0.2 (Phase 2: Core Documentation) |
-| **Last updated** | 2026-11-26 |
+| **Last updated** | 2026-12-01 |
 | **Related docs** | [PRD.md](PRD.md) · [ARCHITECTURE.md](ARCHITECTURE.md) |
 
 The project follows a **documentation-first, small-task** approach. Each milestone ends
@@ -72,9 +72,9 @@ refuses out-of-scope questions.
 document, refused 10 of 10 out-of-scope questions, had 29 of 29 valid citations, and
 0 errors. Details and the groundedness baseline are in [MEMORY.md](MEMORY.md).
 
-## M3: Chat UI (🟡 in progress)
+## M3: Chat UI (✅ complete, 2026-12-01)
 
-Tasks T-049 to T-053 in [TASKS.md](TASKS.md) (planned 2026-12-01, T-048).
+Tasks T-049 to T-054 in [TASKS.md](TASKS.md) (planned 2026-12-01, T-048).
 
 - React + TypeScript + Tailwind chat interface
 - Source links, loading and error states, AI-generated content notice
@@ -85,6 +85,11 @@ Tasks T-049 to T-053 in [TASKS.md](TASKS.md) (planned 2026-12-01, T-048).
 - Accessibility basics (keyboard navigation, labels, contrast)
 
 **Exit criteria:** An end-to-end question → answer → source link works locally.
+
+**Result (2026-12-01, T-053):** the chat page answered real questions end to end
+with source links, follow-ups, and not-found answers; the keyboard-only pass (5 of 5
+steps) and the contrast check (22 of 22 colour pairs, WCAG 2.1 AA) passed. Details
+are in [MEMORY.md](MEMORY.md).
 
 ## M4: Evaluation and Hardening
 
