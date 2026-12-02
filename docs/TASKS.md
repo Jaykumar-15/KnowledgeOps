@@ -4,7 +4,7 @@
 |---|---|
 | **Status** | Living document |
 | **Last updated** | 2026-12-01 |
-| **Current milestone** | M3: Chat UI (🟡 in progress, planned 2026-12-01) ([ROADMAP.md](ROADMAP.md)) |
+| **Current milestone** | M4: Evaluation and Hardening (not planned yet). M3 ✅ complete 2026-12-01 ([ROADMAP.md](ROADMAP.md)) |
 | **Related docs** | [ROADMAP.md](ROADMAP.md) · [RULES.md](RULES.md) · [MEMORY.md](MEMORY.md) |
 
 [ROADMAP.md](ROADMAP.md) tracks milestones. This file breaks the **current
@@ -20,27 +20,13 @@ milestone** into small tasks with acceptance criteria and status
 
 ---
 
-## Current: M3 Chat UI
+## Current: M4 Evaluation and Hardening (not planned yet)
 
-M0, M1, and M2 are complete (see **Done**). M3 is done one task at a time, in the
-order below, with a review after each, on a short-lived branch per task. The UI is
-specified in [DESIGN §10](DESIGN.md#10-chat-ui); tests follow
-[TEST_PLAN §3.4](TEST_PLAN.md#34-frontend-tests-vitest). Owner decisions made while
-planning (2026-12-01, T-048):
-
-- **Answer rendering:** our own small renderer for a Markdown subset, no new
-  dependency ([D-030](DECISIONS.md#d-030-answer-rendering-own-markdown-subset-renderer)).
-- **API access:** the browser calls the API directly at `VITE_API_BASE_URL`
-  (default `http://localhost:8000`), using the CORS setting the server already has
-  ([D-031](DECISIONS.md#d-031-frontend-calls-the-api-directly-at-vite_api_base_url)).
-- **Rate limited / busy:** show "Too many requests. Please wait a moment." and
-  disable **Send** for the `Retry-After` seconds, for both `rate_limited` and
-  `service_busy` (DESIGN §10.2).
-- No backend changes and no Gemini calls until the exit check (T-053).
-
-| ID | Task | Acceptance criteria | Status |
-|---|---|---|---|
-| T-053 | M3 exit check | With owner approval (about 3–5 real questions): backend and frontend run locally; question → answer → source link works end to end, including a follow-up and a not-found question; keyboard-only pass and a contrast check (WCAG 2.1 AA target); results in MEMORY; ROADMAP, CLAUDE.md stage, README, DEVELOPMENT updated. **M3 exit criteria:** an end-to-end question → answer → source link works locally | ⬜ To do |
+M0, M1, M2, and M3 are complete (see **Done**). M4 is broken down into tasks when it
+starts, after the owner's review of M3 ([ROADMAP](ROADMAP.md#m4-evaluation-and-hardening)).
+The M3 planning decisions are recorded under T-048 and in
+[D-030](DECISIONS.md#d-030-answer-rendering-own-markdown-subset-renderer) and
+[D-031](DECISIONS.md#d-031-frontend-calls-the-api-directly-at-vite_api_base_url).
 
 ### Owner actions and external dependencies
 
@@ -104,6 +90,7 @@ planning (2026-12-01, T-048):
 | T-051 | Components in `frontend/src/components/`: `AnswerCard` (`AnswerText`, numbered **Sources** list linking only from `sources[].url`, title as text when `url` is null or not http(s), section hidden when empty, AI notice), `NotFoundCard` (server message as plain text, dashed muted style, "Contact support" link only when `support_url` is set and http(s)), `ChatInput` (labelled box, `n / 1,000` counter in code points, over-limit message and Send blocked, Enter sends, Shift+Enter new line, Enter ignored during IME composition, empty or `disabled` blocks Send but not typing, visible focus), `safeHref` (http(s) only); 33 Vitest tests; no new dependency | 2026-12-01 |
 | T-052 | Chat page: `App` holds the conversation in component state and `MessageList` (live region, `role="log"`) shows each question with its answer card, not-found card, "Searching the documentation…", or error with **Retry** (newest entry only, same question and history); rate limited/busy puts the question back in the box with "Too many requests. Please wait a moment." and disables Send for `Retry-After`; history = earlier answered and not-found exchanges (owner decision 2026-12-01), failed questions left out; **New conversation** clears list, box, and wait, and ignores late replies; welcome text; no Westcliff branding; 14 Vitest tests incl. no `localStorage`/`sessionStorage`/cookie writes (both history and storage tests checked to fail on a deliberate bug); no new dependency | 2026-12-01 |
 | T-054 | Message times (owner request 2026-12-01, style chosen by the owner: inside each box, bottom right, smaller and lighter than the text): `MessageTime` (`<time>` with ISO `dateTime`, full date/time on hover; today `10:42 AM`, earlier days with the date, earlier years with the year), response time on answer and not-found boxes (`· 4.2 s`), time on error boxes, live `aria-hidden` response-time counter while loading (`ElapsedSeconds`, from 0.0 s for each question, every 0.1 s, same format as the final time); Retry gives the reply a new time, the question keeps its own; formatting in `timeFormat.ts`; screen-reader-only words ("You asked:", "answered in") left out of copied text (`select-none`); DESIGN §10.1, §10.3; 16 Vitest tests (checked to fail when the question time is removed); no new dependency | 2026-12-01 |
+| T-053 | M3 exit check (owner approved real questions): backend and frontend run locally; the owner's browser tests on 2026-12-01 (about 40 real questions in four sessions) showed question → answer → source links, follow-ups answered from history ("sign with what?", "how can I contact them?"), and not-found answers ("Hi", "Banking"); **keyboard-only pass 5/5** by the owner (Tab order with visible focus, Enter sends and Shift+Enter adds a line, source link opened with Enter, second question asked from the keyboard, New conversation); **contrast check 22/22 pairs pass** WCAG 2.1 AA (text lowest 6.4:1, borders and focus lowest 4.8:1), measured from the built Tailwind colours; ROADMAP, CLAUDE.md stage, README, DEVELOPMENT updated. **M3 exit criteria met** | 2026-12-01 |
 
 ## Backlog
 

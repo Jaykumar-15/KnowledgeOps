@@ -98,7 +98,9 @@ npm run dev        # http://localhost:5173
 
 The API server (`uv run uvicorn app.main:app --reload --port 8000`, from `backend/`)
 serves the health check (`/api/health`) and the chat endpoint (`POST /api/chat`,
-see [docs/API_SPEC.md](docs/API_SPEC.md)). There is no chat UI yet (M3).
+see [docs/API_SPEC.md](docs/API_SPEC.md)). With both running, open
+`http://localhost:5173` to use the chat page
+([DEVELOPMENT §5](docs/DEVELOPMENT.md#5-default-local-addresses)).
 
 ## Data and Privacy
 
