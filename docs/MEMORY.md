@@ -22,17 +22,39 @@ starting a new session.
 
 | | |
 |---|---|
-| **Milestone** | M2: RAG Question-Answering API 🟡 in progress (planned 2026-11-26, T-033) |
-| **Phase** | M0 and M1 complete and merged |
-| **Application code** | Ingestion pipeline complete (`backend/app/`): crawler, cleaner, PII check, chunker, Gemini embedding provider, ChromaDB vector store provider, ingest command (T-032). API skeleton with health check (T-034); `POST /api/chat` input checks with a fake service (T-035); Gemini chat provider (T-036); prompt builder and citation checker (T-037); RAG service (T-038); relevance measurement command and the first evaluation set (T-039); `POST /api/chat` connected to the RAG service (T-040); rate limiting (T-041); metadata-only logging and canary test (T-042); evaluation command (T-043, in progress); chat model switched to `gemini-3.5-flash-lite` (T-047); evaluation pacing (T-045); API rate limit 9 a minute (T-046, uncommitted) |
-| **Uncommitted work** | T-046 on branch `feat/m2-rate-limit-budget`: API rate limit 9 a minute. T-045 merged (PR #21) |
-| **Next step** | Owner reviews and commits T-046 and sets `CHAT_RATE_LIMIT_PER_MINUTE` in `.env` to 9 (or removes it); then T-043: full evaluation rerun (owner approval) and close M2 |
-| **Blocking M2** | Nothing |
+| **Milestone** | M2: RAG Question-Answering API ✅ complete (2026-12-01, T-043). M3: Chat UI next, not yet planned |
+| **Phase** | M0, M1, and M2 complete |
+| **Application code** | Ingestion pipeline complete (`backend/app/`): crawler, cleaner, PII check, chunker, Gemini embedding provider, ChromaDB vector store provider, ingest command (T-032). API skeleton with health check (T-034); `POST /api/chat` input checks with a fake service (T-035); Gemini chat provider (T-036); prompt builder and citation checker (T-037); RAG service (T-038); relevance measurement command and the first evaluation set (T-039); `POST /api/chat` connected to the RAG service (T-040); rate limiting (T-041); metadata-only logging and canary test (T-042); evaluation command and M2 exit check (T-043); chat model switched to `gemini-3.5-flash-lite` (T-047); evaluation pacing (T-045); API rate limit 9 a minute (T-046) |
+| **Uncommitted work** | T-043 docs on branch `docs/m2-exit-check`: M2 exit results, ROADMAP, CLAUDE.md, README. T-046 merged (PR #22) |
+| **Next step** | Owner reviews the T-043 groundedness table and commits; then plan M3 (Chat UI) as its own task |
+| **Blocking M3** | Nothing (M3 not yet planned) |
 
 ## Progress Log
 
 ### 2026-12-01
 
+- **T-043 done: M2 complete (awaiting commit).** Full evaluation, 40 questions,
+  `gemini-3.5-flash-lite`, owner approved: **answered correctly 29/30 (97%),
+  refused correctly 10/10, citations valid 29/29, 0 errors**, about 6 minutes,
+  no retries or busy waits. Meets the owner's bar (PRD §10 targets: ≥ 85%,
+  ≥ 90%, 100%, 0 errors).
+  - **Groundedness baseline (manual, TEST_PLAN §4.3; first pass by Claude,
+    owner to confirm): 29/29 ✅ supported.** Notes: Q012 also cites the
+    certificate article for a diploma step (same text, so still supported);
+    Q023 gives two grade-appeal forms because two articles disagree (kb-255,
+    kb-1472).
+  - **Completeness (not a groundedness failure):** Q004 (iPhone email) skips
+    installing Google Device Policy and downloading the profile; Q026 (Android)
+    stops after step 6 of 13 (no work-profile steps). A user could not finish
+    setup from these answers.
+  - **Miss:** Q011 "How do I fill out the FAFSA?" → `not_found`. kb-286 holds only
+    links (studentaid.gov, school code 04249600, financial aid email), no steps.
+    Not checked whether retrieval or the model refused (would cost a call).
+  - The owner's manual test found a wrong citation (contact technical department)
+    that the evaluation set does not cover: citation relevance still needs work.
+  - Backlog items added: completeness, link-only articles, source conflicts.
+- **T-046 merged** (PR #22). Owner's `.env` still set the rate limit to 20 on
+  2026-12-01; owner to update it.
 - **T-046 done (awaiting commit):** `CHAT_RATE_LIMIT_PER_MINUTE` default 20 → 9
   (D-029). **Gotcha:** the limit is per client IP, so the project-wide budget
   holds only for one client; a shared limit is in the backlog. An `.env` that

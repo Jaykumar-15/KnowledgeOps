@@ -11,10 +11,12 @@ It uses FastAPI (Python 3.12), Google Gemini + Gemini embeddings, ChromaDB, and 
 React + TypeScript + Tailwind frontend. Product scope: `docs/PRD.md`. System design:
 `docs/ARCHITECTURE.md`.
 
-**Current stage:** Milestone M1 (Document Ingestion) complete: the ingestion pipeline is built
-(crawl, clean, PII check, chunk, embed, store in ChromaDB). M2 (RAG API) is in
-progress: the API server has a health check so far; there is no chat UI yet (M3). The current milestone and tasks are in `docs/TASKS.md`; current
-state is in `docs/MEMORY.md`.
+**Current stage:** Milestones M1 (Document Ingestion) and M2 (RAG API) complete. The
+ingestion pipeline is built (crawl, clean, PII check, chunk, embed, store in ChromaDB),
+and the API answers questions with citations through `POST /api/chat` (chat model
+`gemini-3.5-flash-lite`, D-029). There is no chat UI yet: M3 is next and not yet
+planned. The current milestone and tasks are in `docs/TASKS.md`; current state is in
+`docs/MEMORY.md`.
 
 ## Project rules (always loaded)
 
