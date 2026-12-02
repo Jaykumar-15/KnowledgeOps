@@ -58,8 +58,9 @@ class Settings(BaseSettings):
     chat_max_question_chars: int = Field(default=1000, ge=1)
     chat_max_history_turns: int = Field(default=6, ge=0)
     chat_max_history_chars: int = Field(default=6000, ge=0)
-    # Requests per client per minute on POST /api/chat (API_SPEC §5).
-    chat_rate_limit_per_minute: int = Field(default=20, ge=1)
+    # Requests per client per minute on POST /api/chat (API_SPEC §5; D-029: chat
+    # budget 9 a minute).
+    chat_rate_limit_per_minute: int = Field(default=9, ge=1)
 
     # Web (API_SPEC §1). A comma-separated list, as in .env.example; kept as a plain
     # string because pydantic-settings would expect JSON for a list setting.

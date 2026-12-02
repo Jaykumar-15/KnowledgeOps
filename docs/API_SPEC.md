@@ -169,13 +169,13 @@ All errors, on every endpoint, use one format:
 
 | Topic | Rule |
 |---|---|
-| Limit | **20 requests per minute per client** on `POST /api/chat` (`CHAT_RATE_LIMIT_PER_MINUTE`). `GET /api/health` is not limited. |
+| Limit | **9 requests per minute per client** on `POST /api/chat` (`CHAT_RATE_LIMIT_PER_MINUTE`), matching the chat budget ([D-029](DECISIONS.md#d-029-chat-model-gemini-35-flash-lite-budget-9-per-minute-400-per-day)). `GET /api/health` is not limited. |
 | Client | Identified by IP address, used only in memory for counting. |
 | Storage | In memory only. Counts are never written to disk or logged, and reset when the server restarts. |
 | When exceeded | `429 rate_limited` with `Retry-After`. The frontend shows "Too many requests. Please wait a moment." |
 | What counts | Every `POST /api/chat` request that is accepted by the limiter, **including invalid ones** (`413`, `415`, `422`): the limit is checked before the body is read. Requests refused with `429` don't count, so a client that waits recovers. CORS preflight (`OPTIONS`) requests don't count. |
-| Window | Sliding: a request is refused when 20 accepted requests fall in the last 60 seconds. `Retry-After` is the seconds until the oldest of them leaves the window (at least 1). |
-| Scope | Per server process. If hosting ever runs several worker processes, each counts separately. Implemented in `backend/app/api/rate_limit.py` (T-041). |
+| Window | Sliding: a request is refused when 9 accepted requests fall in the last 60 seconds. `Retry-After` is the seconds until the oldest of them leaves the window (at least 1). |
+| Scope | Per server process. If hosting ever runs several worker processes, each counts separately. Implemented in `backend/app/api/rate_limit.py` (T-041). The limit is **per client**, so the project-wide chat budget (D-029) holds only while one client uses the server: several clients at once could together exceed Google's limit (15 a minute). A shared limit across all clients is in the TASKS backlog. |
 
 Rate limiting protects the Gemini quota and budget
 ([PRD §9](PRD.md#9-non-functional-requirements), Cost). Behaviour behind a proxy (which

@@ -24,15 +24,20 @@ starting a new session.
 |---|---|
 | **Milestone** | M2: RAG Question-Answering API 🟡 in progress (planned 2026-11-26, T-033) |
 | **Phase** | M0 and M1 complete and merged |
-| **Application code** | Ingestion pipeline complete (`backend/app/`): crawler, cleaner, PII check, chunker, Gemini embedding provider, ChromaDB vector store provider, ingest command (T-032). API skeleton with health check (T-034); `POST /api/chat` input checks with a fake service (T-035); Gemini chat provider (T-036); prompt builder and citation checker (T-037); RAG service (T-038); relevance measurement command and the first evaluation set (T-039); `POST /api/chat` connected to the RAG service (T-040); rate limiting (T-041); metadata-only logging and canary test (T-042); evaluation command (T-043, in progress); chat model switched to `gemini-3.5-flash-lite` (T-047); evaluation pacing (T-045, uncommitted) |
-| **Uncommitted work** | T-045 on branch `feat/m2-eval-pacing`: evaluation delay and resume list. T-043's evaluation command and T-047 merged (PR #20) |
-| **Next step** | Owner reviews and commits T-045; then T-046 (API rate limit 9 a minute); then T-043: full evaluation rerun (owner approval) and close M2 |
+| **Application code** | Ingestion pipeline complete (`backend/app/`): crawler, cleaner, PII check, chunker, Gemini embedding provider, ChromaDB vector store provider, ingest command (T-032). API skeleton with health check (T-034); `POST /api/chat` input checks with a fake service (T-035); Gemini chat provider (T-036); prompt builder and citation checker (T-037); RAG service (T-038); relevance measurement command and the first evaluation set (T-039); `POST /api/chat` connected to the RAG service (T-040); rate limiting (T-041); metadata-only logging and canary test (T-042); evaluation command (T-043, in progress); chat model switched to `gemini-3.5-flash-lite` (T-047); evaluation pacing (T-045); API rate limit 9 a minute (T-046, uncommitted) |
+| **Uncommitted work** | T-046 on branch `feat/m2-rate-limit-budget`: API rate limit 9 a minute. T-045 merged (PR #21) |
+| **Next step** | Owner reviews and commits T-046 and sets `CHAT_RATE_LIMIT_PER_MINUTE` in `.env` to 9 (or removes it); then T-043: full evaluation rerun (owner approval) and close M2 |
 | **Blocking M2** | Nothing |
 
 ## Progress Log
 
 ### 2026-12-01
 
+- **T-046 done (awaiting commit):** `CHAT_RATE_LIMIT_PER_MINUTE` default 20 → 9
+  (D-029). **Gotcha:** the limit is per client IP, so the project-wide budget
+  holds only for one client; a shared limit is in the backlog. An `.env` that
+  still sets 20 overrides the new default.
+- **T-045 merged** (PR #21).
 - **T-045 done (awaiting commit):** `run_eval` default delay 7 s (chat budget 9 a
   minute, D-029). When Gemini stays busy it stops and prints the unfinished IDs
   with a `--ids` resume command. Usage is now in DEVELOPMENT §6. Offline only.

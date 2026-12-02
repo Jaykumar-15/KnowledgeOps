@@ -37,7 +37,6 @@ made while planning (2026-11-26, T-033):
 
 | ID | Task | Acceptance criteria | Status |
 |---|---|---|---|
-| T-046 | Align the API rate limit with the chat budget: `CHAT_RATE_LIMIT_PER_MINUTE` defaults to 20 but the budget is 9 a minute (D-029) | Default lowered to 9; `.env.example` and API_SPEC §5 updated; existing rate-limit tests updated | ⬜ To do |
 | T-043 | M2 exit check | With owner approval, a `live` run of sample in-scope and out-of-scope questions; citations checked by hand; results in MEMORY; ROADMAP, CLAUDE.md stage, and DEVELOPMENT updated. **M2 exit criteria:** valid citations for sample questions, correct refusal of out-of-scope ones. *Progress:* evaluation command built; first real run (2026-11-30) failed on Gemini overload and found a bug (fixed, D-027); rerun pending | 🟡 In progress |
 
 ### Owner actions and external dependencies
@@ -94,6 +93,7 @@ made while planning (2026-11-26, T-033):
 | T-044 | Free-tier chat budget recorded (D-028): Google's limits read from AI Studio 2026-12-01 (`gemini-3.8-flash` 5/min, 250K TPM, 20/day; `gemini-embedding-2` 100/min, 30K TPM, 1K/day; per project, daily reset at midnight Pacific); owner's budget **3 a minute, 16 a day**; `config.py` comment and DEVELOPMENT §6 updated; no behaviour change | 2026-12-01 |
 | T-047 | Chat model switched to `gemini-3.5-flash-lite` (D-029; D-004 and D-028 superseded): Google's free-tier limits 15/min, 500/day; owner's budget **9 a minute, 400 a day**; thinking stays `low`; settings and docs only, no logic change; offline tests, ruff, mypy pass. **Live smoke test 5/5** (owner approved): Q001 answered citing kb-278/kb-1480; Q034 refused; Q026 answered citing kb-6632; 2-turn chat through the real server ("How do I apply for CPT?" → Q030 with the real answer as history) answered, turn 2 citing kb-3363; server log held metadata only | 2026-12-01 |
 | T-045 | Evaluation paced for the chat budget (D-029): `run_eval` default delay 5 s → **7 s** (9 a minute); when Gemini stays busy the run stops and prints the unfinished question IDs with a `--ids` resume command (the question that hit the limit included); splitting across days dropped (40 questions fit in one day); 2 offline tests; DEVELOPMENT §6 **Evaluation** usage added, TEST_PLAN §4.4 links to it | 2026-12-01 |
+| T-046 | API rate limit aligned with the chat budget (D-029): `CHAT_RATE_LIMIT_PER_MINUTE` default 20 → **9**; `.env.example`, API_SPEC §5 (limit, window, and a note that the limit is per client, so the project budget holds only for one client), DESIGN starting values updated; rate-limit tests updated (10th request refused) and a test pins the default | 2026-12-01 |
 
 ## Backlog
 
@@ -118,3 +118,5 @@ Unprioritized. Each item is promoted to a task when its milestone starts.
 - Adversarial test: indirectly worded requests for another person's contact
   details (for example "How to find student contact number?") must be refused,
   not reinterpreted (MEMORY 2026-12-01).
+- Shared chat rate limit across all clients, so several users at once can't
+  together exceed Google's 15 a minute (the T-046 limit is per client; API_SPEC §5).

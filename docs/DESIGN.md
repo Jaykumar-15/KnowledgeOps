@@ -360,7 +360,7 @@ A single page:
 | History turns | 6 | `CHAT_MAX_HISTORY_TURNS` |
 | History size | 6,000 characters | `CHAT_MAX_HISTORY_CHARS` |
 | Support link | Empty until provided | `SUPPORT_URL` |
-| Chat rate limit | 20 requests per minute per client | `CHAT_RATE_LIMIT_PER_MINUTE` |
+| Chat rate limit | 9 requests per minute per client (D-029) | `CHAT_RATE_LIMIT_PER_MINUTE` |
 
 All settings are listed in [ARCHITECTURE §8](ARCHITECTURE.md#8-configuration-planned-environment-variables)
 and `.env.example` (T-013).
