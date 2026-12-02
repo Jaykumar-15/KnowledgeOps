@@ -237,7 +237,7 @@ Re-run it when chunking, the embedding model, or the sources change, and update
 **Evaluation** (T-043, T-045, T-057; [TEST_PLAN §4](TEST_PLAN.md#4-evaluation-set-m4)):
 run the hand-written questions through the real chat API and score the answers.
 It **calls Gemini**, so run it only with the owner's approval. A full run (52
-questions) uses one embedding per question and about 35–45 chat requests (questions
+questions) uses one embedding per question (two for questions with history, T-070) and about 35–45 chat requests (questions
 with no chunk over the threshold skip Gemini), and takes about 6–7 minutes.
 
 - **Terminal:** each question's top-k search hits with scores, its sources, and its

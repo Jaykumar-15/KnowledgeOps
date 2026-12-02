@@ -85,6 +85,39 @@ def retrieval_query(question: str, history: Sequence[Turn]) -> str:
     return "\n".join([question.strip(), *reversed(recent)])
 
 
+def retrieval_queries(question: str, history: Sequence[Turn]) -> list[str]:
+    """Texts to search for (DESIGN §4, T-070): the question on its own, plus the
+    follow-up combination when there are earlier user questions. The question
+    alone keeps a topic switch from being pulled back to the earlier topic; the
+    combination finds what a reference such as "it" points to."""
+    alone = question.strip()
+    combined = retrieval_query(question, history)
+    return [alone] if combined == alone else [alone, combined]
+
+
+def merge_hits(hit_lists: Sequence[Sequence[SearchHit]], top_k: int) -> list[SearchHit]:
+    """One list of at most ``top_k`` hits, taking turns between the lists (T-070).
+
+    Rank 1 of each list, then rank 2 of each, and so on, so a strong earlier
+    topic in the combined search can't crowd out the question's own topic. A
+    chunk found by both searches appears once, at its first position, with its
+    higher score.
+    """
+    merged: dict[str, SearchHit] = {}
+    for rank in range(max((len(hits) for hits in hit_lists), default=0)):
+        for hits in hit_lists:
+            if rank >= len(hits):
+                continue
+            hit = hits[rank]
+            seen = merged.get(hit.chunk.chunk_id)
+            if seen is None:
+                if len(merged) < top_k:
+                    merged[hit.chunk.chunk_id] = hit
+            elif hit.similarity > seen.similarity:
+                merged[hit.chunk.chunk_id] = hit
+    return list(merged.values())
+
+
 class RagService:
     def __init__(
         self,
@@ -108,18 +141,22 @@ class RagService:
     def answer(self, question: str, history: Sequence[Turn]) -> ChatAnswer:
         deadline = self._clock() + ANSWER_TIME_LIMIT
 
-        try:
-            vector = self._embedder.embed_query(
-                retrieval_query(question, history), budget=deadline - self._clock()
+        hit_lists: list[list[SearchHit]] = []
+        for query in retrieval_queries(question, history):
+            try:
+                vector = self._embedder.embed_query(
+                    query, budget=deadline - self._clock()
+                )
+            except EmbeddingBusy as error:
+                raise AnswerBusy("embedding quota", error.retry_after) from None
+            except EmbeddingTimeout:
+                raise AnswerTimeout("embedding timed out") from None
+            except EmbeddingError:
+                raise AnswerFailed("embedding failed") from None
+            hit_lists.append(
+                self._store.search(vector, top_k=self.top_k, access_level=ACCESS_LEVEL)
             )
-        except EmbeddingBusy as error:
-            raise AnswerBusy("embedding quota", error.retry_after) from None
-        except EmbeddingTimeout:
-            raise AnswerTimeout("embedding timed out") from None
-        except EmbeddingError:
-            raise AnswerFailed("embedding failed") from None
-
-        hits = self._store.search(vector, top_k=self.top_k, access_level=ACCESS_LEVEL)
+        hits = merge_hits(hit_lists, self.top_k)
         chunks = [
             ContextChunk(
                 doc_id=hit.chunk.doc_id,

@@ -991,3 +991,23 @@ to the new chat model; its thinking facts are in
   the M4 exit check (T-066). Updating your own details and contacting offices
   still work; watch for over-refusal of legitimate "how do I contact" questions.
 
+## D-037: Follow-up search: the question alone and the combination, taking turns
+
+**Date:** 2026-12-02 · **Status:** Accepted (owner, T-070)
+
+- **Context:** follow-ups were searched with one text: the question plus the last
+  2 user questions (DESIGN §4). After the programme pages were added (T-067), "CPT"
+  after two master's questions found only master's pages (0.789…), so no CPT
+  article reached Gemini (Q053).
+- **Decision:** with earlier user questions, search twice (the question alone and
+  the combination) and merge by taking turns between the two result lists, each
+  chunk once with its higher score, up to top-k. Without history, one search.
+- **Alternatives:** keep each chunk's best score and the top-k (agreed first, but
+  with the real scores it kept 1 CPT chunk and 4 master's chunks); combine with
+  only the last user question; search the combination only when the question
+  alone finds nothing. A Gemini call to rewrite the question was not considered
+  (cost, latency, and attack surface).
+- **Consequences:** one extra query embedding per follow-up (at the 400-a-day chat
+  budget, at most about 800 of the 1,000 daily embeddings) and about 0.3 s more.
+  Each search keeps at least about half of the context slots.
+

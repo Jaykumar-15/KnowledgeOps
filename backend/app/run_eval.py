@@ -10,7 +10,8 @@ prints the unfinished question IDs as a ``--ids`` command to resume with (T-045)
 
 Each question goes through the real route, RAG service, ChromaDB, and Gemini
 (in-process, no separate server). This **calls Gemini** (free tier, RULES R12):
-one query embedding per question, plus one generation when a chunk passes the
+one query embedding per question (two with history, T-070), plus one generation
+when a chunk passes the
 threshold. Run it only with the owner's approval.
 
 Answers are printed to the terminal for the manual groundedness review. They are
