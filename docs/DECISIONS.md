@@ -948,3 +948,24 @@ to the new chat model; its thinking facts are in
 - **Consequences:** reviews report both numbers until T-061 lands, so citation
   precision stays visible (TEST_PLAN §4.3).
 
+## D-035: System instruction: answer the current question, use history only for references
+
+**Date:** 2026-12-02 · **Status:** Accepted (owner, T-059)
+
+- **Context:** in the owner's browser test, "CPT" after two master's-degree
+  questions got NOT_FOUND. T-059 showed the search found the CPT articles (about
+  0.76); Gemini read the bare term as continuing the earlier topic and found no
+  answer to that combination. With no history, or unrelated history, it answered.
+- **Decision:** add rule 6 to the system instruction (DESIGN §5.1): answer the
+  question in `<question>`; use `<history>` only when the question clearly refers
+  back to it; otherwise ignore earlier topics, and a single term asks about that
+  term.
+- **Alternatives:** stop sending earlier not-found exchanges as history (reverses
+  the T-052 owner decision, loses context for a rephrase, and doesn't help when an
+  unrelated *answered* topic interferes); both. A softer first wording ("use
+  history only to understand what the question refers to") did not fix the case.
+- **Consequences:** the prompt changed, so the full evaluation is re-run
+  (TEST_PLAN §4.4) at the latest in the M4 exit check (T-066). Follow-ups that
+  refer back ("it", "the request") still work (Q026–Q030, Q051); watch for
+  follow-ups phrased without a clear reference.
+
