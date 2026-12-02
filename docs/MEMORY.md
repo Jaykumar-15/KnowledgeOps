@@ -25,14 +25,19 @@ starting a new session.
 | **Milestone** | M3: Chat UI 🟡 in progress (planned 2026-12-01, T-048). M2 ✅ complete (2026-12-01, T-043) |
 | **Phase** | M0, M1, and M2 complete |
 | **Application code** | Ingestion pipeline complete (`backend/app/`): crawler, cleaner, PII check, chunker, Gemini embedding provider, ChromaDB vector store provider, ingest command (T-032). API skeleton with health check (T-034); `POST /api/chat` input checks with a fake service (T-035); Gemini chat provider (T-036); prompt builder and citation checker (T-037); RAG service (T-038); relevance measurement command and the first evaluation set (T-039); `POST /api/chat` connected to the RAG service (T-040); rate limiting (T-041); metadata-only logging and canary test (T-042); evaluation command and M2 exit check (T-043); chat model switched to `gemini-3.5-flash-lite` (T-047); evaluation pacing (T-045); API rate limit 9 a minute (T-046) |
-| **Uncommitted work** | T-048 (M3 plan) on branch `docs/m3-plan`. T-043 merged (PR #23) |
-| **Next step** | Owner reviews and commits the M3 plan; then T-049 (API client) |
+| **Uncommitted work** | T-049 on branch `feat/m3-api-client`: frontend API client. T-048 merged (PR #24) |
+| **Next step** | Owner reviews and commits T-049; then T-050 (safe answer renderer) |
 | **Blocking M3** | Nothing |
 
 ## Progress Log
 
 ### 2026-12-01
 
+- **T-049 done (awaiting commit):** frontend API client `src/api/chat.ts`, 28
+  offline tests. **Gotchas:** the server counts lengths in code points, so the
+  frontend uses `countChars` (`[...text].length`), never `.length`; the 45 s
+  client time limit also covers reading the body, not only the headers.
+- **T-048 merged** (PR #24).
 - **T-048 done (awaiting commit):** M3 planned: T-049 API client, T-050 answer
   renderer, T-051 components, T-052 chat page, T-053 exit check. Owner decisions:
   own Markdown subset renderer, no new dependency (D-030); the browser calls the
