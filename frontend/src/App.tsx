@@ -59,16 +59,22 @@ export default function App({ send = sendChat }: AppProps) {
     }, seconds * 1000);
   }
 
-  async function ask(id: number, question: string, history: HistoryTurn[]) {
+  async function ask(
+    id: number,
+    question: string,
+    history: HistoryTurn[],
+    startedAt: number,
+  ) {
     const started = conversation.current;
     const result = await send(question, history);
     if (started !== conversation.current) return;
+    const at = Date.now();
 
     if (result.kind === "answer") {
       const response: ChatResponse = result.response;
       updateEntry(id, (entry) => ({
         ...entry,
-        outcome: { kind: "response", response },
+        outcome: { kind: "response", response, at, durationMs: at - startedAt },
       }));
       return;
     }
@@ -80,7 +86,7 @@ export default function App({ send = sendChat }: AppProps) {
       startRateLimitWait(retryAfterSeconds ?? 10);
       return;
     }
-    updateEntry(id, (entry) => ({ ...entry, outcome: { kind: "error" } }));
+    updateEntry(id, (entry) => ({ ...entry, outcome: { kind: "error", at } }));
   }
 
   function handleSubmit(): void {
@@ -88,19 +94,30 @@ export default function App({ send = sendChat }: AppProps) {
     const question = input.trim();
     const history = historyFrom(entries);
     const id = nextId.current++;
+    const now = Date.now();
     setEntries((current) => [
       ...current,
-      { id, question, history, outcome: { kind: "loading" } },
+      {
+        id,
+        question,
+        askedAt: now,
+        history,
+        outcome: { kind: "loading", startedAt: now },
+      },
     ]);
     setInput("");
-    void ask(id, question, history);
+    void ask(id, question, history, now);
   }
 
   function handleRetry(id: number): void {
     const entry = entries.find((item) => item.id === id);
     if (entry === undefined || sendingBlocked) return;
-    updateEntry(id, (item) => ({ ...item, outcome: { kind: "loading" } }));
-    void ask(id, entry.question, entry.history);
+    const now = Date.now();
+    updateEntry(id, (item) => ({
+      ...item,
+      outcome: { kind: "loading", startedAt: now },
+    }));
+    void ask(id, entry.question, entry.history, now);
   }
 
   function handleNewConversation(): void {

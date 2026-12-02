@@ -1,4 +1,6 @@
 // Answer card (T-051, DESIGN §10.1): answer text, Sources list, and the AI notice.
+import type { ReactNode } from "react";
+
 import type { ChatResponse } from "../api/chat";
 import AnswerText from "./AnswerText";
 import { safeHref } from "./safeUrl";
@@ -7,7 +9,13 @@ const LINK_CLASS =
   "text-blue-700 underline hover:text-blue-900 focus-visible:rounded-sm " +
   "focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-700";
 
-export default function AnswerCard({ response }: { response: ChatResponse }) {
+interface AnswerCardProps {
+  response: ChatResponse;
+  /** Shown at the bottom right, on the notice line (T-054: message time). */
+  meta?: ReactNode;
+}
+
+export default function AnswerCard({ response, meta }: AnswerCardProps) {
   return (
     <article className="space-y-4 rounded-lg border border-gray-200 bg-white p-4 text-gray-900 shadow-sm">
       <AnswerText text={response.answer} />
@@ -37,9 +45,12 @@ export default function AnswerCard({ response }: { response: ChatResponse }) {
           </ol>
         </section>
       )}
-      <p className="text-xs text-gray-600">
-        AI-generated. Check important information with the official source.
-      </p>
+      <div className="flex flex-wrap items-end justify-between gap-x-4 gap-y-1">
+        <p className="text-xs text-gray-600">
+          AI-generated. Check important information with the official source.
+        </p>
+        {meta}
+      </div>
     </article>
   );
 }

@@ -256,3 +256,71 @@ test("writes nothing to localStorage, sessionStorage, or cookies", async () => {
   expect(sessionStorage.length).toBe(0);
   expect(document.cookie).toBe(cookieBefore);
 });
+
+test("times: inside the question box and the answer box, with the response time", async () => {
+  vi.useFakeTimers();
+  vi.setSystemTime(new Date(2026, 11, 1, 10, 42, 0));
+  const { box, log } = setup();
+  ask(box, "How do I reset my password?");
+
+  const bubble = within(log).getByText("How do I reset my password?");
+  // "You asked:" is read by screen readers but not copied with the text.
+  expect(bubble.querySelector(".sr-only")?.className).toContain("select-none");
+  const asked = bubble.querySelector("time");
+  expect(asked?.getAttribute("dateTime")).toBe(
+    new Date(2026, 11, 1, 10, 42, 0).toISOString(),
+  );
+
+  // While loading: a live seconds counter, no reply time yet.
+  const loading = within(log).getByText("Searching the documentation…");
+  act(() => {
+    vi.advanceTimersByTime(3000);
+  });
+  expect(loading.textContent).toBe("Searching the documentation…3.0 s");
+  expect(log.querySelectorAll("time")).toHaveLength(1);
+
+  act(() => {
+    vi.advanceTimersByTime(1200);
+  });
+  await reply(0, answered("Use the portal [1]."));
+  const card = within(log).getByRole("article");
+  const answeredAt = card.querySelector("time");
+  expect(answeredAt?.getAttribute("dateTime")).toBe(
+    new Date(2026, 11, 1, 10, 42, 4, 200).toISOString(),
+  );
+  expect(within(card).getByTitle("Response time").textContent).toContain("4.2 s");
+});
+
+test("times: the not-found and error boxes show a time; Retry gives a new one", async () => {
+  vi.useFakeTimers();
+  vi.setSystemTime(new Date(2026, 11, 1, 9, 0, 0));
+  const { box, log } = setup();
+  ask(box, "What's the weather?");
+  await reply(0, notFound());
+  expect(within(log).getByRole("article").querySelector("time")).not.toBeNull();
+
+  ask(box, "Second?");
+  await reply(1, failed("upstream_error"));
+  const error = within(log).getByText(
+    "Something went wrong. Please try again.",
+  ).parentElement;
+  expect(error?.querySelector("time")).not.toBeNull();
+
+  vi.setSystemTime(new Date(2026, 11, 1, 9, 5, 0));
+  fireEvent.click(within(log).getByRole("button", { name: "Retry" }));
+  vi.setSystemTime(new Date(2026, 11, 1, 9, 5, 2));
+  await reply(2, answered("Second answer."));
+  const cards = within(log).getAllByRole("article");
+  const last = cards.at(-1);
+  expect(last?.querySelector("time")?.getAttribute("dateTime")).toBe(
+    new Date(2026, 11, 1, 9, 5, 2).toISOString(),
+  );
+  expect(last && within(last).getByTitle("Response time").textContent).toContain(
+    "2.0 s",
+  );
+  // The question keeps the time it was first sent.
+  const question = within(log).getByText("Second?").querySelector("time");
+  expect(question?.getAttribute("dateTime")).toBe(
+    new Date(2026, 11, 1, 9, 0, 0).toISOString(),
+  );
+});

@@ -319,6 +319,7 @@ A single page:
 | Header | Product name and a **New conversation** button (clears history in memory). No Westcliff branding until [PRD Open Question 7](PRD.md#12-open-questions) is answered. |
 | Message list | The user's questions and the assistant's answer cards, newest at the bottom. |
 | Answer card | Answer text, **Sources** list (clickable links from metadata only, and only `http:`/`https:` URLs; otherwise the title is shown as text), and the notice "AI-generated. Check important information with the official source." |
+| Message times | Inside each box, bottom right (T-054): the question shows when it was sent; the answer, "not found", and error boxes show when the reply arrived, and answers also show how long it took (`10:42 AM · 4.2 s`). Earlier days add the date (`Nov 30, 10:42 AM`); hovering shows the full date and time. Times are `text-xs` grey, smaller and lighter than message text, so the message stays the focus. While loading, a response-time counter runs after "Searching the documentation…" (from `0.0 s` for each question, every 0.1 s) and stops at the time shown on the reply. Browser locale and time zone; nothing is stored. |
 | Input | Multi-line text box with a character counter (`n / 1,000`) and a **Send** button. |
 
 ### 10.2 States
@@ -346,7 +347,10 @@ A single page:
 - **Keyboard:** Enter sends; Shift+Enter adds a new line. All controls are reachable
   by keyboard with a visible focus outline.
 - **Screen readers:** the message list is a live region, so new answers are announced.
-  Controls have labels.
+  Controls have labels. Message times are fixed text in `<time>` elements; the live
+  loading counter is `aria-hidden`, so the log is not re-announced every second.
+  Screen-reader-only words ("You asked:", "answered in") are `select-none`, so they
+  are left out when a user copies the conversation.
 - **Contrast and sizing:** WCAG 2.1 AA target; works on mobile widths.
 - **Privacy:** history lives in component state only
   ([D-008](DECISIONS.md#d-008-stateless-server-chat-history-in-browser-memory-only)).

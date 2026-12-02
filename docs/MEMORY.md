@@ -25,14 +25,27 @@ starting a new session.
 | **Milestone** | M3: Chat UI 🟡 in progress (planned 2026-12-01, T-048). M2 ✅ complete (2026-12-01, T-043) |
 | **Phase** | M0, M1, and M2 complete |
 | **Application code** | Ingestion pipeline complete (`backend/app/`): crawler, cleaner, PII check, chunker, Gemini embedding provider, ChromaDB vector store provider, ingest command (T-032). API skeleton with health check (T-034); `POST /api/chat` input checks with a fake service (T-035); Gemini chat provider (T-036); prompt builder and citation checker (T-037); RAG service (T-038); relevance measurement command and the first evaluation set (T-039); `POST /api/chat` connected to the RAG service (T-040); rate limiting (T-041); metadata-only logging and canary test (T-042); evaluation command and M2 exit check (T-043); chat model switched to `gemini-3.5-flash-lite` (T-047); evaluation pacing (T-045); API rate limit 9 a minute (T-046) |
-| **Uncommitted work** | T-052 on branch `feat/m3-chat-page`: chat page. T-051 merged (PR #27) |
-| **Next step** | Owner reviews and commits T-052; then T-053 (M3 exit check, needs owner approval for 3–5 real Gemini calls) |
+| **Uncommitted work** | T-054 on branch `feat/m3-timestamps`: message times. T-052 merged (PR #28) |
+| **Next step** | Owner reviews and commits T-054; then T-053 (M3 exit check, needs owner approval for 3–5 real Gemini calls) |
 | **Blocking M3** | Nothing |
 
 ## Progress Log
 
 ### 2026-12-01
 
+- **T-054 done (awaiting commit):** message times inside each box (owner chose the
+  style: bottom right, smaller and lighter than the text), response time on
+  answers, live 0.1 s response-time counter while loading (restarts for each
+  question; owner asked after a browser try, since answers took 0.6–2.1 s); 16 offline tests. **Gotcha:** macOS
+  file names ignore case, so `messageTime.ts` next to `MessageTime.tsx` breaks the
+  TypeScript build (TS1149); the helpers are in `timeFormat.ts`. **Gotcha:**
+  `sr-only` text is copied with a text selection (and loses its trailing space),
+  so screen-reader-only words also get `select-none`.
+- **Owner browser test** (2026-12-01, about 25 real questions with T-054): times
+  and response times shown on every box (0.4–2.1 s). Four findings added to the
+  TASKS backlog: one-word questions refused, no programme-requirements content,
+  backticks shown in answers, repeated `[1]` on list items.
+- **T-052 merged** (PR #28).
 - **T-052 done (awaiting commit):** the chat page works against a fake API: all
   DESIGN §10.2 states, Retry, rate-limit wait, New conversation; 14 offline tests.
   Owner decision: "not found" exchanges are sent as history, failed questions are
