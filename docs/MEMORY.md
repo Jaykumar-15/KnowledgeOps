@@ -25,15 +25,19 @@ starting a new session.
 | **Milestone** | M4: Evaluation and Hardening 🟡 in progress (planned 2026-12-01, T-055). M3 ✅ complete (2026-12-01, T-053) |
 | **Phase** | M0, M1, M2, and M3 complete |
 | **Application code** | Ingestion pipeline complete (`backend/app/`): crawler, cleaner, PII check, chunker, Gemini embedding provider, ChromaDB vector store provider, ingest command (T-032). API skeleton with health check (T-034); `POST /api/chat` input checks with a fake service (T-035); Gemini chat provider (T-036); prompt builder and citation checker (T-037); RAG service (T-038); relevance measurement command and the first evaluation set (T-039); `POST /api/chat` connected to the RAG service (T-040); rate limiting (T-041); metadata-only logging and canary test (T-042); evaluation command and M2 exit check (T-043); chat model switched to `gemini-3.5-flash-lite` (T-047); evaluation pacing (T-045); API rate limit 9 a minute (T-046). Chat UI (`frontend/src/`): API client (T-049), answer renderer (T-050, inline code T-063), cards and input (T-051), chat page (T-052), message times (T-054) |
-| **Uncommitted work** | T-064 on branch `chore/m4-ci-workflow`: CI workflow. T-063 merged (PR #42) |
-| **Next step** | Owner reviews and commits T-064, pushes, and checks the first CI run on the PR; then T-065 (security review) |
+| **Uncommitted work** | T-065 on branch `chore/m4-security-review`: security review. T-064 merged (PR #43) |
+| **Next step** | Owner reviews and commits T-065; then T-066 (M4 exit check, full evaluation, ~57 chat calls) |
 | **Blocking M4** | Nothing |
 
 ## Progress Log
 
 ### 2026-12-02
 
-- **T-064 done (awaiting commit):** GitHub Actions CI on pull requests and `main`,
+- **T-065 done (awaiting commit):** every attack case passes; `cross-spawn` fixed;
+  4 ChromaDB server advisories with no fix accepted because the app runs ChromaDB
+  embedded (D-041). Watch: never start a Chroma server; run `uv audit` and
+  `npm audit` at each milestone review. 2 chat calls.
+- **T-064 done:** GitHub Actions CI on pull requests and `main`,
   no secrets, actions pinned by SHA (D-040). Checked in a clean `git archive` copy:
   no default test needs git-ignored data or `.env`. Branch types are only `feat/`,
   `fix/`, `docs/`, `chore/` (RULES §4): CI work goes on `chore/`.

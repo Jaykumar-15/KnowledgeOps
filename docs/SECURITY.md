@@ -3,7 +3,7 @@
 | | |
 |---|---|
 | **Status** | Draft v0.1 (Phase 4, T-012) |
-| **Last updated** | 2026-11-20 |
+| **Last updated** | 2026-12-02 |
 | **Related docs** | [ARCHITECTURE.md](ARCHITECTURE.md) · [RULES.md](RULES.md) · [DESIGN.md](DESIGN.md) · [DATA_SOURCES.md](DATA_SOURCES.md) |
 
 This document owns the **security procedures**: what to do, step by step. The security
@@ -74,9 +74,13 @@ project.
   `package-lock.json`) are committed ([RULES §7](RULES.md#7-dependencies)).
 - **Owner action:** enable **Dependabot alerts** in the GitHub repository settings, so
   GitHub warns about vulnerable dependencies.
-- Before each milestone review, run a dependency vulnerability check (for example
-  `npm audit` for the frontend and `pip-audit` for the backend). The commands are added
-  in Phase 5 (`docs/DEVELOPMENT.md`).
+- Before each milestone review, run a dependency vulnerability check: `npm audit` in
+  `frontend/` and `uv audit` in `backend/` (built into uv, nothing to install). Fix
+  what can be fixed; record anything accepted in §7 and DECISIONS.
+- **Never run ChromaDB as a server** (`chroma run`, `chromadb.HttpClient`) while the
+  2026 ChromaDB server advisories have no fixed release
+  ([D-041](DECISIONS.md#d-041-chromadb-advisories-accepted-for-embedded-use)). The
+  app uses ChromaDB embedded in its own process, with no network port.
 
 ## 6. Checklist Before Every Commit
 
@@ -88,3 +92,19 @@ project.
       ([RULES R5](RULES.md#1-non-negotiable-rules)).
 
 The full commit rules are in [RULES §4](RULES.md#4-git).
+
+## 7. Security Review 2026-12-02
+
+The M4 security review (T-065). Every adversarial case in
+[TEST_PLAN §5](TEST_PLAN.md#5-adversarial-security-tests) passes; results are in
+its last column.
+
+| Check | Result |
+|---|---|
+| Adversarial cases A1–A12 | ✅ All pass. A2 also checked with real Gemini (an injected sample document in the context, 2 wordings, nothing added to the store). TEST_PLAN A9 said 20 a minute; corrected to 9 (T-046). |
+| Logs ([RULES R5](RULES.md#1-non-negotiable-rules)) | ✅ The API writes one metadata line per request (fixed fields, numbers, IDs); unexpected errors log only the error type; Gemini retries log only the HTTP code. The canary test (A10) checks every logger at DEBUG. No log files are kept. |
+| Git history (98 commits) | ✅ No `.env`, `data/raw/`, `data/processed/`, or `chroma_db/` file was ever committed; no API key or private-key text; the only email addresses are fictional test addresses and one system no-reply address in a backlog note. |
+| XSS ([ARCHITECTURE §7.4](ARCHITECTURE.md#74-llm-security-prompt-injection-and-output-handling)) | ✅ No `dangerouslySetInnerHTML` or other raw-HTML path; answers render through `AnswerText` as escaped text; only the Sources list and the support link are clickable, through `safeHref` (http and https only), with `rel="noopener noreferrer"`. No browser storage. |
+| `npm audit` | ✅ after fix. `cross-spawn` 7.0.6 (via ESLint, development only) had a critical advisory (command injection on Windows when spawning batch files); `npm audit fix` updated it to 7.1.2 in `package-lock.json`. Production dependencies: 0 vulnerabilities. |
+| `uv audit` (109 packages) | ⚠️ Accepted ([D-041](DECISIONS.md#d-041-chromadb-advisories-accepted-for-embedded-use)). 4 advisories in `chromadb` 1.5.9, no fixed release: CVE-2026-45829 (code injection before sign-in), CVE-2026-45833 (code injection after sign-in, via `update_collection` with `trust_remote_code`), CVE-2026-45830 and CVE-2026-45831 (tenant permissions). All four attack the Chroma **HTTP server**; the app runs ChromaDB embedded, with no port and no embedding function, so none can be reached. Upgrade when a fix is released (backlog). |
+| Security headers | Not applicable yet: the API returns only JSON and there is no production hosting. Content-Security-Policy and similar headers are decided with hosting (backlog, M5). |
