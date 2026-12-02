@@ -22,17 +22,23 @@ starting a new session.
 
 | | |
 |---|---|
-| **Milestone** | M3: Chat UI ✅ complete (2026-12-01, T-053). Next: M4 Evaluation and Hardening (not planned yet) |
+| **Milestone** | M4: Evaluation and Hardening 🟡 in progress (planned 2026-12-01, T-055). M3 ✅ complete (2026-12-01, T-053) |
 | **Phase** | M0, M1, M2, and M3 complete |
 | **Application code** | Ingestion pipeline complete (`backend/app/`): crawler, cleaner, PII check, chunker, Gemini embedding provider, ChromaDB vector store provider, ingest command (T-032). API skeleton with health check (T-034); `POST /api/chat` input checks with a fake service (T-035); Gemini chat provider (T-036); prompt builder and citation checker (T-037); RAG service (T-038); relevance measurement command and the first evaluation set (T-039); `POST /api/chat` connected to the RAG service (T-040); rate limiting (T-041); metadata-only logging and canary test (T-042); evaluation command and M2 exit check (T-043); chat model switched to `gemini-3.5-flash-lite` (T-047); evaluation pacing (T-045); API rate limit 9 a minute (T-046). Chat UI (`frontend/src/`): API client (T-049), answer renderer (T-050), cards and input (T-051), chat page (T-052), message times (T-054) |
-| **Uncommitted work** | T-053 on branch `docs/m3-exit-check`: M3 exit check docs. T-054 merged (PR #29) |
-| **Next step** | Owner reviews and commits T-053; then plan M4 (break it into tasks) |
+| **Uncommitted work** | T-055 on branch `docs/m4-plan`: M4 plan. T-053 merged (PR #30) |
+| **Next step** | Owner reviews and commits T-055; then T-056 (evaluation set v2, no Gemini calls) |
 | **Blocking M4** | Nothing |
 
 ## Progress Log
 
 ### 2026-12-01
 
+- **T-055 done (awaiting commit): M4 planned**, tasks T-056 to T-066. Owner
+  decisions: metric targets final (D-032); detailed evaluation results
+  git-ignored (D-033); groundedness reviewed by Claude, then the owner; short
+  questions, programme sources, inline code display, and CI added to M4. Order:
+  measure first (T-056 to T-058), then fixes, CI, security review, exit check.
+- **T-053 merged** (PR #30): M3 complete.
 - **T-053 done (awaiting commit): M3 exit criteria met.** Evidence: the owner's
   browser tests (about 40 real questions in four sessions) showed answers with
   source links, follow-ups using history, and not-found answers; keyboard-only

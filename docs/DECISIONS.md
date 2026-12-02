@@ -901,3 +901,33 @@ to the new chat model; its thinking facts are in
   behaves differently from a hosted setup and hides CORS problems until deployment.
 - **Consequences:** hosting (PRD Open Question 5) sets `VITE_API_BASE_URL` at build
   time and `CORS_ALLOWED_ORIGINS` on the server to match.
+
+## D-032: PRD metric targets confirmed as final
+
+**Date:** 2026-12-01 · **Status:** Accepted (owner, T-055)
+
+- **Context:** PRD §10 marked its metric targets as proposed until a baseline
+  existed. The T-043 baseline (40 questions) met all of them.
+- **Decision:** the targets are final for the MVP: retrieval hit rate ≥ 85%,
+  groundedness ≥ 90%, correct refusal ≥ 90%, citation validity 100%.
+- **Alternatives:** raising them because the baseline is above them; waiting for
+  the larger M4 evaluation set. Kept as they are so harder questions added in M4
+  don't move the goalposts.
+- **Consequences:** the M4 exit check (T-066) compares against these values; a
+  miss is documented with a reason rather than the target being changed.
+
+## D-033: Detailed evaluation results are git-ignored
+
+**Date:** 2026-12-01 · **Status:** Accepted (owner, T-055)
+
+- **Context:** TEST_PLAN §4.4 left open where detailed evaluation results are
+  stored. Each run produces an answer, citations, and retrieval details per
+  question.
+- **Decision:** `run_eval` writes one JSONL file per run to `data/eval/results/`,
+  which is git-ignored. Only the metric summary and date go in MEMORY.md.
+- **Alternatives:** committing each run (comparable across commits, but adds
+  model-generated text derived from university pages to git); a summary only (no
+  way to review answers after the run).
+- **Consequences:** results stay on the owner's machine; comparing runs means
+  keeping the files. Set up in T-057.
+

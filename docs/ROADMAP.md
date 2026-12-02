@@ -93,6 +93,8 @@ are in [MEMORY.md](MEMORY.md).
 
 ## M4: Evaluation and Hardening
 
+**Status:** 🟡 in progress. Tasks T-056 to T-066 in [TASKS.md](TASKS.md) (planned 2026-12-01, T-055).
+
 - Hand-written evaluation set (in-scope and out-of-scope questions; no real user
   questions), defined in `docs/TEST_PLAN.md`
 - Measure the PRD success metrics (retrieval hit rate, groundedness, correct refusal,
