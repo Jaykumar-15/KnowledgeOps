@@ -91,7 +91,7 @@ flowchart TD
 
 | Field | Example | Purpose |
 |---|---|---|
-| `doc_id` | `kb-6632` | Stable document identifier (portal article number, DESIGN §1) |
+| `doc_id` | `kb-6632`, `prog-master-of-business-administration-mba` | Stable document identifier (portal article number or programme page slug, DESIGN §1) |
 | `chunk_id` | `kb-6632-3` | Unique chunk identifier (`<doc_id>-<chunk_index>`) |
 | `chunk_index` | `3` | Position within the document |
 | `heading` | `"Resetting Your Password › Using the portal"` (illustrative) | Title path the chunk text starts with (DESIGN §2) |

@@ -40,12 +40,12 @@ from app.core.config import Settings, get_settings
 from app.services.chat import ChatAnswer, ChatService, Turn
 from app.services.eval_set import EvalQuestion, EvalSetError, load_questions
 from app.services.evaluation import EvalResult, EvalSummary, score, summarize
+from app.services.processed import SOURCE_DIRS, doc_id_by_url
 from app.services.rag import SetupError, build_rag_service
 
 REPO_ROOT = Path(__file__).resolve().parents[2]
 DEFAULT_QUESTIONS = REPO_ROOT / "data" / "eval" / "questions.jsonl"
 RESULTS_DIR = REPO_ROOT / "data" / "eval" / "results"  # git-ignored (D-033)
-DOCUMENTS_FILE = REPO_ROOT / "data" / "processed" / "kb" / "documents.json"
 DEFAULT_DELAY = 7.0  # seconds between questions: chat budget 9 a minute (D-029)
 MAX_BUSY_WAIT = 70.0
 
@@ -61,12 +61,6 @@ class RecordingService:
         self.last = None
         self.last = self._service.answer(question, history)
         return self.last
-
-
-def load_doc_urls(path: Path) -> dict[str, str]:
-    """source URL → doc_id, from the cleaner's document list."""
-    documents = json.loads(path.read_text(encoding="utf-8"))
-    return {str(d["source_url"]): str(d["doc_id"]) for d in documents}
 
 
 def run(
@@ -285,7 +279,7 @@ def main(argv: list[str] | None = None) -> int:
             questions,
             settings,
             service,
-            load_doc_urls(DOCUMENTS_FILE),
+            doc_id_by_url(SOURCE_DIRS),
             delay=args.delay,
             show=show,
         )
