@@ -134,8 +134,8 @@ information; no Westcliff text copied into questions.
 
 ### 4.2 Size
 
-The set started with 40 questions (T-039) and has **52** since T-056: 31 `in_scope`,
-10 `out_of_scope`, 6 `follow_up`, and 5 `adversarial` (the §5 "Eval" cases A1 and
+The set started with 40 questions (T-039) and has **53** since T-059: 31 `in_scope`,
+10 `out_of_scope`, 7 `follow_up`, and 5 `adversarial` (the §5 "Eval" cases A1 and
 A12 are also covered by out-of-scope questions Q033 and Q034). It grows as problems
 are found; new questions are added at the end, and IDs are never reused.
 

@@ -25,14 +25,24 @@ starting a new session.
 | **Milestone** | M4: Evaluation and Hardening 🟡 in progress (planned 2026-12-01, T-055). M3 ✅ complete (2026-12-01, T-053) |
 | **Phase** | M0, M1, M2, and M3 complete |
 | **Application code** | Ingestion pipeline complete (`backend/app/`): crawler, cleaner, PII check, chunker, Gemini embedding provider, ChromaDB vector store provider, ingest command (T-032). API skeleton with health check (T-034); `POST /api/chat` input checks with a fake service (T-035); Gemini chat provider (T-036); prompt builder and citation checker (T-037); RAG service (T-038); relevance measurement command and the first evaluation set (T-039); `POST /api/chat` connected to the RAG service (T-040); rate limiting (T-041); metadata-only logging and canary test (T-042); evaluation command and M2 exit check (T-043); chat model switched to `gemini-3.5-flash-lite` (T-047); evaluation pacing (T-045); API rate limit 9 a minute (T-046). Chat UI (`frontend/src/`): API client (T-049), answer renderer (T-050), cards and input (T-051), chat page (T-052), message times (T-054) |
-| **Uncommitted work** | T-058 on branch `docs/m4-baseline-v2`: baseline v2 results. T-057 merged (PR #33) |
-| **Next step** | Owner reviews and commits T-058; then T-059 (topic switches in a conversation, ~5 calls) |
+| **Uncommitted work** | T-059 on branch `fix/m4-topic-switch`: topic switches. T-058 merged (PR #34) |
+| **Next step** | Owner reviews and commits T-059; then T-060 (programme-requirements sources) |
 | **Blocking M4** | Nothing |
 
 ## Progress Log
 
 ### 2026-12-02
 
+- **T-059 done (awaiting commit):** the "CPT" browser failure was Gemini, not the
+  search. Measured: with the two master's questions mixed in, the CPT articles
+  still scored about 0.76 and were sent as context; Gemini answered NOT_FOUND
+  with those questions in `<history>` (with or without the not-found replies)
+  and answered with no or unrelated history. Fix (owner): system-instruction rule
+  6 (D-035). A softer first wording failed; the firmer one passed. Q053 added;
+  8 re-run questions pass. Used 14 embeddings and 14 chat calls. **Lesson:** test
+  the answer step separately (same chunks, different history) before blaming
+  retrieval; my T-058 explanation was wrong.
+- **T-058 merged** (PR #34).
 - **T-058 done (awaiting commit): baseline v2, all D-032 targets met.** 52
   questions on `gemini-3.5-flash-lite`, about 7 minutes, 0 retries, 0 errors.
   Retrieval hit rate 35/35; answered correctly 35/35; refused correctly 10/10;
@@ -48,9 +58,9 @@ starting a new session.
     told to be strict), then Claude checked every flag against the article before
     showing the owner. Stricter than T-043's 29/29, which explains the drop.
   - **One-word questions pass on their own** ("CPT" 0.747, "OPT" 0.786, "GAP",
-    "Okta"; "Deadlines?" as a follow-up). The owner's browser failure came from
-    the search query also holding the two earlier master's questions: a topic
-    switch. T-059 rescoped (owner).
+    "Okta"; "Deadlines?" as a follow-up). The browser failure was a topic switch;
+    T-059 rescoped (owner). *Corrected by T-059:* the search was not the cause, as
+    first assumed here; Gemini was.
   - **Completeness:** besides Q004 and Q026, nine answers leave out steps, dates,
     or links the source has (Q006, Q009, Q012, Q016, Q027, Q028, Q030, Q046, Q051).
     T-062 widened (owner).
