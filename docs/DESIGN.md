@@ -307,7 +307,7 @@ owner's confirmation that they were reviewed. *Not built yet:* removing a passag
 
 ## 10. Chat UI
 
-Implements M3 ([ROADMAP](ROADMAP.md#m3-chat-ui)) under the frontend rules in
+Implements M3 ([ROADMAP](ROADMAP.md#m3-chat-ui--complete-2026-12-01)) under the frontend rules in
 [RULES §6](RULES.md#6-typescript--react-frontend).
 
 ### 10.1 Layout

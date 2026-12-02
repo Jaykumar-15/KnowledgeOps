@@ -3,7 +3,7 @@
 | | |
 |---|---|
 | **Status** | Draft v0.1 (Phase 4, T-008) |
-| **Last updated** | 2026-11-25 |
+| **Last updated** | 2026-12-01 |
 | **Related docs** | [RULES.md](RULES.md) · [DESIGN.md](DESIGN.md) · [API_SPEC.md](API_SPEC.md) · [ARCHITECTURE.md](ARCHITECTURE.md) · [PRD.md](PRD.md) |
 
 How we show that KnowledgeOps works and is safe. There are three layers:
@@ -160,8 +160,8 @@ Re-run the evaluation set when any of these change: the chat model, the embeddin
 model or dimension, chunking, the prompt, top-k, or the relevance threshold. Also
 re-run it when Google announces a deprecation affecting the configured model
 ([D-029](DECISIONS.md#d-029-chat-model-gemini-35-flash-lite-budget-9-per-minute-400-per-day)). Results are summarized (metric
-values and date) in [MEMORY.md](MEMORY.md); where detailed results are stored is
-decided in M4. How to run it: [DEVELOPMENT §6](DEVELOPMENT.md#6-ingestion-planned-available-from-m1)
+values and date) in [MEMORY.md](MEMORY.md); detailed results go to a git-ignored
+JSONL file in `data/eval/results/` ([D-033](DECISIONS.md#d-033-detailed-evaluation-results-are-git-ignored), set up in T-057). How to run it: [DEVELOPMENT §6](DEVELOPMENT.md#6-ingestion-planned-available-from-m1)
 (`uv run python -m app.run_eval`).
 
 ## 5. Adversarial Security Tests

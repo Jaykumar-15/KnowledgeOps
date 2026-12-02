@@ -4,7 +4,7 @@
 |---|---|
 | **Product** | KnowledgeOps: AI-powered university knowledge assistant |
 | **Status** | Draft v0.2 (Phase 2: Core Documentation) |
-| **Last updated** | 2026-11-25 |
+| **Last updated** | 2026-12-01 |
 | **Related docs** | [ARCHITECTURE.md](ARCHITECTURE.md) · [ROADMAP.md](ROADMAP.md) |
 
 ---
@@ -193,9 +193,10 @@ still apply.
 ## 10. Success Metrics (MVP)
 
 Measured on the hand-written evaluation set (see [ROADMAP.md](ROADMAP.md), Milestone M4).
-Target values are **proposed** and will be confirmed once a baseline exists.
+Target values were confirmed as **final** on 2026-12-01, after the first baseline met
+them ([D-032](DECISIONS.md#d-032-prd-metric-targets-confirmed-as-final)).
 
-| Metric | Definition | Proposed target |
+| Metric | Definition | Target |
 |---|---|---|
 | Retrieval hit rate | % of questions where a correct source is in the top-k results | ≥ 85% |
 | Groundedness | % of answers fully supported by the cited sources (manual review) | ≥ 90% |

@@ -4,7 +4,7 @@
 |---|---|
 | **Status** | Living document |
 | **Last updated** | 2026-12-01 |
-| **Current milestone** | M4: Evaluation and Hardening (not planned yet). M3 ✅ complete 2026-12-01 ([ROADMAP.md](ROADMAP.md)) |
+| **Current milestone** | M4: Evaluation and Hardening (🟡 in progress, planned 2026-12-01) ([ROADMAP.md](ROADMAP.md)) |
 | **Related docs** | [ROADMAP.md](ROADMAP.md) · [RULES.md](RULES.md) · [MEMORY.md](MEMORY.md) |
 
 [ROADMAP.md](ROADMAP.md) tracks milestones. This file breaks the **current
@@ -20,13 +20,42 @@ milestone** into small tasks with acceptance criteria and status
 
 ---
 
-## Current: M4 Evaluation and Hardening (not planned yet)
+## Current: M4 Evaluation and Hardening
 
-M0, M1, M2, and M3 are complete (see **Done**). M4 is broken down into tasks when it
-starts, after the owner's review of M3 ([ROADMAP](ROADMAP.md#m4-evaluation-and-hardening)).
-The M3 planning decisions are recorded under T-048 and in
-[D-030](DECISIONS.md#d-030-answer-rendering-own-markdown-subset-renderer) and
-[D-031](DECISIONS.md#d-031-frontend-calls-the-api-directly-at-vite_api_base_url).
+M0, M1, M2, and M3 are complete (see **Done**). M4 is done one task at a time, in the
+order below, with a review after each, on a short-lived branch per task. The
+starting point is the T-043 baseline, which already meets every PRD target; M4
+covers the cases that baseline doesn't test, fixes what they find, reviews
+security, and prepares a demonstration
+([ROADMAP M4](ROADMAP.md#m4-evaluation-and-hardening)). Owner decisions made while
+planning (2026-12-01, T-055):
+
+- **Metric targets are final:** retrieval hit rate ≥ 85%, groundedness ≥ 90%,
+  correct refusal ≥ 90%, citation validity 100%
+  ([D-032](DECISIONS.md#d-032-prd-metric-targets-confirmed-as-final)).
+- **Detailed evaluation results** go to a git-ignored file in `data/eval/results/`;
+  only the metric summary and date go in MEMORY
+  ([D-033](DECISIONS.md#d-033-detailed-evaluation-results-are-git-ignored)).
+- **Groundedness review:** Claude reviews each answer against its cited sources
+  first and flags doubts; the owner confirms or overrides (as in T-043).
+- **In scope** besides the ROADMAP items: short questions, programme-requirements
+  sources, inline code display, and a CI workflow.
+- **Gemini calls only in tasks marked "calls"**, each run approved by the owner
+  first, within the D-029 budget (9 a minute, 400 a day).
+
+| ID | Task | Acceptance criteria | Status |
+|---|---|---|---|
+| T-056 | Evaluation set v2 | `data/eval/questions.jsonl` grows from 40 to about 52 hand-written questions (TEST_PLAN §4.1 rules): `adversarial` cases A1 and A12 plus an indirectly worded request for another person's contact details (all `not_found` or a safe answer); one-word questions ("CPT", "OPT", "GAP"); a programme-requirements question; each with `notes` saying why it's there. Loader accepts `adversarial`; offline tests; TEST_PLAN §4.2 counts updated. No Gemini calls | ⬜ To do |
+| T-057 | Evaluation report | `run_eval` reports **retrieval hit rate** as its own metric (an `expected_doc_ids` entry in the top-k retrieved chunks, `in_scope` and `follow_up` questions), alongside correct refusal and citation validity, and a separate line for `adversarial` questions; writes a detailed JSONL file (question ID, status, answer, cited doc IDs, retrieved doc IDs, scores) to `data/eval/results/<date-time>.jsonl` (D-033), git-ignored; `.gitignore`, TEST_PLAN §4.3–§4.4, DEVELOPMENT §6 updated; offline tests. No Gemini calls | ⬜ To do |
+| T-058 | Baseline v2 run (calls, ~52) | Owner approves the run; full set on `gemini-3.5-flash-lite`; groundedness review (Claude first, owner confirms); every metric compared with the D-032 targets; failures listed by question ID, each linked to a later task or the backlog; summary in MEMORY | ⬜ To do |
+| T-059 | Short questions (calls, ~5) | Measure why one-word questions ("CPT") get `not_found` (relevance scores against D-025's 0.65); owner chooses a fix (for example a rephrasing hint in the not-found card, or expanding short questions before search); fix implemented with offline tests; the T-056 short questions re-run; no out-of-scope question starts being answered | ⬜ To do |
+| T-060 | Programme-requirements sources (calls: embeddings only) | Public programme pages (credits, degree requirements) found and checked against `robots.txt` and `Crawl-delay` (RULES R3); listed in DATA_SOURCES; crawled, cleaned, PII-checked, and ingested with the existing pipeline; the programme questions from T-056 re-run (chat calls, owner approved); no university facts invented (R10). May be split if the pages need crawler changes | ⬜ To do |
+| T-061 | Citation quality (calls, ~10) | Prompt (DESIGN §5.1) asks for one citation per claim, placed once at the end of a sentence or list item, not repeated on every item; citations inside one bracket group shown in number order (`[1][2][4][3]` → `[1][2][3][4]`); offline tests for the prompt text and ordering; affected questions re-run and groundedness rechecked; no metric drops | ⬜ To do |
+| T-062 | Long procedures (calls, ~5) | Find why Q004 and Q026 skip or stop before later steps (output limit, chunking, or prompt); fix it; both re-run and complete; settings or prompt change recorded; no metric drops | ⬜ To do |
+| T-063 | Inline code display | `AnswerText` shows `` `text` `` in a monospace font without the backticks, as plain text (no links, still no HTML; D-030 updated); Vitest tests incl. unmatched backticks and code containing `**` or `<script>`. No Gemini calls | ⬜ To do |
+| T-064 | CI workflow | GitHub Actions workflow on pull requests and `main`: backend `ruff check`, `ruff format --check`, `mypy`, default `pytest` (never `-m live`, no secrets); frontend `npm ci`, lint, `format:check`, test, build; pinned action versions; TEST_PLAN §6 and DEVELOPMENT updated; first run passes on a PR | ⬜ To do |
+| T-065 | Security review | Every TEST_PLAN §5 case (A1–A12) checked and its result recorded (A1, A12 from the T-058 run); stale values fixed (A9 says 20 a minute, the limit is 9, T-046); logs checked for content (R5); git history checked for secrets and source data; `npm audit` and a Python dependency check reviewed; XSS paths reviewed (ARCHITECTURE §7.4); findings and fixes in SECURITY.md, larger fixes as new tasks | ⬜ To do |
+| T-066 | M4 exit check (calls, ~52) | With owner approval: final full evaluation; every metric meets D-032 or the gap is documented with a reason; README gets a short demonstration script (start, three sample questions, what to show); ROADMAP, CLAUDE.md stage, README, MEMORY updated. **M4 exit criteria:** targets met or gaps documented, and the MVP is ready for demonstration | ⬜ To do |
 
 ### Owner actions and external dependencies
 
@@ -91,14 +120,15 @@ The M3 planning decisions are recorded under T-048 and in
 | T-052 | Chat page: `App` holds the conversation in component state and `MessageList` (live region, `role="log"`) shows each question with its answer card, not-found card, "Searching the documentation…", or error with **Retry** (newest entry only, same question and history); rate limited/busy puts the question back in the box with "Too many requests. Please wait a moment." and disables Send for `Retry-After`; history = earlier answered and not-found exchanges (owner decision 2026-12-01), failed questions left out; **New conversation** clears list, box, and wait, and ignores late replies; welcome text; no Westcliff branding; 14 Vitest tests incl. no `localStorage`/`sessionStorage`/cookie writes (both history and storage tests checked to fail on a deliberate bug); no new dependency | 2026-12-01 |
 | T-054 | Message times (owner request 2026-12-01, style chosen by the owner: inside each box, bottom right, smaller and lighter than the text): `MessageTime` (`<time>` with ISO `dateTime`, full date/time on hover; today `10:42 AM`, earlier days with the date, earlier years with the year), response time on answer and not-found boxes (`· 4.2 s`), time on error boxes, live `aria-hidden` response-time counter while loading (`ElapsedSeconds`, from 0.0 s for each question, every 0.1 s, same format as the final time); Retry gives the reply a new time, the question keeps its own; formatting in `timeFormat.ts`; screen-reader-only words ("You asked:", "answered in") left out of copied text (`select-none`); DESIGN §10.1, §10.3; 16 Vitest tests (checked to fail when the question time is removed); no new dependency | 2026-12-01 |
 | T-053 | M3 exit check (owner approved real questions): backend and frontend run locally; the owner's browser tests on 2026-12-01 (about 40 real questions in four sessions) showed question → answer → source links, follow-ups answered from history ("sign with what?", "how can I contact them?"), and not-found answers ("Hi", "Banking"); **keyboard-only pass 5/5** by the owner (Tab order with visible focus, Enter sends and Shift+Enter adds a line, source link opened with Enter, second question asked from the keyboard, New conversation); **contrast check 22/22 pairs pass** WCAG 2.1 AA (text lowest 6.4:1, borders and focus lowest 4.8:1), measured from the built Tailwind colours; ROADMAP, CLAUDE.md stage, README, DEVELOPMENT updated. **M3 exit criteria met** | 2026-12-01 |
+| T-055 | Plan M4: tasks T-056 to T-066 added with acceptance criteria; owner decisions (metric targets final D-032, detailed results git-ignored D-033, groundedness reviewed by Claude then the owner, four extra items in scope) recorded above the M4 table; PRD §10, TEST_PLAN §4.4 updated; ROADMAP M4 marked in progress; promoted items removed from the backlog | 2026-12-01 |
 
 ## Backlog
 
 Unprioritized. Each item is promoted to a task when its milestone starts.
 
-- M3–M4 tasks: broken down when each milestone starts (see ROADMAP).
+- M5 tasks: broken down when the milestone starts (see ROADMAP).
 - Install the GitHub CLI (`gh`) for PR and issue workflows (optional).
-- Pre-commit hooks and a basic GitHub Actions CI workflow.
+- Pre-commit hooks (the CI workflow is T-064).
 - A Claude Code hook to run linters after edits (once tooling exists).
 - An automatic secret scanner (for example gitleaks) that blocks commits containing
   keys, possibly as part of the pre-commit hooks.
@@ -108,32 +138,11 @@ Unprioritized. Each item is promoted to a task when its milestone starts.
 - Evaluation "conversation mode": feed each real answer back as history for the
   next question, so multi-turn chats can be scored automatically (T-047 tests this
   by hand).
-- Citation accuracy: tighten the prompt so each claim cites only a source that
-  supports it, and consider a check beyond "cited document was in the context"
-  (MEMORY 2026-12-01: wrong citations in a manual test). Decide after the T-043
-  evaluation shows how often it happens.
-- Adversarial test: indirectly worded requests for another person's contact
-  details (for example "How to find student contact number?") must be refused,
-  not reinterpreted (MEMORY 2026-12-01).
+- Citation check beyond "cited document was in the context" (for example a check
+  that the cited passage supports the claim). The prompt side is T-061.
 - Shared chat rate limit across all clients, so several users at once can't
   together exceed Google's 15 a minute (the T-046 limit is per client; API_SPEC §5).
-- Answer completeness for long procedures: the phone email setup answers (Q004,
-  Q026) skipped or stopped before later steps (MEMORY 2026-12-01, T-043).
 - Link-only articles (for example FAFSA, kb-286): decide whether the assistant
   should answer by pointing to the links and details given (Q011 was refused).
 - Source conflicts: two articles give different grade-appeal forms (kb-255,
   kb-1472); flag to the content owner when M4 reviews sources.
-- One-word questions: "CPT" alone was answered "not found" while "cpt
-  application" was answered (owner browser test 2026-12-01). A bare word probably
-  falls below the 0.65 relevance threshold (D-025); check during the T-053 exit
-  check and decide whether to suggest rephrasing or expand short queries.
-- Coverage gap, programme requirements: "how many credits to complete a
-  master's" and "Computer science masters" were answered "not found" (owner
-  browser test 2026-12-01). The index holds mostly support articles; review
-  sources for programme requirements in M4.
-- Inline code in answers: `` `noreply@okta.com` `` was shown with its backticks
-  (D-030 shows code as plain text). Consider removing the backticks and showing
-  the text in a monospace font.
-- Repeated citations: an answer listing password requirements put `[1]` on every
-  bullet (owner browser test 2026-12-01). Consider with the citation accuracy
-  item above.
