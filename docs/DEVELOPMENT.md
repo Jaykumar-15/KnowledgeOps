@@ -3,7 +3,7 @@
 | | |
 |---|---|
 | **Status** | v0.2 (commands confirmed in Phase 5, T-020) |
-| **Last updated** | 2026-12-01 |
+| **Last updated** | 2026-12-02 |
 | **Related docs** | [RULES.md](RULES.md) · [SECURITY.md](SECURITY.md) · [TEST_PLAN.md](TEST_PLAN.md) · [ARCHITECTURE.md](ARCHITECTURE.md) |
 
 How to set up and run KnowledgeOps on a development machine.
@@ -75,6 +75,10 @@ Run from the `backend/` folder.
   (`/docs`, `/redoc`, `/openapi.json`) are turned off; the contract is
   [API_SPEC.md](API_SPEC.md).
 - Test groups are explained in [TEST_PLAN §2](TEST_PLAN.md#2-test-groups).
+- **CI:** every pull request runs the same checks as §3 and §4 (backend lint,
+  format, types, default and `integration` tests; frontend lint, format, tests,
+  build) in GitHub Actions, without secrets ([TEST_PLAN §6](TEST_PLAN.md#6-continuous-integration)).
+  Run them locally before pushing; a red check is fixed before review.
 
 ## 4. Frontend
 

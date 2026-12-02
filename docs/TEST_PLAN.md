@@ -201,5 +201,17 @@ that every case passes.
 
 ## 6. Continuous Integration
 
-Not set up yet. A GitHub Actions workflow running lint, type checks, and the default
-test run is in the [TASKS.md](TASKS.md) backlog. `live` tests never run in CI.
+A GitHub Actions workflow, `.github/workflows/ci.yml` (T-064,
+[D-040](DECISIONS.md#d-040-ci-workflow-sha-pinned-actions-no-secrets)), runs on every
+pull request and on each push to `main`. Two jobs run in parallel:
+
+| Job | Steps |
+|---|---|
+| `backend` | `uv sync --locked` (fails if `uv.lock` is out of date), `ruff check`, `ruff format --check`, `mypy`, default `pytest`, `pytest -m integration` |
+| `frontend` | `npm ci`, `lint`, `format:check`, `test`, `build` |
+
+- **No secrets:** there is no `GEMINI_API_KEY` and no `.env`; `live` tests never run
+  in CI. The default and `integration` groups are offline (§2).
+- The workflow token is read-only (`contents: read`) and the checkout doesn't keep
+  credentials. Actions are pinned by full commit SHA.
+- A failing check blocks merging by convention: fix it on the branch before review.
