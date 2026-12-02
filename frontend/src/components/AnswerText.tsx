@@ -1,7 +1,7 @@
-// Safe answer renderer (T-050, D-030, DESIGN §10.3).
+// Safe answer renderer (T-050, T-063, D-030, DESIGN §10.3).
 //
 // Supports a small Markdown subset: paragraphs, bullet and numbered lists (one nested
-// level), and **bold**. Everything else is plain text, which React escapes: HTML tags
+// level), **bold**, and `inline code`. Everything else is plain text, which React escapes: HTML tags
 // are shown as text, image and link syntax is not interpreted, URLs are not clickable,
 // and citation markers like [1] stay as text. Never add dangerouslySetInnerHTML,
 // <a>, or <img> here: answers are model output (ARCHITECTURE §7.4).
@@ -34,6 +34,8 @@ const NESTED_INDENT = 2;
 const ORDERED_ITEM = /^([ \t]*)(\d{1,9})[.)][ \t]+(.*)$/;
 const BULLET_ITEM = /^([ \t]*)[-*+][ \t]+(.*)$/;
 const BOLD = /\*\*(?=\S)(.+?)(?<=\S)\*\*/g;
+// One backtick on each side, not part of a `` or ``` run, on one line.
+const CODE = /(?<!`)`([^`\n]+)`(?!`)/g;
 
 function indentWidth(whitespace: string): number {
   let width = 0;
@@ -136,15 +138,37 @@ function parseAnswer(text: string): Block[] {
   return blocks;
 }
 
-function renderInline(text: string): ReactNode[] {
+function renderBold(text: string, keyPrefix: string): ReactNode[] {
   const parts: ReactNode[] = [];
   let last = 0;
   for (const match of text.matchAll(BOLD)) {
     if (match.index > last) parts.push(text.slice(last, match.index));
-    parts.push(<strong key={match.index}>{match[1]}</strong>);
+    parts.push(<strong key={`${keyPrefix}b${match.index}`}>{match[1]}</strong>);
     last = match.index + match[0].length;
   }
   if (last < text.length) parts.push(text.slice(last));
+  return parts;
+}
+
+// Code spans first, so ** inside code stays literal; bold applies to the rest.
+function renderInline(text: string): ReactNode[] {
+  const parts: ReactNode[] = [];
+  let last = 0;
+  for (const match of text.matchAll(CODE)) {
+    if (match.index > last) {
+      parts.push(...renderBold(text.slice(last, match.index), `t${last}`));
+    }
+    parts.push(
+      <code
+        key={`c${match.index}`}
+        className="rounded bg-gray-100 px-1 font-mono text-[0.9em] text-gray-900"
+      >
+        {match[1]}
+      </code>,
+    );
+    last = match.index + match[0].length;
+  }
+  if (last < text.length) parts.push(...renderBold(text.slice(last), `t${last}`));
   return parts;
 }
 

@@ -96,10 +96,10 @@ describe("formatting", () => {
     expect(container.textContent).toBe("Reset it in the portal [1][2].");
   });
 
-  test("other Markdown (headings, code) stays plain text", () => {
-    const container = renderAnswer("## Heading\n\n`code`");
-    expect(container.querySelector("h2, code")).toBeNull();
-    expect(container.textContent).toBe("## Heading`code`");
+  test("other Markdown (headings, code blocks) stays plain text", () => {
+    const container = renderAnswer("## Heading\n\n```\ncode\n```");
+    expect(container.querySelector("h2, code, pre")).toBeNull();
+    expect(container.textContent).toBe("## Heading```code```");
   });
 
   test("handles a realistic answer (T-043 style)", () => {
@@ -126,6 +126,54 @@ describe("formatting", () => {
 
   test("renders nothing for an empty answer", () => {
     expect(renderAnswer("").querySelector("p, ul, ol")).toBeNull();
+  });
+});
+
+describe("inline code (T-063)", () => {
+  test("renders `text` in a monospace font without the backticks", () => {
+    const container = renderAnswer("Open `Settings > General` and tap Done [1].");
+    const code = container.querySelector("code");
+    expect(code?.textContent).toBe("Settings > General");
+    expect(code?.className).toContain("font-mono");
+    expect(container.textContent).toBe("Open Settings > General and tap Done [1].");
+  });
+
+  test("unmatched, double, and triple backticks stay as text", () => {
+    for (const text of ["Use the ` key", "A ``double`` span", "```three```"]) {
+      const container = renderAnswer(text);
+      expect(container.querySelector("code")).toBeNull();
+      expect(container.textContent).toBe(text);
+      cleanup();
+    }
+  });
+
+  test("code does not span lines", () => {
+    const container = renderAnswer("Start `here\nand` there");
+    expect(container.querySelector("code")).toBeNull();
+  });
+
+  test("** inside code stays literal", () => {
+    const container = renderAnswer("Type `a **b** c` exactly.");
+    expect(container.querySelector("strong")).toBeNull();
+    expect(container.querySelector("code")?.textContent).toBe("a **b** c");
+  });
+
+  test("<script> inside code is text", () => {
+    const container = renderAnswer("Never paste `<script>alert(1)</script>` here.");
+    expectNoActiveElements(container);
+    expect(container.querySelector("code")?.textContent).toBe(
+      "<script>alert(1)</script>",
+    );
+  });
+
+  test("code and bold together, in a list item", () => {
+    const container = renderAnswer("- **Email:** `forms@example.test` or `help`");
+    const item = container.querySelector("li");
+    expect(item?.querySelector("strong")?.textContent).toBe("Email:");
+    expect(
+      [...(item?.querySelectorAll("code") ?? [])].map((c) => c.textContent),
+    ).toEqual(["forms@example.test", "help"]);
+    expect(item?.textContent).toBe("Email: forms@example.test or help");
   });
 });
 
