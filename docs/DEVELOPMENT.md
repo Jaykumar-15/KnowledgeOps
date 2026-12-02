@@ -136,6 +136,19 @@ uv run python -m app.crawl             # full run
 Output goes to `data/raw/kb/` (git-ignored): one `<article ID>.html` per article and
 `manifest.json` (ID, title, URL, category path, fetch time).
 
+**Step 1b: download the programme pages (S-007, T-060).** Same rules (internet,
+`robots.txt`, at least 5 seconds between requests, resumable). It reads the
+programme sitemap and saves only the pages it lists; about 6 minutes for 53 pages.
+
+```bash
+uv run python -m app.crawl_programs --limit 2   # test run: 2 new pages
+uv run python -m app.crawl_programs             # full run
+```
+
+Output goes to `data/raw/programs/` (git-ignored): one `<slug>.html` per page and
+`manifest.json` (slug, title, URL, college, fetch time). Cleaning and ingestion of
+these pages come in T-067.
+
 **Step 2: clean the articles (T-025).** Offline; reads `data/raw/kb/` and checks that
 S-001 is listed in `DATA_SOURCES.md` and not Removed.
 

@@ -229,9 +229,12 @@ class PoliteClient:
         base_url: str = BASE_URL,
         sleep: Callable[[float], None] = time.sleep,
         clock: Callable[[], float] = time.monotonic,
+        user_agent: str = USER_AGENT,
     ) -> None:
         self._client = client
         self._base_url = base_url.rstrip("/")
+        # robots.txt groups are matched on the product name before the "/".
+        self._product = user_agent.split("/", 1)[0]
         self._sleep = sleep
         self._clock = clock
         self._last_request: float | None = None
@@ -246,7 +249,7 @@ class PoliteClient:
             raise CrawlStoppedError(
                 f"robots.txt returned HTTP {response.status_code}; not crawling"
             )
-        self._robots = parse_robots(response.text, USER_AGENT.split("/", 1)[0])
+        self._robots = parse_robots(response.text, self._product)
         self.delay = max(MIN_DELAY_SECONDS, self._robots.crawl_delay or 0.0)
         logger.info("robots.txt read; waiting %.1f s between requests", self.delay)
 
@@ -301,9 +304,9 @@ class PoliteClient:
             self._last_request = self._clock()
 
 
-def make_http_client() -> httpx.Client:
+def make_http_client(user_agent: str = USER_AGENT) -> httpx.Client:
     return httpx.Client(
-        headers={"User-Agent": USER_AGENT},
+        headers={"User-Agent": user_agent},
         timeout=TIMEOUT_SECONDS,
         follow_redirects=False,
     )

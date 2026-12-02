@@ -3,7 +3,7 @@
 | | |
 |---|---|
 | **Status** | Living document (created in Phase 4, T-010; revised for D-014, T-023) |
-| **Last updated** | 2026-11-23 |
+| **Last updated** | 2026-12-02 |
 | **Related docs** | [PRD.md](PRD.md) · [RULES.md](RULES.md) · [DECISIONS.md](DECISIONS.md) · [ARCHITECTURE.md](ARCHITECTURE.md) |
 
 The source register is the **list of sources collected** for the knowledge base, so
@@ -49,6 +49,7 @@ restricted content) still applies.
 | S-004 | Google Workspace documentation | n/a (see note) | Candidate |
 | S-005 | Microsoft 365 documentation | n/a (see note) | Candidate |
 | S-006 | My.Westcliff instructions | n/a (see note) | Candidate |
+| S-007 | Westcliff programme pages | Programmes (business, education, technology and engineering) | Collected (not yet ingested) |
 
 The `category` chunk metadata
 ([ARCHITECTURE §3](ARCHITECTURE.md#chunk-metadata-schema-proposed)) is the slug of the
@@ -136,6 +137,49 @@ Copy this block for each source into [§4](#4-source-entries).
 
 No details recorded yet. These may be categories inside S-001; confirmed when S-001
 is collected.
+
+### S-007: Westcliff programme pages
+
+**Status:** Collected (not yet ingested; T-067) · **Last reviewed:** 2026-12-02
+
+**Source**
+- Location: the pages listed in `https://www.westcliff.edu/programs-sitemap.xml`,
+  all under `https://www.westcliff.edu/academics/<college>/<programme>/`
+- Owning department: Unknown
+- Category: the college slug from the URL (`college-of-business`,
+  `college-of-education`, `college-of-technology-engineering`)
+- Access level: public (pages readable without signing in, checked 2026-12-02)
+
+**Collection**
+- Method: crawling the HTML pages listed in the programme sitemap; links inside the
+  pages are not followed (command `uv run python -m app.crawl_programs`, T-060)
+- robots.txt (checked 2026-12-02): `/academics/` allowed except
+  `/academics/college-of-nursing/bsn/` (not in the sitemap); `/wp-` disallowed
+  except `/wp-content/uploads/`; no `Crawl-delay`, so the crawler's 5-second minimum
+  applies. User-Agent `KnowledgeOps-programs-crawler/0.1 (student project)`
+- Date collected: 2026-12-02 · Number of documents: 53 pages (college of business
+  20, education 17, technology and engineering 16), about 6 minutes, no errors or
+  skipped pages
+- Content: programme overview, admission requirements, graduation requirements
+  (credit hours, GPA), duration, practical learning. Pages also carry site menus
+  and footers, removed when cleaned (T-067)
+
+**Content check** (RULES R4)
+- Not done yet; runs during cleaning and ingestion (T-067). A first look at one
+  page (MSCS) found no personal information; the only contact details were official
+  university phone numbers.
+
+**Refresh**
+- How often the content changes: unknown; requirements can change by catalogue
+  year
+- Re-collection plan: re-crawl before a demonstration or when the catalogue year
+  changes (the crawler skips pages already saved, so remove the folder first)
+
+**Notes**
+- 2026-12-02: Found and collected for M4 (T-060) because the index had no
+  programme requirements (evaluation Q049, Q050). The university catalogue PDF
+  (for example the 2024–25 edition under `/wp-content/uploads/`) was considered
+  and left for the backlog: one large yearly file needing a PDF reader dependency.
 
 ## 5. Sample Documents for Development
 
