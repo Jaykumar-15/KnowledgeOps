@@ -1082,3 +1082,21 @@ to the new chat model; its thinking facts are in
   themselves: bump them by hand, or with Dependabot once the owner enables it
   (backlog). Branch protection that requires the checks is a GitHub setting for
   the owner.
+
+## D-041: ChromaDB advisories accepted for embedded use
+
+**Date:** 2026-12-02 · **Status:** Accepted (owner, T-065)
+
+- **Context:** `uv audit` reports 4 advisories in `chromadb` 1.5.9 with no fixed
+  release (CVE-2026-45829, -45830, -45831, -45833; [SECURITY §7](SECURITY.md#7-security-review-2026-12-02)).
+  They are code injection and tenant-permission flaws in the Chroma HTTP server.
+- **Decision:** keep `chromadb` 1.5.9. The app only uses `PersistentClient` inside
+  its own process (`chroma_store.py`), opens no Chroma port, and sets
+  `embedding_function=None`, so the vulnerable server paths are never reached.
+  ChromaDB must not be run as a server (`chroma run`, `HttpClient`) until a fix
+  is released (SECURITY §5).
+- **Alternatives:** replacing ChromaDB (large change, D-002); waiting for a fix
+  before M4 ends (none is released).
+- **Consequences:** re-run `uv audit` at each milestone review and upgrade as soon
+  as a fixed version exists (backlog). Any plan to run ChromaDB as a separate
+  service (for example in M5 hosting) must revisit this first.
