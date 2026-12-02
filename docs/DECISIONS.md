@@ -28,7 +28,7 @@ in its owning document; entries link to it instead of repeating it.
 | [D-001](#d-001-python-312-managed-by-uv) | Python 3.12 managed by uv | Accepted |
 | [D-002](#d-002-chromadb-in-embedded-persistent-mode) | ChromaDB in embedded persistent mode | Accepted |
 | [D-003](#d-003-google-genai-sdk) | `google-genai` SDK | Accepted |
-| [D-004](#d-004-chat-model-gemini-38-flash) | Chat model `gemini-3.8-flash` | Accepted |
+| [D-004](#d-004-chat-model-gemini-38-flash) | Chat model `gemini-3.8-flash` | Superseded by D-029 |
 | [D-005](#d-005-embedding-model-gemini-embedding-2-at-768-dimensions) | Embedding model `gemini-embedding-2` at 768 dimensions | Proposed |
 | [D-006](#d-006-chunking-strategy) | Chunking strategy | Accepted |
 | [D-007](#d-007-ingestion-is-a-cli-not-an-api-endpoint) | Ingestion is a CLI, not an API endpoint | Accepted |
@@ -49,7 +49,8 @@ in its owning document; entries link to it instead of repeating it.
 | [D-025](#d-025-relevance-threshold-065) | Relevance threshold 0.65 | Accepted |
 | [D-026](#d-026-metadata-only-logging-no-access-log-short-crash-reports) | Metadata-only logging; no access log; short crash reports | Accepted |
 | [D-027](#d-027-catch-network-errors-from-both-httpx-and-httpx2) | Catch network errors from both `httpx` and `httpx2` | Accepted |
-| [D-028](#d-028-free-tier-chat-budget-3-per-minute-16-per-day) | Free-tier chat budget: 3 per minute, 16 per day | Accepted |
+| [D-028](#d-028-free-tier-chat-budget-3-per-minute-16-per-day) | Free-tier chat budget: 3 per minute, 16 per day | Superseded by D-029 |
+| [D-029](#d-029-chat-model-gemini-35-flash-lite-budget-9-per-minute-400-per-day) | Chat model `gemini-3.5-flash-lite`; budget 9 per minute, 400 per day | Accepted |
 
 **Not yet decided** (no entry until the owner decides): whether question logging is
 ever allowed (T-022, [PRD Open Question 6](PRD.md#12-open-questions)), and the
@@ -114,7 +115,8 @@ minimum-age requirement (Open Question 10).
 
 ## D-004: Chat model `gemini-3.8-flash`
 
-**Date:** 2026-11-20 · **Status:** Accepted (owner, T-036, 2026-11-26)
+**Date:** 2026-11-20 · **Status:** Superseded by
+[D-029](#d-029-chat-model-gemini-35-flash-lite-budget-9-per-minute-400-per-day) (2026-12-01)
 
 - **Rechecked on 2026-11-26 (T-036):** still Stable; no shutdown date announced
   and no replacement named on the deprecations page; free of charge on the free
@@ -596,7 +598,9 @@ minimum-age requirement (Open Question 10).
 
 ## D-024: Chat generation: thinking level low, 2,048 output tokens, 30 s budget
 
-**Date:** 2026-11-26 · **Status:** Accepted (owner, T-036)
+**Date:** 2026-11-26 · **Status:** Accepted (owner, T-036). The settings still apply
+to the new chat model; its thinking facts are in
+[D-029](#d-029-chat-model-gemini-35-flash-lite-budget-9-per-minute-400-per-day).
 
 - **Context:** The Gemini chat provider (T-036) needs generation settings for
   `gemini-3.8-flash` ([D-004](#d-004-chat-model-gemini-38-flash)) on the free tier
@@ -754,7 +758,8 @@ minimum-age requirement (Open Question 10).
 
 ## D-028: Free-tier chat budget: 3 per minute, 16 per day
 
-**Date:** 2026-12-01 · **Status:** Accepted (owner, T-044)
+**Date:** 2026-12-01 · **Status:** Superseded by
+[D-029](#d-029-chat-model-gemini-35-flash-lite-budget-9-per-minute-400-per-day) (2026-12-01)
 
 - **Context:** the T-043 evaluation runs (2026-11-30 to 2026-12-01) got many
   `503`, `429`, and `504` errors from Gemini, and AI Studio showed "You have
@@ -794,3 +799,67 @@ minimum-age requirement (Open Question 10).
 - **Sources:** AI Studio → Usage & Billing → Rate Limit and Usage pages (read
   2026-12-01); <https://aistudio.google.com/docs/rate-limits> (checked
   2026-12-01).
+
+## D-029: Chat model `gemini-3.5-flash-lite`; budget 9 per minute, 400 per day
+
+**Date:** 2026-12-01 · **Status:** Accepted (owner, T-047). Supersedes
+[D-004](#d-004-chat-model-gemini-38-flash) (model) and
+[D-028](#d-028-free-tier-chat-budget-3-per-minute-16-per-day) (budget).
+
+- **Context:** on the free tier, `gemini-3.8-flash` allows only 20 chat requests a
+  day (D-028). That was used up on 2026-12-01 before the T-043 evaluation could
+  finish, and it is too low for development, the evaluation, and real use. D-004
+  already named `gemini-3.5-flash-lite` as the fallback.
+- **Facts read on 2026-12-01:**
+  - Free-tier limits in AI Studio (Rate Limit page, project KnowledgeOps) for the
+    text-out models with a non-zero quota:
+
+    | Model | Requests/minute | Input tokens/minute | Requests/day |
+    |---|---|---|---|
+    | `gemini-3.5-flash-lite` | **15** | 250K | **500** |
+    | `gemini-3.1-flash-lite` | 15 | 250K | 500 |
+    | Gemma 4 26B / 31B | 30 | 16K | 14.4K |
+    | `gemini-3.8-flash`, Gemini 4 Hydrogen, 3.6 Flash, 3 Flash, 2.5 Flash | 5 | 250K | 20 |
+    | 2.5 Flash Lite | 10 | 250K | 20 |
+
+    Gemini 4 Neon, Carbon, Argon, 3.1 Pro, and 2.5 Pro show a free-tier limit of 0.
+  - `gemini-3.5-flash-lite` (model page, models index, deprecations page):
+    **Stable**, released 2026-07-21, no shutdown date announced; input limit
+    1,048,576 tokens, output limit 65,536; input and output free of charge on the
+    free tier. Google describes it as its "fastest, most cost-effective 3.5 model
+    for high-throughput execution". From 2026-12-01, requests to the shut-down
+    `gemini-2.5-flash` are routed to it.
+  - Thinking (thinking page): default **`minimal`**; accepted levels `minimal`,
+    `low`, `medium`, `high`. No "off" level is listed. `max_output_tokens` still
+    counts thinking tokens. The project's `low` setting (D-024) is accepted, so no
+    code change is needed.
+  - Not stated in the docs: whether system instructions are supported. The 5-question
+    live smoke test in T-047 checks this.
+- **Decision:**
+  - Chat model **`gemini-3.5-flash-lite`** (`GEMINI_CHAT_MODEL`), thinking level
+    stays **`low`** and the output limit stays 2,048 tokens (D-024).
+  - Chat budget **9 requests a minute and 400 a day** (owner's choice): the same
+    margin as D-028, 60% of Google's per-minute limit and 80% of the daily one.
+- **Alternatives:**
+  - Stay on `gemini-3.8-flash`: better described quality, but 20 a day.
+  - Gemini 4 Hydrogen, 3.6 Flash, 3 Flash: also 20 a day, so they don't solve the
+    limit.
+  - `gemini-3.1-flash-lite`: same limits, older generation.
+  - Gemma 4: far higher daily limit, but 16K input tokens a minute, and probably
+    needs provider changes (system instruction and thinking settings unverified).
+    Kept as a backup if this model's answers are not good enough.
+  - 2.x models: deprecated or shut down.
+- **Consequences:**
+  - A "lite" model may follow grounding instructions less closely. The T-043
+    evaluation is its quality check; there is no usable `gemini-3.8-flash`
+    baseline (its only run answered 0 of 8).
+  - The 40-question evaluation fits in one day (about 30–35 chat requests).
+    T-045 and T-046 use the new numbers.
+  - An existing `.env` that sets `GEMINI_CHAT_MODEL=gemini-3.8-flash` overrides the
+    new default; the owner updates it.
+  - Changing the model again needs a new entry and an evaluation re-run.
+- **Sources:** <https://aistudio.google.com/docs/models/gemini-3.5-flash-lite> ·
+  <https://aistudio.google.com/docs/models> ·
+  <https://aistudio.google.com/docs/deprecations> ·
+  <https://aistudio.google.com/docs/thinking> (all checked 2026-12-01) · AI Studio
+  → Usage & Billing → Rate Limit page (read 2026-12-01).

@@ -171,9 +171,9 @@ It prints how many documents were added, updated, skipped, and removed, and how 
 include permitted official contacts (DESIGN §8). If a run stops (for example, at the
 free-tier quota), run it again: finished documents are skipped.
 
-**Free-tier limits** ([D-028](DECISIONS.md#d-028-free-tier-chat-budget-3-per-minute-16-per-day)):
-Google allows chat answers (`gemini-3.8-flash`) 5 requests a minute and 20 a day;
-the project's budget is **3 a minute and 16 a day**. Embeddings allow 100 texts a
+**Free-tier limits** ([D-029](DECISIONS.md#d-029-chat-model-gemini-35-flash-lite-budget-9-per-minute-400-per-day)):
+Google allows chat answers (`gemini-3.5-flash-lite`) 15 requests a minute and 500 a
+day; the project's budget is **9 a minute and 400 a day**. Embeddings allow 100 texts a
 minute and 1,000 a day. Limits apply per Google Cloud project and the daily count
 resets at midnight Pacific time. Check current use in AI Studio under Usage &
 Billing → Rate Limit. If you reach the daily chat limit, wait for the reset rather

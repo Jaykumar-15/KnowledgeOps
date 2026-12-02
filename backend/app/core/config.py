@@ -36,10 +36,11 @@ class Settings(BaseSettings):
     # minute for gemini-embedding-2 (measured 2026-11-25, D-022).
     gemini_embedding_texts_per_minute: int = Field(default=90, ge=1)
 
-    # Chat generation (DESIGN §5.3, D-004, D-024). Thinking tokens count toward
-    # rag_max_output_tokens; "minimal" thinking is not supported by gemini-3.8-flash.
-    # Free tier: Google allows 5 a minute and 20 a day; our budget is 3 and 16 (D-028).
-    gemini_chat_model: str = "gemini-3.8-flash"
+    # Chat generation (DESIGN §5.3, D-029, D-024). Thinking tokens count toward
+    # rag_max_output_tokens; we use "low" (the model's own default is "minimal").
+    # Free tier: Google allows 15 a minute and 500 a day; our budget is 9 and 400
+    # (D-029).
+    gemini_chat_model: str = "gemini-3.5-flash-lite"
     gemini_chat_thinking_level: Literal["low", "medium", "high"] = "low"
     rag_max_output_tokens: int = Field(default=2048, ge=256, le=65536)
 

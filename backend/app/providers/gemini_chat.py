@@ -1,4 +1,4 @@
-"""Gemini chat provider (T-036, DESIGN §5.3, D-004, D-024).
+"""Gemini chat provider (T-036, DESIGN §5.3, D-029, D-024).
 
 The only module that calls the Gemini generation API. It sends one system
 instruction and one user message, with no tools and no sampling settings
@@ -12,7 +12,7 @@ Free tier (RULES R12, D-020): on HTTP 429 the provider waits for Google's
 ``RetryInfo`` delay if it still fits in the time limit; otherwise it raises
 ``ChatBusy`` with a ``retry_after`` for the client.
 
-Thinking: ``gemini-3.8-flash`` thinks by default, and thinking tokens count toward
+Thinking: the chat model (D-029) always thinks, and thinking tokens count toward
 ``max_output_tokens``. An answer cut off by that limit is an error, never a
 half-finished answer (D-024).
 
