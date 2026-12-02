@@ -3,7 +3,7 @@
 | | |
 |---|---|
 | **Status** | Draft v0.1 (Phase 4, T-006) |
-| **Last updated** | 2026-11-27 |
+| **Last updated** | 2026-12-01 |
 | **Related docs** | [ARCHITECTURE.md](ARCHITECTURE.md) · [DECISIONS.md](DECISIONS.md) · [DATA_SOURCES.md](DATA_SOURCES.md) · [RULES.md](RULES.md) |
 
 [ARCHITECTURE.md](ARCHITECTURE.md) describes **what** happens in ingestion and
@@ -335,6 +335,10 @@ A single page:
 
 - **Rendering:** sanitized Markdown only (paragraphs, lists, bold), by our own
   renderer ([D-030](DECISIONS.md#d-030-answer-rendering-own-markdown-subset-renderer)).
+  Supported (`AnswerText`, T-050): paragraphs split at blank lines, `1.`/`1)` and
+  `-`/`*`/`+` list items, one nested level (indent of 2 or more; deeper indents stay
+  at that level), and `**bold**`. Anything else, including headings, code, tables,
+  images, and links, is shown as plain text.
   No raw HTML and no images. URLs in the answer text are shown as plain text; only
   the Sources list has links ([ARCHITECTURE §7.4](ARCHITECTURE.md#74-llm-security-prompt-injection-and-output-handling)).
 - **Keyboard:** Enter sends; Shift+Enter adds a new line. All controls are reachable
