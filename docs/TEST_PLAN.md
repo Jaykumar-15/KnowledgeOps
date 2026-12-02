@@ -161,7 +161,8 @@ model or dimension, chunking, the prompt, top-k, or the relevance threshold. Als
 re-run it when Google announces a deprecation affecting the configured model
 ([D-029](DECISIONS.md#d-029-chat-model-gemini-35-flash-lite-budget-9-per-minute-400-per-day)). Results are summarized (metric
 values and date) in [MEMORY.md](MEMORY.md); where detailed results are stored is
-decided in M4.
+decided in M4. How to run it: [DEVELOPMENT §6](DEVELOPMENT.md#6-ingestion-planned-available-from-m1)
+(`uv run python -m app.run_eval`).
 
 ## 5. Adversarial Security Tests
 

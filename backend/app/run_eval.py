@@ -4,6 +4,10 @@ Run from backend/ (needs a complete setup, like the API server):
     uv run python -m app.run_eval                    # all questions
     uv run python -m app.run_eval --ids Q001,Q031    # only these
 
+Questions are 7 s apart by default (``--delay``), within the chat budget of 9
+a minute (D-029). If Gemini stays busy (free-tier limit), the run stops and
+prints the unfinished question IDs as a ``--ids`` command to resume with (T-045).
+
 Each question goes through the real route, RAG service, ChromaDB, and Gemini
 (in-process, no separate server). This **calls Gemini** (free tier, RULES R12):
 one query embedding per question, plus one generation when a chunk passes the
@@ -38,7 +42,7 @@ from app.services.rag import SetupError, build_rag_service
 REPO_ROOT = Path(__file__).resolve().parents[2]
 DEFAULT_QUESTIONS = REPO_ROOT / "data" / "eval" / "questions.jsonl"
 DOCUMENTS_FILE = REPO_ROOT / "data" / "processed" / "kb" / "documents.json"
-DEFAULT_DELAY = 5.0  # seconds between questions (free tier)
+DEFAULT_DELAY = 7.0  # seconds between questions: chat budget 9 a minute (D-029)
 MAX_BUSY_WAIT = 70.0
 
 
@@ -105,6 +109,14 @@ def run(
         if response.status_code == 503:
             print(
                 "Stopping: Gemini is still busy (free-tier limit). Try again later.",
+                file=sys.stderr,
+            )
+            # The question that hit the limit got no real answer, so it is resumed too.
+            unfinished = [q.id for q in questions[index:]]
+            resume = "uv run python -m app.run_eval --ids " + ",".join(unfinished)
+            print(
+                f"Not finished ({len(unfinished)}): {', '.join(unfinished)}\n"
+                f"Resume with: {resume}",
                 file=sys.stderr,
             )
             break

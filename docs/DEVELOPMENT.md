@@ -191,6 +191,22 @@ uv run python -m app.measure_relevance
 Re-run it when chunking, the embedding model, or the sources change, and update
 `RAG_MIN_RELEVANCE` if needed (DESIGN §4, D-025).
 
+**Evaluation** (T-043, T-045; [TEST_PLAN §4](TEST_PLAN.md#4-evaluation-set-m4)):
+run the hand-written questions through the real chat API and score the answers.
+It **calls Gemini**, so run it only with the owner's approval. A full run (40
+questions) uses about 30–35 chat requests and 40 embeddings, and takes about 5–6
+minutes. Answers are printed for the manual groundedness review; nothing is saved.
+
+```bash
+uv run python -m app.run_eval                           # all questions, 7 s apart
+uv run python -m app.run_eval --ids Q001,Q034,Q026      # only these
+uv run python -m app.run_eval --delay 20                # slower
+```
+
+The default delay of 7 s keeps within the chat budget of 9 a minute (D-029). If
+Gemini stays busy (free-tier limit), the run stops and prints the unfinished
+question IDs with a `--ids` command to resume them later.
+
 ### Server logs
 
 The server prints one metadata line per chat request (ARCHITECTURE §7.5), for
