@@ -89,6 +89,11 @@ Run from the `frontend/` folder.
 | Format (write / check only) | `npm run format` / `npm run format:check` |
 | Build for production (type check + build) | `npm run build` |
 
+**Settings (optional):** the frontend calls the API at `http://localhost:8000` by
+default. To change it, copy `frontend/.env.example` to `frontend/.env` and set
+`VITE_API_BASE_URL` ([D-031](DECISIONS.md#d-031-frontend-calls-the-api-directly-at-vite_api_base_url)).
+Vite builds the value into the page, so it is never a secret.
+
 ## 5. Default Local Addresses
 
 | Part | Address |
