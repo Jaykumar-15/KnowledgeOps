@@ -51,6 +51,8 @@ in its owning document; entries link to it instead of repeating it.
 | [D-027](#d-027-catch-network-errors-from-both-httpx-and-httpx2) | Catch network errors from both `httpx` and `httpx2` | Accepted |
 | [D-028](#d-028-free-tier-chat-budget-3-per-minute-16-per-day) | Free-tier chat budget: 3 per minute, 16 per day | Superseded by D-029 |
 | [D-029](#d-029-chat-model-gemini-35-flash-lite-budget-9-per-minute-400-per-day) | Chat model `gemini-3.5-flash-lite`; budget 9 per minute, 400 per day | Accepted |
+| [D-030](#d-030-answer-rendering-own-markdown-subset-renderer) | Answer rendering: own Markdown subset renderer | Accepted |
+| [D-031](#d-031-frontend-calls-the-api-directly-at-vite_api_base_url) | Frontend calls the API directly at `VITE_API_BASE_URL` | Accepted |
 
 **Not yet decided** (no entry until the owner decides): whether question logging is
 ever allowed (T-022, [PRD Open Question 6](PRD.md#12-open-questions)), and the
@@ -863,3 +865,39 @@ to the new chat model; its thinking facts are in
   <https://aistudio.google.com/docs/deprecations> ·
   <https://aistudio.google.com/docs/thinking> (all checked 2026-12-01) · AI Studio
   → Usage & Billing → Rate Limit page (read 2026-12-01).
+
+## D-030: Answer rendering: own Markdown subset renderer
+
+**Date:** 2026-12-01 · **Status:** Accepted (owner, T-048)
+
+- **Context:** answers are model output and must be shown safely: no raw HTML, no
+  images, and no clickable links in the answer text
+  ([ARCHITECTURE §7.4](ARCHITECTURE.md#74-llm-security-prompt-injection-and-output-handling),
+  [DESIGN §10.3](DESIGN.md#103-rendering-and-accessibility)). The 29 answers in the
+  T-043 evaluation (2026-12-01) used only paragraphs, `1.` and `-`/`*` lists (some
+  nested one level), and `**bold**`.
+- **Decision:** a small renderer of our own (`AnswerText`, T-050) that turns that
+  subset into React elements. Everything else stays plain text, which React escapes:
+  HTML tags show as text, image and link syntax is not interpreted, URLs are not
+  clickable, and citation markers like `[1]` stay as text. No new dependency.
+- **Alternatives:** `react-markdown` with HTML, images, and links disabled: full
+  Markdown support, but a new dependency tree (remark/unified packages), and safety
+  depends on configuring it correctly.
+- **Consequences:** rarer Markdown (headings, tables, code blocks, deeper nesting)
+  shows as plain text. If answers start using it often, revisit with a new entry.
+  Malicious-Markdown tests in T-050 cover the safety rules.
+
+## D-031: Frontend calls the API directly at `VITE_API_BASE_URL`
+
+**Date:** 2026-12-01 · **Status:** Accepted (owner, T-048)
+
+- **Context:** in development the frontend (`localhost:5173`) and the API
+  (`localhost:8000`) run on different origins. The API already allows the frontend
+  origin through `CORS_ALLOWED_ORIGINS` (T-034).
+- **Decision:** the API client calls the API directly at `VITE_API_BASE_URL`
+  (default `http://localhost:8000`). Vite builds the value into the frontend, so it
+  must never hold a secret; it is only an address.
+- **Alternatives:** a Vite dev-server proxy for `/api`: no CORS locally, but it
+  behaves differently from a hosted setup and hides CORS problems until deployment.
+- **Consequences:** hosting (PRD Open Question 5) sets `VITE_API_BASE_URL` at build
+  time and `CORS_ALLOWED_ORIGINS` on the server to match.

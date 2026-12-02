@@ -72,7 +72,9 @@ refuses out-of-scope questions.
 document, refused 10 of 10 out-of-scope questions, had 29 of 29 valid citations, and
 0 errors. Details and the groundedness baseline are in [MEMORY.md](MEMORY.md).
 
-## M3: Chat UI
+## M3: Chat UI (🟡 in progress)
+
+Tasks T-049 to T-053 in [TASKS.md](TASKS.md) (planned 2026-12-01, T-048).
 
 - React + TypeScript + Tailwind chat interface
 - Source links, loading and error states, AI-generated content notice

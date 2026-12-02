@@ -4,7 +4,7 @@
 |---|---|
 | **Status** | Living document |
 | **Last updated** | 2026-12-01 |
-| **Current milestone** | M2: RAG Question-Answering API ✅ complete (2026-12-01). M3: Chat UI is next, not yet planned ([ROADMAP.md](ROADMAP.md)) |
+| **Current milestone** | M3: Chat UI (🟡 in progress, planned 2026-12-01) ([ROADMAP.md](ROADMAP.md)) |
 | **Related docs** | [ROADMAP.md](ROADMAP.md) · [RULES.md](RULES.md) · [MEMORY.md](MEMORY.md) |
 
 [ROADMAP.md](ROADMAP.md) tracks milestones. This file breaks the **current
@@ -20,24 +20,31 @@ milestone** into small tasks with acceptance criteria and status
 
 ---
 
-## Current: M2 RAG Question-Answering API
+## Current: M3 Chat UI
 
-M0 and M1 are complete (see **Done**). M2 is done one task at a time, in the order
-below, with a review after each, on a short-lived branch per task. Owner decisions
-made while planning (2026-11-26, T-033):
+M0, M1, and M2 are complete (see **Done**). M3 is done one task at a time, in the
+order below, with a review after each, on a short-lived branch per task. The UI is
+specified in [DESIGN §10](DESIGN.md#10-chat-ui); tests follow
+[TEST_PLAN §3.4](TEST_PLAN.md#34-frontend-tests-vitest). Owner decisions made while
+planning (2026-12-01, T-048):
 
-- **Relevance threshold:** measured in T-039 with real query embeddings (owner
-  approved; free tier). Until it is set, the server refuses to answer chat requests
-  rather than run without a threshold.
-- **Rate limiter:** own in-memory sliding window, no new dependency.
-- **Gemini busy after retries:** new `503 service_busy` error with `Retry-After`
-  (API_SPEC change in T-036), instead of `502 upstream_error`.
-- **Client identity for rate limiting:** the direct client IP until hosting is
-  decided (PRD Open Question 5).
+- **Answer rendering:** our own small renderer for a Markdown subset, no new
+  dependency ([D-030](DECISIONS.md#d-030-answer-rendering-own-markdown-subset-renderer)).
+- **API access:** the browser calls the API directly at `VITE_API_BASE_URL`
+  (default `http://localhost:8000`), using the CORS setting the server already has
+  ([D-031](DECISIONS.md#d-031-frontend-calls-the-api-directly-at-vite_api_base_url)).
+- **Rate limited / busy:** show "Too many requests. Please wait a moment." and
+  disable **Send** for the `Retry-After` seconds, for both `rate_limited` and
+  `service_busy` (DESIGN §10.2).
+- No backend changes and no Gemini calls until the exit check (T-053).
 
 | ID | Task | Acceptance criteria | Status |
 |---|---|---|---|
-| — | All M2 tasks are done (see **Done**). M3 tasks are added when M3 is planned. | | |
+| T-049 | API client and history trimming: `frontend/src/api/chat.ts`, the single API client module (RULES §6) | Types from API_SPEC §6; responses are `unknown` and checked, an unexpected shape becomes a safe error; every error code in API_SPEC §4 maps to a typed result, with `Retry-After` seconds for `rate_limited` and `service_busy`; network failures and timeouts handled; history trimmed to 6 turns and 6,000 characters, oldest dropped; base URL from `VITE_API_BASE_URL` (default `http://localhost:8000`), documented in `frontend/.env.example` and ARCHITECTURE §8; Vitest tests with a mocked `fetch`; lint, format, build pass | ⬜ To do |
+| T-050 | Safe answer renderer: `AnswerText` component (D-030) | Renders paragraphs, bullet and numbered lists (one nested level), and `**bold**` as React elements; everything else is plain text: HTML tags shown as text, no images loaded, URLs and `[text](url)` links not clickable, `[1]` markers kept as text; tests include malicious Markdown (`<script>`, `<img onerror>`, `![img](…)`, `[x](javascript:…)`) and the formats seen in the T-043 answers | ⬜ To do |
+| T-051 | Components: `AnswerCard`, `NotFoundCard`, `ChatInput` | Answer card: `AnswerText`, a numbered **Sources** list with links only from `sources[].url` (title as text when `url` is null), and the notice "AI-generated. Check important information with the official source."; not-found card styled differently, support link only when `support_url` is set; input: labelled multi-line box, `n / 1,000` counter, over-limit questions blocked with a message, Enter sends, Shift+Enter adds a line; visible focus; tests | ⬜ To do |
+| T-052 | Chat page: state and wiring in `App` | DESIGN §10.1 layout; states empty, loading ("Searching the documentation…", Send disabled), answered, not found, error with **Retry**, limit reached, rate limited; **New conversation** clears the history; history kept in component state only and sent trimmed; message list is a live region; a test checks nothing is written to `localStorage`, `sessionStorage`, or cookies; no Westcliff branding | ⬜ To do |
+| T-053 | M3 exit check | With owner approval (about 3–5 real questions): backend and frontend run locally; question → answer → source link works end to end, including a follow-up and a not-found question; keyboard-only pass and a contrast check (WCAG 2.1 AA target); results in MEMORY; ROADMAP, CLAUDE.md stage, README, DEVELOPMENT updated. **M3 exit criteria:** an end-to-end question → answer → source link works locally | ⬜ To do |
 
 ### Owner actions and external dependencies
 
@@ -95,6 +102,7 @@ made while planning (2026-11-26, T-033):
 | T-045 | Evaluation paced for the chat budget (D-029): `run_eval` default delay 5 s → **7 s** (9 a minute); when Gemini stays busy the run stops and prints the unfinished question IDs with a `--ids` resume command (the question that hit the limit included); splitting across days dropped (40 questions fit in one day); 2 offline tests; DEVELOPMENT §6 **Evaluation** usage added, TEST_PLAN §4.4 links to it | 2026-12-01 |
 | T-046 | API rate limit aligned with the chat budget (D-029): `CHAT_RATE_LIMIT_PER_MINUTE` default 20 → **9**; `.env.example`, API_SPEC §5 (limit, window, and a note that the limit is per client, so the project budget holds only for one client), DESIGN starting values updated; rate-limit tests updated (10th request refused) and a test pins the default | 2026-12-01 |
 | T-043 | M2 exit check (owner approved): full 40-question evaluation on `gemini-3.5-flash-lite` (2026-12-01): **answered correctly 29/30, refused correctly 10/10, citations valid 29/29, 0 errors**; groundedness reviewed by hand, 29/29 supported (baseline); the one miss is Q011 (FAFSA, `not_found`: the article holds only links). Earlier: first run (2026-11-30) failed on Gemini overload and found the `httpx2` bug (D-027). ROADMAP M2 complete, CLAUDE.md stage, README updated; results in MEMORY | 2026-12-01 |
+| T-048 | Plan M3: tasks T-049 to T-053 added with acceptance criteria; owner decisions (own Markdown renderer D-030, direct API calls at `VITE_API_BASE_URL` D-031, rate-limited state) recorded above the M3 table; DESIGN §10.2 rate-limited row; ARCHITECTURE §8 `VITE_API_BASE_URL`; ROADMAP M3 marked in progress | 2026-12-01 |
 
 ## Backlog
 

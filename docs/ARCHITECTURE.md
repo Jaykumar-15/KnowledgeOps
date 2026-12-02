@@ -331,6 +331,7 @@ article or hidden text).
 | `RAG_MAX_OUTPUT_TOKENS` | Maximum length of a generated answer, including thinking tokens |
 | `SUPPORT_URL` | Official support link shown with "not found" responses (empty until provided) |
 | `CHAT_RATE_LIMIT_PER_MINUTE` | Maximum chat requests per client per minute (see `docs/API_SPEC.md` §5) |
+| `VITE_API_BASE_URL` | **Frontend** (build time, in `frontend/.env`): the API address the browser calls; default `http://localhost:8000`. Built into the page, so never a secret (D-031) |
 
 Starting values for these settings are in `docs/DESIGN.md` §11.
 
