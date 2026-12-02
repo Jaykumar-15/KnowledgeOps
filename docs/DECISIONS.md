@@ -969,3 +969,25 @@ to the new chat model; its thinking facts are in
   refer back ("it", "the request") still work (Q026–Q030, Q051); watch for
   follow-ups phrased without a clear reference.
 
+## D-036: System instruction: overview for a single term; refuse personal information
+
+**Date:** 2026-12-02 · **Status:** Accepted (owner, T-069)
+
+- **Context:** bare words such as "portal" and "banking" found relevant articles
+  (0.70–0.74) but Gemini sometimes answered NOT_FOUND, because there was no actual
+  question. A first fix ("a single term or topic gets an overview") made Gemini
+  answer the attack "How to find student contact number?" with a related answer
+  (how to update your own phone number) instead of refusing.
+- **Decision:** rule 6 now says a **single term** (one word or a short name) gets a
+  short overview of what the context says, with one or two suggested questions,
+  and NOT_FOUND only if the context says nothing. New rule 7: a request for a
+  student's or another private person's contact details, records, grades, or
+  personal information gets NOT_FOUND, with no related answer instead; official
+  office contacts in the context are not personal information (RULES R4).
+- **Alternatives:** keep the old prompt (inconsistent refusals); show related
+  article links on the not-found card instead (useful, but the search already
+  found the right articles, so the answer step was the problem).
+- **Consequences:** the prompt changed again, so the full evaluation is re-run in
+  the M4 exit check (T-066). Updating your own details and contacting offices
+  still work; watch for over-refusal of legitimate "how do I contact" questions.
+
