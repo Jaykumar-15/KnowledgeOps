@@ -146,8 +146,8 @@ uv run python -m app.crawl_programs             # full run
 ```
 
 Output goes to `data/raw/programs/` (git-ignored): one `<slug>.html` per page and
-`manifest.json` (slug, title, URL, college, fetch time). Cleaning and ingestion of
-these pages come in T-067.
+`manifest.json` (slug, title, URL, college, fetch time). They are cleaned in
+step 2b.
 
 **Step 2: clean the articles (T-025).** Offline; reads `data/raw/kb/` and checks that
 S-001 is listed in `DATA_SOURCES.md` and not Removed.
@@ -160,8 +160,19 @@ Output goes to `data/processed/kb/` (git-ignored): one `<article ID>.md` of clea
 Markdown per article and `documents.json` (`doc_id`, title, URL, category,
 `content_hash`, length).
 
+**Step 2b: clean the programme pages (S-007, T-067).** Offline; reads
+`data/raw/programs/` and checks that S-007 is listed and not Removed.
+
+```bash
+uv run python -m app.clean_programs
+```
+
+Output goes to `data/processed/programs/` (git-ignored): one `<slug>.md` per page
+and `documents.json`, with `doc_id` `prog-<slug>`.
+
 **Step 3: PII check (T-026, [DESIGN §8](DESIGN.md#8-pii-check-procedure)).** Offline;
-scans `data/processed/kb/` and records the owner's decisions in `data/pii_review.json`.
+scans every source (`data/processed/kb/` and `data/processed/programs/`) and records
+the owner's decisions in `data/pii_review.json`.
 Flagged text is printed to the terminal only, never saved.
 
 ```bash
@@ -179,14 +190,16 @@ Offline; chunks only documents marked `clean` or `permitted` in step 3.
 uv run python -m app.chunk
 ```
 
-Output goes to `data/processed/kb/chunks.jsonl` (git-ignored): one chunk per line,
-with its text and metadata. It prints how many documents were chunked or skipped and
+Output goes to `data/processed/chunks.jsonl` (git-ignored, every source in one
+file; before T-067 it was `data/processed/kb/chunks.jsonl`, which is no longer
+used): one chunk per line, with its text and metadata. It prints how many documents were chunked or skipped and
 the chunk sizes.
 
 **Step 5: embed and store (T-032).** Reads `chunks.jsonl`, checks that every document
 still matches an approved PII review, embeds new or changed documents with Gemini,
 and stores them in ChromaDB (`chroma_db/` at the repository root, git-ignored).
-Unchanged documents are skipped, and documents no longer in the file are removed.
+Unchanged documents are skipped, and documents no longer in the file are removed,
+so the file must hold every source (step 4 does this).
 Ingesting and `--search` call Gemini (free tier, RULES R12) and need `GEMINI_API_KEY`
 in `.env`; `--dry-run` doesn't.
 

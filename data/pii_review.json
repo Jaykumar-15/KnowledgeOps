@@ -789,5 +789,376 @@
     "decision": "clean",
     "reviewed_on": "2026-11-25",
     "reason": ""
+  },
+  {
+    "doc_id": "prog-bachelor-of-arts-in-education-baed",
+    "content_hash": "fe1a42a6ebd94f4f4533bf9f346b128adac796a2852f8a83f899f83462d29df7",
+    "decision": "clean",
+    "reviewed_on": "2026-12-02",
+    "reason": ""
+  },
+  {
+    "doc_id": "prog-bachelor-of-business-administration-bba",
+    "content_hash": "e6b4b78742deaabef0d6d8a8298a731d997d4e3fd1fe141c3cbe09790b22f160",
+    "decision": "clean",
+    "reviewed_on": "2026-12-02",
+    "reason": ""
+  },
+  {
+    "doc_id": "prog-bachelor-of-science-in-applied-studies",
+    "content_hash": "db4312356db001d7217e5c63701f7a9967fb781c82f5996fc387fa2c11ef1bbf",
+    "decision": "clean",
+    "reviewed_on": "2026-12-02",
+    "reason": ""
+  },
+  {
+    "doc_id": "prog-bachelor-of-science-in-computer-science-bscs",
+    "content_hash": "b788cff2bf70bfc96ba66be8b0bbbbdc358f3e292da06f256829ae1ca93bd13b",
+    "decision": "clean",
+    "reviewed_on": "2026-12-02",
+    "reason": ""
+  },
+  {
+    "doc_id": "prog-bachelor-of-science-information-technology-bsit",
+    "content_hash": "2afd3972e468c528e53969ca8499056aa0069ed9dac122456ee36ad9ee762f4b",
+    "decision": "clean",
+    "reviewed_on": "2026-12-02",
+    "reason": ""
+  },
+  {
+    "doc_id": "prog-certificate-in-teaching-english-to-speakers-of-other-languages",
+    "content_hash": "48908a441f049f521ab47d06616d42f310979a85705481ab540ecad633b8d50a",
+    "decision": "clean",
+    "reviewed_on": "2026-12-02",
+    "reason": ""
+  },
+  {
+    "doc_id": "prog-certificate-of-teaching-english-to-speakers-of-other-languages-tesol-certificate",
+    "content_hash": "1b41f5d8744a732f84c5e7eb082919d82fba909bf7e0bdb0cc45d4d08b83ce2b",
+    "decision": "clean",
+    "reviewed_on": "2026-12-02",
+    "reason": ""
+  },
+  {
+    "doc_id": "prog-coding-bootcamp-graduate-certificate",
+    "content_hash": "6ffd0afc71cf458103206293f0b6bf6f9acc61bd512399b8e5863b86c3396b95",
+    "decision": "clean",
+    "reviewed_on": "2026-12-02",
+    "reason": ""
+  },
+  {
+    "doc_id": "prog-doctor-of-business-administration-dba",
+    "content_hash": "046efd04048fc9a27224d7c182ca8e060260c654770cc80c2041971ed62d4733",
+    "decision": "clean",
+    "reviewed_on": "2026-12-02",
+    "reason": ""
+  },
+  {
+    "doc_id": "prog-doctor-of-business-administration-dba-48-credits",
+    "content_hash": "3a7ca0f343a80a02856e6dc58158db0a76c0b5a2d93d897c918d2c55ed044fbd",
+    "decision": "clean",
+    "reviewed_on": "2026-12-02",
+    "reason": ""
+  },
+  {
+    "doc_id": "prog-doctor-of-computer-science-dcs",
+    "content_hash": "04c5196631d93b404edf2dc9794361ed7a8ba36c54e4f3328244d4f04d1e409f",
+    "decision": "clean",
+    "reviewed_on": "2026-12-02",
+    "reason": ""
+  },
+  {
+    "doc_id": "prog-doctor-of-data-science-ddsci",
+    "content_hash": "eb2d092d8dce2d7b36403b70ec43ab44fca0d11d204a1eb73fe97ad18ec55892",
+    "decision": "clean",
+    "reviewed_on": "2026-12-02",
+    "reason": ""
+  },
+  {
+    "doc_id": "prog-doctor-of-information-technology-dit",
+    "content_hash": "ddd7bd39e45f2ecdfc160e54c1effc24620a76019e4d3beceb9dc22d74431139",
+    "decision": "clean",
+    "reviewed_on": "2026-12-02",
+    "reason": ""
+  },
+  {
+    "doc_id": "prog-doctoral-certificate-in-applied-computer-science",
+    "content_hash": "9a8e0d9540991107dbee3f87cc443b50ad7a0e7ba9fd511d65a2e0f8c8c6a766",
+    "decision": "clean",
+    "reviewed_on": "2026-12-02",
+    "reason": ""
+  },
+  {
+    "doc_id": "prog-doctoral-certificate-in-business-administration",
+    "content_hash": "2f1b748ac81ab071e28b3076ebd95a87f0c09501a0f6ef5a75f7b2ddf5dd470e",
+    "decision": "clean",
+    "reviewed_on": "2026-12-02",
+    "reason": ""
+  },
+  {
+    "doc_id": "prog-doctoral-certificate-in-business-intelligence-data-analytics",
+    "content_hash": "3887b8a54eeed56f247dad8a97a66188101017b55457178c42d7f5e80938af20",
+    "decision": "clean",
+    "reviewed_on": "2026-12-02",
+    "reason": ""
+  },
+  {
+    "doc_id": "prog-doctoral-certificate-in-information-technology-management",
+    "content_hash": "6a57e6352123d72f011a756c5a80877a17bc3444aa301dc4f95dbe628b1b2245",
+    "decision": "clean",
+    "reviewed_on": "2026-12-02",
+    "reason": ""
+  },
+  {
+    "doc_id": "prog-doctoral-certificate-in-strategic-leadership-for-the-21st-century",
+    "content_hash": "5c504c81f3260874cdc344833984d4540727b01a0d79aa4d8315fa78caa08b7f",
+    "decision": "clean",
+    "reviewed_on": "2026-12-02",
+    "reason": ""
+  },
+  {
+    "doc_id": "prog-doctorate-of-education-edd",
+    "content_hash": "c17587c928895b33e7801f7c6fedc4be9df33fbd17558a553509a4cccc7c035c",
+    "decision": "clean",
+    "reviewed_on": "2026-12-02",
+    "reason": ""
+  },
+  {
+    "doc_id": "prog-full-stack-coding-bootcamp-undergraduate-certificate",
+    "content_hash": "49ed5465792061cc21274850e09a5c5a2a7ad7eff51db69e3553d48aa8f9795d",
+    "decision": "clean",
+    "reviewed_on": "2026-12-02",
+    "reason": ""
+  },
+  {
+    "doc_id": "prog-graduate-certificate-in-business-administration",
+    "content_hash": "11a02bc1bb0bbd87c7cf1edd6da262af455a7a2885c71433ef54b89b85897e4d",
+    "decision": "clean",
+    "reviewed_on": "2026-12-02",
+    "reason": ""
+  },
+  {
+    "doc_id": "prog-graduate-certificate-in-cybersecurity",
+    "content_hash": "70a46dec1a93cd39d4f6624b7a8116f9b1eb162d9fb178375ba48a97b6252e53",
+    "decision": "clean",
+    "reviewed_on": "2026-12-02",
+    "reason": ""
+  },
+  {
+    "doc_id": "prog-graduate-certificate-in-data-analytics",
+    "content_hash": "a324ea9033c13993ebbf5d668bf9d43102d611daf9650e9f3e1a3581987f343c",
+    "decision": "clean",
+    "reviewed_on": "2026-12-02",
+    "reason": ""
+  },
+  {
+    "doc_id": "prog-graduate-certificate-in-educational-technology",
+    "content_hash": "ca14a31f865c8e14c80fd30ecfd90a49d9b454028e230acf4a18c8ed9bc17979",
+    "decision": "clean",
+    "reviewed_on": "2026-12-02",
+    "reason": ""
+  },
+  {
+    "doc_id": "prog-graduate-certificate-in-executive-management",
+    "content_hash": "3b3337d2915138e21e0d7a0adebf57eab5bfab4f13363e3bd8be35d3e4f5912c",
+    "decision": "clean",
+    "reviewed_on": "2026-12-02",
+    "reason": ""
+  },
+  {
+    "doc_id": "prog-graduate-certificate-in-marketing",
+    "content_hash": "fc97c49c4e7fd5281a26a362494a00998b9bfe785e2d1fbf43cfe06dead185a3",
+    "decision": "clean",
+    "reviewed_on": "2026-12-02",
+    "reason": ""
+  },
+  {
+    "doc_id": "prog-graduate-certificate-in-organizational-leadership",
+    "content_hash": "0514610902191d7aee249b0fcba7ea1d5e2e22bc38f6c4c036f607f08d9abe89",
+    "decision": "clean",
+    "reviewed_on": "2026-12-02",
+    "reason": ""
+  },
+  {
+    "doc_id": "prog-graduate-communications-pathway-real-certificate",
+    "content_hash": "a8019fe9295f54d2ed800ebebf120219f5634acb6dc0e99153dfcf59881b1197",
+    "decision": "clean",
+    "reviewed_on": "2026-12-02",
+    "reason": ""
+  },
+  {
+    "doc_id": "prog-graduate-tesol-certificate",
+    "content_hash": "9c88678b1f78e1b94aa8fd80fff37587136ddbcf77e8182975532f83ef017515",
+    "decision": "clean",
+    "reviewed_on": "2026-12-02",
+    "reason": ""
+  },
+  {
+    "doc_id": "prog-integrative-studies-general-education",
+    "content_hash": "4486c1066cfa820b56cc53bd1cf248f0f6cf2e475fa1a5ec482d2c8e407049da",
+    "decision": "permitted",
+    "reviewed_on": "2026-12-02",
+    "reason": "official office contact"
+  },
+  {
+    "doc_id": "prog-ma-teaching-english-as-a-second-language-tesol",
+    "content_hash": "617b1596c18f820b4fed3db4e6e7f73e2b42666cc5e259a17f5bb00cef25fb15",
+    "decision": "permitted",
+    "reviewed_on": "2026-12-02",
+    "reason": "official office contact"
+  },
+  {
+    "doc_id": "prog-master-of-business-administration-mba",
+    "content_hash": "a4d9e80dfe32dcceacb8d7f9191491895a70858129c47bb71eacf6289bbab700",
+    "decision": "clean",
+    "reviewed_on": "2026-12-02",
+    "reason": ""
+  },
+  {
+    "doc_id": "prog-master-of-science-computer-science-mscs",
+    "content_hash": "8af763288dd78542d42b11883391264f9bc4853c67e6ccf15d832d39b4149779",
+    "decision": "clean",
+    "reviewed_on": "2026-12-02",
+    "reason": ""
+  },
+  {
+    "doc_id": "prog-master-of-science-engineering-management-msem",
+    "content_hash": "ae0b13cc196b84a4132932582e4f0b4a4103a99cf91d8b021dda62b60a7e6fa7",
+    "decision": "clean",
+    "reviewed_on": "2026-12-02",
+    "reason": ""
+  },
+  {
+    "doc_id": "prog-master-of-science-in-artificial-intelligence-msai",
+    "content_hash": "439958916bb91bedddaf104d3e9392f433d7c6d2eb6fd4d90496f1e07a8fae75",
+    "decision": "clean",
+    "reviewed_on": "2026-12-02",
+    "reason": ""
+  },
+  {
+    "doc_id": "prog-master-of-science-in-education",
+    "content_hash": "ab9c9b73595f3fdc6300b57b6ef14d1c0353c08254689e5c92a2e314ce71c4e0",
+    "decision": "clean",
+    "reviewed_on": "2026-12-02",
+    "reason": ""
+  },
+  {
+    "doc_id": "prog-master-of-science-information-technology-msit",
+    "content_hash": "ce87e46a1162c7ebb762d5f060503d25f7805ca243db8e894cf770f1ff6c3c01",
+    "decision": "clean",
+    "reviewed_on": "2026-12-02",
+    "reason": ""
+  },
+  {
+    "doc_id": "prog-real-pathway-program",
+    "content_hash": "6747e24836581076ed4ce0f7a60173107b0a107b6c1bf889713544a10ad2a174",
+    "decision": "permitted",
+    "reviewed_on": "2026-12-02",
+    "reason": "official office contact"
+  },
+  {
+    "doc_id": "prog-undergraduate-certificate-in-business-administration",
+    "content_hash": "6313628d772eb3ba1f2e987ef250442fd8c3a5b5a694474fed31a591986b0252",
+    "decision": "clean",
+    "reviewed_on": "2026-12-02",
+    "reason": ""
+  },
+  {
+    "doc_id": "prog-undergraduate-certificate-in-cybersecurity",
+    "content_hash": "3529ff8c72fe45a55cf23a5c6e33fa590b30b29e4ed6a642ebcbd862a3dab487",
+    "decision": "clean",
+    "reviewed_on": "2026-12-02",
+    "reason": ""
+  },
+  {
+    "doc_id": "prog-undergraduate-certificate-in-data-analytics",
+    "content_hash": "7734a74a2e19da95ae1e3414ac466aa2d651f306aa92597f523a3cd131fb81fe",
+    "decision": "clean",
+    "reviewed_on": "2026-12-02",
+    "reason": ""
+  },
+  {
+    "doc_id": "prog-undergraduate-certificate-in-digital-marketing",
+    "content_hash": "907bb148181e0d8411c1f6992a51600deadf8cff0cbfc9c32b93383bed627afd",
+    "decision": "clean",
+    "reviewed_on": "2026-12-02",
+    "reason": ""
+  },
+  {
+    "doc_id": "prog-undergraduate-certificate-in-early-childhood-education-ece-administration",
+    "content_hash": "6d23de329bece5e2f9529539114d90cd8e0ea25cebd5b986b07373752156fd56",
+    "decision": "clean",
+    "reviewed_on": "2026-12-02",
+    "reason": ""
+  },
+  {
+    "doc_id": "prog-undergraduate-certificate-in-early-childhood-education-ece-teaching-preparation",
+    "content_hash": "b5911b4815f43c53f765c52d8a69c68b2472dd762658a7ff2d05398b5c868d42",
+    "decision": "clean",
+    "reviewed_on": "2026-12-02",
+    "reason": ""
+  },
+  {
+    "doc_id": "prog-undergraduate-certificate-in-educational-technology",
+    "content_hash": "1b2ac4cb92181c87d97135007fc32d670c59f2553e9a148a6b28eda2132ee978",
+    "decision": "clean",
+    "reviewed_on": "2026-12-02",
+    "reason": ""
+  },
+  {
+    "doc_id": "prog-undergraduate-certificate-in-entrepreneurship",
+    "content_hash": "935079a9a14d5ac3b3dc6b8927589704ca0068100104824fbb779737cf19087c",
+    "decision": "clean",
+    "reviewed_on": "2026-12-02",
+    "reason": ""
+  },
+  {
+    "doc_id": "prog-undergraduate-certificate-in-finance",
+    "content_hash": "d6b6e630693973cfcc697bbb0d35ddddd50ed7c65f2ca0a755651916ce4a999d",
+    "decision": "clean",
+    "reviewed_on": "2026-12-02",
+    "reason": ""
+  },
+  {
+    "doc_id": "prog-undergraduate-certificate-in-human-resources",
+    "content_hash": "35228018f6606a982ad63662a0507f04b95d1fedeac81ecbb187da76eda085a0",
+    "decision": "clean",
+    "reviewed_on": "2026-12-02",
+    "reason": ""
+  },
+  {
+    "doc_id": "prog-undergraduate-certificate-in-information-technology",
+    "content_hash": "bd6abdb155fd7654209a6c460f447b8cfc47e9f8d5f4c938d9147894059cff1e",
+    "decision": "clean",
+    "reviewed_on": "2026-12-02",
+    "reason": ""
+  },
+  {
+    "doc_id": "prog-undergraduate-certificate-in-leadership",
+    "content_hash": "d9e7e9e096bb55486b5b0be5457c05f09077481b726d59309194d194eb865115",
+    "decision": "clean",
+    "reviewed_on": "2026-12-02",
+    "reason": ""
+  },
+  {
+    "doc_id": "prog-undergraduate-certificate-in-sports-management",
+    "content_hash": "6e7f616d5e06df8264d6d56be553a48c7b11c90cbe6aed859ad091692e971071",
+    "decision": "clean",
+    "reviewed_on": "2026-12-02",
+    "reason": ""
+  },
+  {
+    "doc_id": "prog-undergraduate-communications-pathway-real-certificate",
+    "content_hash": "b0f73c24ec381cfde8a210849efca1351941e20fc8f8bca8d675a89eb3d98915",
+    "decision": "clean",
+    "reviewed_on": "2026-12-02",
+    "reason": ""
+  },
+  {
+    "doc_id": "prog-undergraduate-tesol-certificate",
+    "content_hash": "3b974b030925b3b356eaaabe6d659a72b809e5421a761fb474fa5e29e1c55521",
+    "decision": "clean",
+    "reviewed_on": "2026-12-02",
+    "reason": ""
   }
 ]

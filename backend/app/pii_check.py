@@ -14,13 +14,13 @@ Flagged text is printed to this terminal only. It is never written to a file.
 from __future__ import annotations
 
 import argparse
-import json
 import sys
+from collections.abc import Sequence
 from dataclasses import dataclass
 from datetime import date
 from pathlib import Path
 
-from app.services.kb_cleaner import DOCUMENTS_NAME, content_hash
+from app.services.kb_cleaner import content_hash
 from app.services.pii_check import (
     DECISIONS,
     PENDING,
@@ -32,9 +32,13 @@ from app.services.pii_check import (
     save_reviews,
     scan_text,
 )
+from app.services.processed import (
+    SOURCE_DIRS,
+    document_text,
+    load_document_rows,
+)
 
 REPO_ROOT = Path(__file__).resolve().parents[2]
-DEFAULT_PROCESSED_DIR = REPO_ROOT / "data" / "processed" / "kb"
 DEFAULT_REVIEW_FILE = REPO_ROOT / "data" / REVIEW_FILE_NAME
 
 
@@ -47,12 +51,14 @@ class ScannedDoc:
     status: str
 
 
-def load_documents(processed_dir: Path, review_file: Path) -> list[ScannedDoc]:
-    rows = json.loads((processed_dir / DOCUMENTS_NAME).read_text(encoding="utf-8"))
+def load_documents(
+    processed_dirs: Sequence[Path], review_file: Path
+) -> list[ScannedDoc]:
+    """Every cleaned document of every source (S-001, S-007)."""
     reviews = load_reviews(review_file)
     docs: list[ScannedDoc] = []
-    for row in rows:
-        text = (processed_dir / f"{row['article_id']}.md").read_text(encoding="utf-8")
+    for folder, row in load_document_rows(processed_dirs):
+        text = document_text(folder, row)
         docs.append(
             ScannedDoc(
                 doc_id=row["doc_id"],
@@ -100,7 +106,12 @@ def print_findings(doc: ScannedDoc) -> None:
 
 def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
-    parser.add_argument("--processed", type=Path, default=DEFAULT_PROCESSED_DIR)
+    parser.add_argument(
+        "--processed",
+        type=Path,
+        action="append",
+        help="a cleaned-documents folder (repeatable; default: every source)",
+    )
     parser.add_argument("--review-file", type=Path, default=DEFAULT_REVIEW_FILE)
     action = parser.add_mutually_exclusive_group()
     action.add_argument("--show", metavar="DOC_ID")
@@ -109,7 +120,7 @@ def main(argv: list[str] | None = None) -> int:
     parser.add_argument("--reason", default="", help="reason category, never PII")
     args = parser.parse_args(argv)
 
-    docs = load_documents(args.processed, args.review_file)
+    docs = load_documents(args.processed or SOURCE_DIRS, args.review_file)
     by_id = {doc.doc_id: doc for doc in docs}
     today = date.today().isoformat()
 
@@ -144,7 +155,7 @@ def main(argv: list[str] | None = None) -> int:
                     marked += 1
             print(f"Marked clean: {marked}")
         save_reviews(args.review_file, reviews)
-        docs = load_documents(args.processed, args.review_file)
+        docs = load_documents(args.processed or SOURCE_DIRS, args.review_file)
 
     print_summary(docs)
     return 0

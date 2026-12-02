@@ -49,7 +49,7 @@ restricted content) still applies.
 | S-004 | Google Workspace documentation | n/a (see note) | Candidate |
 | S-005 | Microsoft 365 documentation | n/a (see note) | Candidate |
 | S-006 | My.Westcliff instructions | n/a (see note) | Candidate |
-| S-007 | Westcliff programme pages | Programmes (business, education, technology and engineering) | Collected (not yet ingested) |
+| S-007 | Westcliff programme pages | Programmes (business, education, technology and engineering) | Collected |
 
 The `category` chunk metadata
 ([ARCHITECTURE §3](ARCHITECTURE.md#chunk-metadata-schema-proposed)) is the slug of the
@@ -140,7 +140,7 @@ is collected.
 
 ### S-007: Westcliff programme pages
 
-**Status:** Collected (not yet ingested; T-067) · **Last reviewed:** 2026-12-02
+**Status:** Collected · **Last reviewed:** 2026-12-02
 
 **Source**
 - Location: the pages listed in `https://www.westcliff.edu/programs-sitemap.xml`,
@@ -163,11 +163,15 @@ is collected.
 - Content: programme overview, admission requirements, graduation requirements
   (credit hours, GPA), duration, practical learning. Pages also carry site menus
   and footers, removed when cleaned (T-067)
+- Ingested 2026-12-02 (T-067): 53 documents, 218 chunks, `doc_id` `prog-<slug>`
 
 **Content check** (RULES R4)
-- Not done yet; runs during cleaning and ingestion (T-067). A first look at one
-  page (MSCS) found no personal information; the only contact details were official
-  university phone numbers.
+- No private student records or PII: PII check run 2026-12-02 (T-067); 50 pages
+  without findings marked clean, owner decision.
+- Only R4-permitted professional contact details: Yes, 3 pages, marked permitted
+  by the owner ("official office contact"): a university WhatsApp line, the Career
+  Services email, and the REAL programme's phone and email. No personal contacts.
+- Not restricted or internal-only: public pages, no sign-in (checked 2026-12-02).
 
 **Refresh**
 - How often the content changes: unknown; requirements can change by catalogue

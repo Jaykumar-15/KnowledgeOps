@@ -200,7 +200,17 @@ def test_command_chunks_only_clean_or_permitted(tmp_path: Path) -> None:
     save_reviews(record, reviews)
 
     assert (
-        command.main(["--processed", str(tmp_path), "--review-file", str(record)]) == 0
+        command.main(
+            [
+                "--processed",
+                str(tmp_path),
+                "--review-file",
+                str(record),
+                "--out",
+                str(tmp_path / "chunks.jsonl"),
+            ]
+        )
+        == 0
     )
 
     lines = (tmp_path / "chunks.jsonl").read_text(encoding="utf-8").splitlines()
@@ -214,6 +224,6 @@ def test_changed_document_is_not_chunked_until_reviewed_again(tmp_path: Path) ->
     record = tmp_path / "pii_review.json"
     save_reviews(record, reviews)
 
-    chunks, skipped = command.chunk_all(tmp_path, record)
+    chunks, skipped = command.chunk_all([tmp_path], record)
     assert chunks == []
     assert skipped["pending"] == ["kb-1", "kb-2", "kb-3", "kb-4"]

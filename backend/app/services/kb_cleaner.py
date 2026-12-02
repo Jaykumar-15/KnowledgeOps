@@ -149,7 +149,7 @@ def _is_hidden(tag: Tag) -> bool:
     )
 
 
-def _prepare_body(body: Tag, page_url: str) -> None:
+def prepare_body(body: Tag, page_url: str) -> None:
     """Remove everything that is not article text, in place."""
     for comment in body.find_all(string=lambda s: isinstance(s, Comment)):
         comment.extract()
@@ -202,7 +202,7 @@ def _drop_empty_table_rows(text: str) -> str:
     return "\n".join(kept)
 
 
-def _tidy(markdown: str) -> str:
+def tidy_markdown(markdown: str) -> str:
     text = markdown.translate(_INVISIBLE).replace(" ", " ")
     text = _BULLET_LINE.sub("- ", text)
     # Tidy the "; " separators added inside table cells.
@@ -228,11 +228,11 @@ def html_to_markdown(html: str, page_url: str) -> tuple[str, str]:
     body = _select_first(soup, BODY_SELECTORS)
     if body is None:
         return title, ""
-    _prepare_body(body, page_url)
+    prepare_body(body, page_url)
     converter = MarkdownConverter(
         heading_style="ATX", bullets="-", table_infer_header=True, escape_misc=False
     )
-    return title, _tidy(converter.convert_soup(body))
+    return title, tidy_markdown(converter.convert_soup(body))
 
 
 def clean_article(html: str, entry: ManifestEntry) -> CleanDocument | None:

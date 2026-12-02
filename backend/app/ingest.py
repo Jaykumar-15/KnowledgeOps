@@ -36,10 +36,11 @@ from app.services.pii_check import (
     load_reviews,
     review_status,
 )
+from app.services.processed import CHUNKS_FILE
 from app.services.stores import open_store
 
 REPO_ROOT = Path(__file__).resolve().parents[2]
-DEFAULT_CHUNKS_FILE = REPO_ROOT / "data" / "processed" / "kb" / "chunks.jsonl"
+DEFAULT_CHUNKS_FILE = CHUNKS_FILE  # every source in one file (T-067)
 DEFAULT_REVIEW_FILE = REPO_ROOT / "data" / REVIEW_FILE_NAME
 SNIPPET_CHARS = 160
 
