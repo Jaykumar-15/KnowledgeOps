@@ -1,20 +1,26 @@
 // Message list (T-052, DESIGN §10.1–§10.3): each question with its answer, "not
 // found" card, loading line, or error. It is a live region so new answers are
-// announced by screen readers.
+// announced by screen readers. Each message box shows its time at the bottom right
+// (T-054).
 import { useEffect, useRef } from "react";
 
 import type { ChatResponse, HistoryTurn } from "../api/chat";
 import AnswerCard from "./AnswerCard";
+import ElapsedSeconds from "./ElapsedSeconds";
+import MessageTime from "./MessageTime";
 import NotFoundCard from "./NotFoundCard";
 
+/** Times are milliseconds since the epoch (`Date.now()`). */
 export type Outcome =
-  | { kind: "loading" }
-  | { kind: "response"; response: ChatResponse }
-  | { kind: "error" };
+  | { kind: "loading"; startedAt: number }
+  | { kind: "response"; response: ChatResponse; at: number; durationMs: number }
+  | { kind: "error"; at: number };
 
 export interface Entry {
   id: number;
   question: string;
+  /** When the question was first sent. */
+  askedAt: number;
   /** History sent with this question, kept so Retry sends the same request. */
   history: HistoryTurn[];
   outcome: Outcome;
@@ -45,13 +51,20 @@ function OutcomeView({
 }) {
   switch (outcome.kind) {
     case "loading":
-      return <p className="text-gray-700 italic">Searching the documentation…</p>;
-    case "response":
-      return outcome.response.status === "answered" ? (
-        <AnswerCard response={outcome.response} />
-      ) : (
-        <NotFoundCard response={outcome.response} />
+      return (
+        <p className="text-gray-700 italic">
+          Searching the documentation…
+          <ElapsedSeconds since={outcome.startedAt} />
+        </p>
       );
+    case "response": {
+      const meta = <MessageTime at={outcome.at} durationMs={outcome.durationMs} />;
+      return outcome.response.status === "answered" ? (
+        <AnswerCard response={outcome.response} meta={meta} />
+      ) : (
+        <NotFoundCard response={outcome.response} meta={meta} />
+      );
+    }
     case "error":
       return (
         <div className="flex flex-wrap items-center gap-3 rounded-lg border border-red-700 bg-red-50 p-4 text-red-900">
@@ -66,6 +79,7 @@ function OutcomeView({
               Retry
             </button>
           )}
+          <MessageTime at={outcome.at} className="ml-auto text-xs text-red-800" />
         </div>
       );
   }
@@ -92,8 +106,11 @@ export default function MessageList({
       {entries.map((entry) => (
         <div key={entry.id} className="space-y-3">
           <div className="ml-auto max-w-[85%] rounded-lg bg-blue-50 p-3 whitespace-pre-wrap break-words text-gray-900">
-            <span className="sr-only">You asked: </span>
+            <span className="sr-only select-none">You asked: </span>
             {entry.question}
+            <div className="mt-1 text-right">
+              <MessageTime at={entry.askedAt} />
+            </div>
           </div>
           <OutcomeView
             outcome={entry.outcome}

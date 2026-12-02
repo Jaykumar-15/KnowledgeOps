@@ -103,6 +103,7 @@ planning (2026-12-01, T-048):
 | T-050 | Safe answer renderer `frontend/src/components/AnswerText.tsx` (D-030): paragraphs (single line breaks kept), `1.`/`1)` and `-`/`*`/`+` lists, one nested level (indent ≥ 2; deeper indents stay at that level), indented continuation lines, `**bold**`; everything else plain text, no `<a>`/`<img>`, no `dangerouslySetInnerHTML`; 19 Vitest tests incl. `<script>`, `<img onerror>`, `![img](…)`, `[x](javascript:…)`, links and bare URLs, and a T-043-style answer; no new dependency | 2026-12-01 |
 | T-051 | Components in `frontend/src/components/`: `AnswerCard` (`AnswerText`, numbered **Sources** list linking only from `sources[].url`, title as text when `url` is null or not http(s), section hidden when empty, AI notice), `NotFoundCard` (server message as plain text, dashed muted style, "Contact support" link only when `support_url` is set and http(s)), `ChatInput` (labelled box, `n / 1,000` counter in code points, over-limit message and Send blocked, Enter sends, Shift+Enter new line, Enter ignored during IME composition, empty or `disabled` blocks Send but not typing, visible focus), `safeHref` (http(s) only); 33 Vitest tests; no new dependency | 2026-12-01 |
 | T-052 | Chat page: `App` holds the conversation in component state and `MessageList` (live region, `role="log"`) shows each question with its answer card, not-found card, "Searching the documentation…", or error with **Retry** (newest entry only, same question and history); rate limited/busy puts the question back in the box with "Too many requests. Please wait a moment." and disables Send for `Retry-After`; history = earlier answered and not-found exchanges (owner decision 2026-12-01), failed questions left out; **New conversation** clears list, box, and wait, and ignores late replies; welcome text; no Westcliff branding; 14 Vitest tests incl. no `localStorage`/`sessionStorage`/cookie writes (both history and storage tests checked to fail on a deliberate bug); no new dependency | 2026-12-01 |
+| T-054 | Message times (owner request 2026-12-01, style chosen by the owner: inside each box, bottom right, smaller and lighter than the text): `MessageTime` (`<time>` with ISO `dateTime`, full date/time on hover; today `10:42 AM`, earlier days with the date, earlier years with the year), response time on answer and not-found boxes (`· 4.2 s`), time on error boxes, live `aria-hidden` response-time counter while loading (`ElapsedSeconds`, from 0.0 s for each question, every 0.1 s, same format as the final time); Retry gives the reply a new time, the question keeps its own; formatting in `timeFormat.ts`; screen-reader-only words ("You asked:", "answered in") left out of copied text (`select-none`); DESIGN §10.1, §10.3; 16 Vitest tests (checked to fail when the question time is removed); no new dependency | 2026-12-01 |
 
 ## Backlog
 
@@ -135,3 +136,17 @@ Unprioritized. Each item is promoted to a task when its milestone starts.
   should answer by pointing to the links and details given (Q011 was refused).
 - Source conflicts: two articles give different grade-appeal forms (kb-255,
   kb-1472); flag to the content owner when M4 reviews sources.
+- One-word questions: "CPT" alone was answered "not found" while "cpt
+  application" was answered (owner browser test 2026-12-01). A bare word probably
+  falls below the 0.65 relevance threshold (D-025); check during the T-053 exit
+  check and decide whether to suggest rephrasing or expand short queries.
+- Coverage gap, programme requirements: "how many credits to complete a
+  master's" and "Computer science masters" were answered "not found" (owner
+  browser test 2026-12-01). The index holds mostly support articles; review
+  sources for programme requirements in M4.
+- Inline code in answers: `` `noreply@okta.com` `` was shown with its backticks
+  (D-030 shows code as plain text). Consider removing the backticks and showing
+  the text in a monospace font.
+- Repeated citations: an answer listing password requirements put `[1]` on every
+  bullet (owner browser test 2026-12-01). Consider with the citation accuracy
+  item above.
