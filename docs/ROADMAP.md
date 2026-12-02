@@ -51,9 +51,9 @@ Knowledge source authorization is resolved, or at least tracked.
 **Exit criteria:** A sample set of documents from registered sources can be ingested repeatedly with
 no duplicates. A manual similarity search returns sensible chunks.
 
-## M2: RAG Question-Answering API (🟡 in progress)
+## M2: RAG Question-Answering API (✅ complete, 2026-12-01)
 
-Tasks T-034 to T-043 in [TASKS.md](TASKS.md) (planned 2026-11-26).
+Tasks T-034 to T-047 in [TASKS.md](TASKS.md) (planned 2026-11-26).
 
 - FastAPI app with health endpoint and typed settings
 - `POST /api/chat`: retrieval with `access_level` filter → grounded generation → citations
@@ -66,6 +66,11 @@ Tasks T-034 to T-043 in [TASKS.md](TASKS.md) (planned 2026-11-26).
 
 **Exit criteria:** The API answers sample questions with valid citations, and correctly
 refuses out-of-scope questions.
+
+**Result (2026-12-01, T-043):** the 40-question evaluation set on
+`gemini-3.5-flash-lite` answered 29 of 30 answerable questions citing an expected
+document, refused 10 of 10 out-of-scope questions, had 29 of 29 valid citations, and
+0 errors. Details and the groundedness baseline are in [MEMORY.md](MEMORY.md).
 
 ## M3: Chat UI
 

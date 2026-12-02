@@ -4,7 +4,7 @@
 |---|---|
 | **Status** | Living document |
 | **Last updated** | 2026-12-01 |
-| **Current milestone** | M2: RAG Question-Answering API (🟡 in progress, planned 2026-11-26) ([ROADMAP.md](ROADMAP.md)) |
+| **Current milestone** | M2: RAG Question-Answering API ✅ complete (2026-12-01). M3: Chat UI is next, not yet planned ([ROADMAP.md](ROADMAP.md)) |
 | **Related docs** | [ROADMAP.md](ROADMAP.md) · [RULES.md](RULES.md) · [MEMORY.md](MEMORY.md) |
 
 [ROADMAP.md](ROADMAP.md) tracks milestones. This file breaks the **current
@@ -37,7 +37,7 @@ made while planning (2026-11-26, T-033):
 
 | ID | Task | Acceptance criteria | Status |
 |---|---|---|---|
-| T-043 | M2 exit check | With owner approval, a `live` run of sample in-scope and out-of-scope questions; citations checked by hand; results in MEMORY; ROADMAP, CLAUDE.md stage, and DEVELOPMENT updated. **M2 exit criteria:** valid citations for sample questions, correct refusal of out-of-scope ones. *Progress:* evaluation command built; first real run (2026-11-30) failed on Gemini overload and found a bug (fixed, D-027); rerun pending | 🟡 In progress |
+| — | All M2 tasks are done (see **Done**). M3 tasks are added when M3 is planned. | | |
 
 ### Owner actions and external dependencies
 
@@ -94,6 +94,7 @@ made while planning (2026-11-26, T-033):
 | T-047 | Chat model switched to `gemini-3.5-flash-lite` (D-029; D-004 and D-028 superseded): Google's free-tier limits 15/min, 500/day; owner's budget **9 a minute, 400 a day**; thinking stays `low`; settings and docs only, no logic change; offline tests, ruff, mypy pass. **Live smoke test 5/5** (owner approved): Q001 answered citing kb-278/kb-1480; Q034 refused; Q026 answered citing kb-6632; 2-turn chat through the real server ("How do I apply for CPT?" → Q030 with the real answer as history) answered, turn 2 citing kb-3363; server log held metadata only | 2026-12-01 |
 | T-045 | Evaluation paced for the chat budget (D-029): `run_eval` default delay 5 s → **7 s** (9 a minute); when Gemini stays busy the run stops and prints the unfinished question IDs with a `--ids` resume command (the question that hit the limit included); splitting across days dropped (40 questions fit in one day); 2 offline tests; DEVELOPMENT §6 **Evaluation** usage added, TEST_PLAN §4.4 links to it | 2026-12-01 |
 | T-046 | API rate limit aligned with the chat budget (D-029): `CHAT_RATE_LIMIT_PER_MINUTE` default 20 → **9**; `.env.example`, API_SPEC §5 (limit, window, and a note that the limit is per client, so the project budget holds only for one client), DESIGN starting values updated; rate-limit tests updated (10th request refused) and a test pins the default | 2026-12-01 |
+| T-043 | M2 exit check (owner approved): full 40-question evaluation on `gemini-3.5-flash-lite` (2026-12-01): **answered correctly 29/30, refused correctly 10/10, citations valid 29/29, 0 errors**; groundedness reviewed by hand, 29/29 supported (baseline); the one miss is Q011 (FAFSA, `not_found`: the article holds only links). Earlier: first run (2026-11-30) failed on Gemini overload and found the `httpx2` bug (D-027). ROADMAP M2 complete, CLAUDE.md stage, README updated; results in MEMORY | 2026-12-01 |
 
 ## Backlog
 
@@ -120,3 +121,9 @@ Unprioritized. Each item is promoted to a task when its milestone starts.
   not reinterpreted (MEMORY 2026-12-01).
 - Shared chat rate limit across all clients, so several users at once can't
   together exceed Google's 15 a minute (the T-046 limit is per client; API_SPEC §5).
+- Answer completeness for long procedures: the phone email setup answers (Q004,
+  Q026) skipped or stopped before later steps (MEMORY 2026-12-01, T-043).
+- Link-only articles (for example FAFSA, kb-286): decide whether the assistant
+  should answer by pointing to the links and details given (Q011 was refused).
+- Source conflicts: two articles give different grade-appeal forms (kb-255,
+  kb-1472); flag to the content owner when M4 reviews sources.

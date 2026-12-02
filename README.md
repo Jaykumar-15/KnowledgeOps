@@ -97,7 +97,8 @@ npm run dev        # http://localhost:5173
 ```
 
 The API server (`uv run uvicorn app.main:app --reload --port 8000`, from `backend/`)
-is being built in M2; for now it serves only the health check (`/api/health`).
+serves the health check (`/api/health`) and the chat endpoint (`POST /api/chat`,
+see [docs/API_SPEC.md](docs/API_SPEC.md)). There is no chat UI yet (M3).
 
 ## Data and Privacy
 
