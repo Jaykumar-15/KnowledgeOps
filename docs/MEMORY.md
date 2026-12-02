@@ -22,17 +22,25 @@ starting a new session.
 
 | | |
 |---|---|
-| **Milestone** | M2: RAG Question-Answering API ✅ complete (2026-12-01, T-043). M3: Chat UI next, not yet planned |
+| **Milestone** | M3: Chat UI 🟡 in progress (planned 2026-12-01, T-048). M2 ✅ complete (2026-12-01, T-043) |
 | **Phase** | M0, M1, and M2 complete |
 | **Application code** | Ingestion pipeline complete (`backend/app/`): crawler, cleaner, PII check, chunker, Gemini embedding provider, ChromaDB vector store provider, ingest command (T-032). API skeleton with health check (T-034); `POST /api/chat` input checks with a fake service (T-035); Gemini chat provider (T-036); prompt builder and citation checker (T-037); RAG service (T-038); relevance measurement command and the first evaluation set (T-039); `POST /api/chat` connected to the RAG service (T-040); rate limiting (T-041); metadata-only logging and canary test (T-042); evaluation command and M2 exit check (T-043); chat model switched to `gemini-3.5-flash-lite` (T-047); evaluation pacing (T-045); API rate limit 9 a minute (T-046) |
-| **Uncommitted work** | T-043 docs on branch `docs/m2-exit-check`: M2 exit results, ROADMAP, CLAUDE.md, README. T-046 merged (PR #22) |
-| **Next step** | Owner reviews the T-043 groundedness table and commits; then plan M3 (Chat UI) as its own task |
-| **Blocking M3** | Nothing (M3 not yet planned) |
+| **Uncommitted work** | T-048 (M3 plan) on branch `docs/m3-plan`. T-043 merged (PR #23) |
+| **Next step** | Owner reviews and commits the M3 plan; then T-049 (API client) |
+| **Blocking M3** | Nothing |
 
 ## Progress Log
 
 ### 2026-12-01
 
+- **T-048 done (awaiting commit):** M3 planned: T-049 API client, T-050 answer
+  renderer, T-051 components, T-052 chat page, T-053 exit check. Owner decisions:
+  own Markdown subset renderer, no new dependency (D-030); the browser calls the
+  API directly at `VITE_API_BASE_URL` (D-031); rate-limited and busy responses
+  disable Send for the `Retry-After` seconds (DESIGN §10.2). The frontend
+  scaffold and tooling are already in place (T-016, D-013); no backend changes
+  planned.
+- **T-043 merged** (PR #23): M2 complete.
 - **T-043 done: M2 complete (awaiting commit).** Full evaluation, 40 questions,
   `gemini-3.5-flash-lite`, owner approved: **answered correctly 29/30 (97%),
   refused correctly 10/10, citations valid 29/29, 0 errors**, about 6 minutes,

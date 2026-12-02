@@ -14,8 +14,8 @@ React + TypeScript + Tailwind frontend. Product scope: `docs/PRD.md`. System des
 **Current stage:** Milestones M1 (Document Ingestion) and M2 (RAG API) complete. The
 ingestion pipeline is built (crawl, clean, PII check, chunk, embed, store in ChromaDB),
 and the API answers questions with citations through `POST /api/chat` (chat model
-`gemini-3.5-flash-lite`, D-029). There is no chat UI yet: M3 is next and not yet
-planned. The current milestone and tasks are in `docs/TASKS.md`; current state is in
+`gemini-3.5-flash-lite`, D-029). M3 (Chat UI) is in progress: planned, no UI
+code yet. The current milestone and tasks are in `docs/TASKS.md`; current state is in
 `docs/MEMORY.md`.
 
 ## Project rules (always loaded)

@@ -329,12 +329,14 @@ A single page:
 | Not found | The §9 message, styled differently from an answer. |
 | Error | "Something went wrong. Please try again." with a **Retry** button. No technical details. |
 | Limit reached | Message explaining the question is too long, before anything is sent. |
+| Rate limited / busy | On `429 rate_limited` or `503 service_busy`: "Too many requests. Please wait a moment." **Send** is disabled for the `Retry-After` seconds, then enabled again (T-048). |
 
 ### 10.3 Rendering and accessibility
 
-- **Rendering:** sanitized Markdown only (paragraphs, lists, bold). No raw HTML and no
-  images. URLs in the answer text are shown as plain text; only the Sources list has
-  links ([ARCHITECTURE §7.4](ARCHITECTURE.md#74-llm-security-prompt-injection-and-output-handling)).
+- **Rendering:** sanitized Markdown only (paragraphs, lists, bold), by our own
+  renderer ([D-030](DECISIONS.md#d-030-answer-rendering-own-markdown-subset-renderer)).
+  No raw HTML and no images. URLs in the answer text are shown as plain text; only
+  the Sources list has links ([ARCHITECTURE §7.4](ARCHITECTURE.md#74-llm-security-prompt-injection-and-output-handling)).
 - **Keyboard:** Enter sends; Shift+Enter adds a new line. All controls are reachable
   by keyboard with a visible focus outline.
 - **Screen readers:** the message list is a live region, so new answers are announced.
