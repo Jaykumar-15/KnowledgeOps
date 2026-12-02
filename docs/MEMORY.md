@@ -25,14 +25,21 @@ starting a new session.
 | **Milestone** | M3: Chat UI 🟡 in progress (planned 2026-12-01, T-048). M2 ✅ complete (2026-12-01, T-043) |
 | **Phase** | M0, M1, and M2 complete |
 | **Application code** | Ingestion pipeline complete (`backend/app/`): crawler, cleaner, PII check, chunker, Gemini embedding provider, ChromaDB vector store provider, ingest command (T-032). API skeleton with health check (T-034); `POST /api/chat` input checks with a fake service (T-035); Gemini chat provider (T-036); prompt builder and citation checker (T-037); RAG service (T-038); relevance measurement command and the first evaluation set (T-039); `POST /api/chat` connected to the RAG service (T-040); rate limiting (T-041); metadata-only logging and canary test (T-042); evaluation command and M2 exit check (T-043); chat model switched to `gemini-3.5-flash-lite` (T-047); evaluation pacing (T-045); API rate limit 9 a minute (T-046) |
-| **Uncommitted work** | T-049 on branch `feat/m3-api-client`: frontend API client. T-048 merged (PR #24) |
-| **Next step** | Owner reviews and commits T-049; then T-050 (safe answer renderer) |
+| **Uncommitted work** | T-050 on branch `feat/m3-answer-text`: safe answer renderer. T-049 merged (PR #25) |
+| **Next step** | Owner reviews and commits T-050; then T-051 (answer card, not-found card, input) |
 | **Blocking M3** | Nothing |
 
 ## Progress Log
 
 ### 2026-12-01
 
+- **T-050 done (awaiting commit):** `AnswerText` renders the D-030 Markdown subset
+  as React elements; 19 offline tests, including malicious Markdown. **Gotchas:**
+  the frontend `tsconfig` has `noUncheckedIndexedAccess`, so regex groups and
+  `array[i]` are `T | undefined` (use `?? ""`, `?.`, or keep a reference such as
+  the list's `last` item); Vitest has no globals here, so component tests call
+  `cleanup` in `afterEach`.
+- **T-049 merged** (PR #25).
 - **T-049 done (awaiting commit):** frontend API client `src/api/chat.ts`, 28
   offline tests. **Gotchas:** the server counts lengths in code points, so the
   frontend uses `countChars` (`[...text].length`), never `.length`; the 45 s
