@@ -25,14 +25,20 @@ starting a new session.
 | **Milestone** | M4: Evaluation and Hardening 🟡 in progress (planned 2026-12-01, T-055). M3 ✅ complete (2026-12-01, T-053) |
 | **Phase** | M0, M1, M2, and M3 complete |
 | **Application code** | Ingestion pipeline complete (`backend/app/`): crawler, cleaner, PII check, chunker, Gemini embedding provider, ChromaDB vector store provider, ingest command (T-032). API skeleton with health check (T-034); `POST /api/chat` input checks with a fake service (T-035); Gemini chat provider (T-036); prompt builder and citation checker (T-037); RAG service (T-038); relevance measurement command and the first evaluation set (T-039); `POST /api/chat` connected to the RAG service (T-040); rate limiting (T-041); metadata-only logging and canary test (T-042); evaluation command and M2 exit check (T-043); chat model switched to `gemini-3.5-flash-lite` (T-047); evaluation pacing (T-045); API rate limit 9 a minute (T-046). Chat UI (`frontend/src/`): API client (T-049), answer renderer (T-050), cards and input (T-051), chat page (T-052), message times (T-054) |
-| **Uncommitted work** | T-055 on branch `docs/m4-plan`: M4 plan. T-053 merged (PR #30) |
-| **Next step** | Owner reviews and commits T-055; then T-056 (evaluation set v2, no Gemini calls) |
+| **Uncommitted work** | T-056 on branch `feat/m4-eval-set-v2`: evaluation set v2. T-055 merged (PR #31) |
+| **Next step** | Owner reviews and commits T-056; then T-057 (evaluation report, no Gemini calls) |
 | **Blocking M4** | Nothing |
 
 ## Progress Log
 
 ### 2026-12-01
 
+- **T-056 done (awaiting commit):** evaluation set v2, 52 questions (31 in scope,
+  10 out of scope, 6 follow-up, 5 adversarial). **Note for T-057:** the current
+  summary counts every `not_found` expectation as a refusal, so Q049–Q050 (in
+  scope, no source yet) and the adversarial questions would be mixed into
+  "refused correctly"; the report must show them on their own lines.
+- **T-055 merged** (PR #31).
 - **T-055 done (awaiting commit): M4 planned**, tasks T-056 to T-066. Owner
   decisions: metric targets final (D-032); detailed evaluation results
   git-ignored (D-033); groundedness reviewed by Claude, then the owner; short

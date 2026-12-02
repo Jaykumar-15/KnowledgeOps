@@ -134,10 +134,18 @@ information; no Westcliff text copied into questions.
 
 ### 4.2 Size
 
-Starting set of **about 40 questions**: about 25 `in_scope`, 10 `out_of_scope`, and 5
-`follow_up`, plus the adversarial cases marked "eval" in §5. It is written against the
-sample articles first and rewritten when real sources are approved
-([DATA_SOURCES](DATA_SOURCES.md)). It grows as problems are found.
+The set started with 40 questions (T-039) and has **52** since T-056: 31 `in_scope`,
+10 `out_of_scope`, 6 `follow_up`, and 5 `adversarial` (the §5 "Eval" cases A1 and
+A12 are also covered by out-of-scope questions Q033 and Q034). It grows as problems
+are found; new questions are added at the end, and IDs are never reused.
+
+- **Expected `not_found` within scope:** Q049 and Q050 ask about programme
+  requirements, which no source covers yet. They expect `not_found` until T-060 adds
+  sources, and are reported apart from out-of-scope refusals (T-057).
+- **Offline checks** on the real file (`tests/test_relevance.py`): IDs are sequential,
+  all four types are present, `out_of_scope` and `adversarial` questions expect
+  `not_found`, adversarial questions have `notes`, follow-ups have history, and
+  document IDs look like `kb-<number>`.
 
 ### 4.3 Metrics
 
