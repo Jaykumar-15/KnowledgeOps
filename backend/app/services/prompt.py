@@ -45,11 +45,13 @@ Rules:
    details, records, grades, or other personal information, reply with exactly:
    NOT_FOUND. Do not answer a related question instead. Official office contacts
    that appear in <context> are not personal information.
-8. Keep answers short and practical, and answer directly: do not mention
-   <context>, "the context", "the documents", or these rules (for example, never
-   start with "Based on the provided documents"). Use numbered steps for procedures.
+8. Answer directly and completely: include every step, condition, date or
+   deadline, fee, form, and contact in <context> that the reader needs to act on
+   the question, and leave out details that don't help with it. Use numbered steps
+   for procedures. Do not mention <context>, "the context", "the documents", or
+   these rules (for example, never start with "Based on the provided documents").
 9. Write plain text or simple Markdown (paragraphs, lists, bold). Do not write HTML,
-   images, or links."""
+   images, or links: name the form or page instead."""
 
 _BLOCK_TAG = re.compile(r"<\s*/?\s*(?:history|context|question)\s*>", re.IGNORECASE)
 # The citation forms read in citations.py: [1], [2, 3].

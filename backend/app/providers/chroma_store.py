@@ -20,7 +20,7 @@ from __future__ import annotations
 
 from collections.abc import Mapping, Sequence
 from pathlib import Path
-from typing import Literal
+from typing import Any, Literal
 
 import chromadb
 from chromadb.api.models.Collection import Collection
@@ -196,16 +196,42 @@ class ChromaStore:
         documents = (result["documents"] or [[]])[0]
         metadatas = (result["metadatas"] or [[]])[0]
         distances = (result["distances"] or [[]])[0]
-        hits: list[SearchHit] = []
-        for chunk_id, text, metadata, distance in zip(
-            ids, documents, metadatas, distances, strict=True
-        ):
-            try:
-                chunk = StoredChunk.model_validate({**metadata, "text": text})
-            except ValidationError as error:
-                raise VectorStoreError(
-                    f"{chunk_id}: stored metadata is invalid "
-                    f"({error.error_count()} errors)"
-                ) from error
-            hits.append(SearchHit(chunk=chunk, similarity=1.0 - distance))
-        return hits
+        return [
+            SearchHit(chunk=_stored_chunk(chunk_id, text, metadata), similarity=1 - d)
+            for chunk_id, text, metadata, d in zip(
+                ids, documents, metadatas, distances, strict=True
+            )
+        ]
+
+    def document_chunks(
+        self, doc_ids: Sequence[str], *, access_level: str
+    ) -> list[StoredChunk]:
+        """Every chunk of these documents with the given ``access_level``, in
+        document and chunk order (whole documents in the context, D-039)."""
+        if not doc_ids:
+            return []
+        values: list[str | int | float | bool] = list(doc_ids)
+        in_ids: dict[Literal["$in", "$nin"], list[str | int | float | bool]] = {
+            "$in": values
+        }
+        where: Where = {"$and": [{"doc_id": in_ids}, {"access_level": access_level}]}
+        result = self._collection.get(where=where, include=["documents", "metadatas"])
+        chunks = [
+            _stored_chunk(chunk_id, text, metadata)
+            for chunk_id, text, metadata in zip(
+                result["ids"],
+                result["documents"] or [],
+                result["metadatas"] or [],
+                strict=True,
+            )
+        ]
+        return sorted(chunks, key=lambda chunk: (chunk.doc_id, chunk.chunk_index))
+
+
+def _stored_chunk(chunk_id: str, text: str, metadata: Mapping[str, Any]) -> StoredChunk:
+    try:
+        return StoredChunk.model_validate({**metadata, "text": text})
+    except ValidationError as error:
+        raise VectorStoreError(
+            f"{chunk_id}: stored metadata is invalid ({error.error_count()} errors)"
+        ) from error
