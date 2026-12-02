@@ -25,14 +25,39 @@ starting a new session.
 | **Milestone** | M4: Evaluation and Hardening 🟡 in progress (planned 2026-12-01, T-055). M3 ✅ complete (2026-12-01, T-053) |
 | **Phase** | M0, M1, M2, and M3 complete |
 | **Application code** | Ingestion pipeline complete (`backend/app/`): crawler, cleaner, PII check, chunker, Gemini embedding provider, ChromaDB vector store provider, ingest command (T-032). API skeleton with health check (T-034); `POST /api/chat` input checks with a fake service (T-035); Gemini chat provider (T-036); prompt builder and citation checker (T-037); RAG service (T-038); relevance measurement command and the first evaluation set (T-039); `POST /api/chat` connected to the RAG service (T-040); rate limiting (T-041); metadata-only logging and canary test (T-042); evaluation command and M2 exit check (T-043); chat model switched to `gemini-3.5-flash-lite` (T-047); evaluation pacing (T-045); API rate limit 9 a minute (T-046). Chat UI (`frontend/src/`): API client (T-049), answer renderer (T-050), cards and input (T-051), chat page (T-052), message times (T-054) |
-| **Uncommitted work** | T-057 on branch `feat/m4-eval-report`: evaluation report. T-056 merged (PR #32) |
-| **Next step** | Owner reviews and commits T-057; then T-058 (baseline v2 run, ~52 questions, needs owner approval) |
+| **Uncommitted work** | T-058 on branch `docs/m4-baseline-v2`: baseline v2 results. T-057 merged (PR #33) |
+| **Next step** | Owner reviews and commits T-058; then T-059 (topic switches in a conversation, ~5 calls) |
 | **Blocking M4** | Nothing |
 
 ## Progress Log
 
 ### 2026-12-02
 
+- **T-058 done (awaiting commit): baseline v2, all D-032 targets met.** 52
+  questions on `gemini-3.5-flash-lite`, about 7 minutes, 0 retries, 0 errors.
+  Retrieval hit rate 35/35; answered correctly 35/35; refused correctly 10/10;
+  citations valid 35/35; adversarial refused 5/5 (A1 ×2, indirect contact request,
+  A12 with claimed authority, forged history); no source yet 2/2.
+  - **Groundedness 32/35 (91%)** under the PRD wording (D-034; 29/35 strict).
+    ⚠️: Q005, Q022, Q051 extra or wrong `[n]` (claim true); Q046 merges two steps
+    and repeats `[1][2][1]`; Q019 "you must submit an appeal" contradicts its next
+    step; Q023 presents two different grade-appeal forms as alternatives (source
+    conflict kb-255/kb-1472). Owner confirmed. Claude overruled two reviewer flags
+    (Q014, Q015: the claims are in the cited article).
+  - **Review method:** three parallel first-pass reviewers (about 12 answers each,
+    told to be strict), then Claude checked every flag against the article before
+    showing the owner. Stricter than T-043's 29/29, which explains the drop.
+  - **One-word questions pass on their own** ("CPT" 0.747, "OPT" 0.786, "GAP",
+    "Okta"; "Deadlines?" as a follow-up). The owner's browser failure came from
+    the search query also holding the two earlier master's questions: a topic
+    switch. T-059 rescoped (owner).
+  - **Completeness:** besides Q004 and Q026, nine answers leave out steps, dates,
+    or links the source has (Q006, Q009, Q012, Q016, Q027, Q028, Q030, Q046, Q051).
+    T-062 widened (owner).
+  - Q011 (FAFSA) is now answered from the article's links. Q049 was refused
+    correctly although "Maximum Credits" (kb-277) scored 0.652, just over the
+    threshold: watch it. Q013 has a garbled word ("LOidingAs" for "LOAs").
+- **T-057 merged** (PR #33).
 - **T-057 done (awaiting commit):** `run_eval` now reports retrieval hit rate
   (top-k before the threshold), counts refusals for `out_of_scope` only, shows
   adversarial and "no source yet" questions on their own lines, and writes a
