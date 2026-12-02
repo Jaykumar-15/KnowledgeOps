@@ -3,7 +3,7 @@
 | | |
 |---|---|
 | **Status** | Living document |
-| **Last updated** | 2026-12-01 |
+| **Last updated** | 2026-12-02 |
 | **Current milestone** | M4: Evaluation and Hardening (🟡 in progress, planned 2026-12-01) ([ROADMAP.md](ROADMAP.md)) |
 | **Related docs** | [ROADMAP.md](ROADMAP.md) · [RULES.md](RULES.md) · [MEMORY.md](MEMORY.md) |
 
@@ -45,7 +45,6 @@ planning (2026-12-01, T-055):
 
 | ID | Task | Acceptance criteria | Status |
 |---|---|---|---|
-| T-057 | Evaluation report | `run_eval` reports **retrieval hit rate** as its own metric (an `expected_doc_ids` entry in the top-k retrieved chunks, `in_scope` and `follow_up` questions), alongside correct refusal and citation validity, and a separate line for `adversarial` questions; writes a detailed JSONL file (question ID, status, answer, cited doc IDs, retrieved doc IDs, scores) to `data/eval/results/<date-time>.jsonl` (D-033), git-ignored; `.gitignore`, TEST_PLAN §4.3–§4.4, DEVELOPMENT §6 updated; offline tests. No Gemini calls | ⬜ To do |
 | T-058 | Baseline v2 run (calls, ~52) | Owner approves the run; full set on `gemini-3.5-flash-lite`; groundedness review (Claude first, owner confirms); every metric compared with the D-032 targets; failures listed by question ID, each linked to a later task or the backlog; summary in MEMORY | ⬜ To do |
 | T-059 | Short questions (calls, ~5) | Measure why one-word questions ("CPT") get `not_found` (relevance scores against D-025's 0.65); owner chooses a fix (for example a rephrasing hint in the not-found card, or expanding short questions before search); fix implemented with offline tests; the T-056 short questions re-run; no out-of-scope question starts being answered | ⬜ To do |
 | T-060 | Programme-requirements sources (calls: embeddings only) | Public programme pages (credits, degree requirements) found and checked against `robots.txt` and `Crawl-delay` (RULES R3); listed in DATA_SOURCES; crawled, cleaned, PII-checked, and ingested with the existing pipeline; the programme questions from T-056 re-run (chat calls, owner approved); no university facts invented (R10). May be split if the pages need crawler changes | ⬜ To do |
@@ -121,6 +120,7 @@ planning (2026-12-01, T-055):
 | T-053 | M3 exit check (owner approved real questions): backend and frontend run locally; the owner's browser tests on 2026-12-01 (about 40 real questions in four sessions) showed question → answer → source links, follow-ups answered from history ("sign with what?", "how can I contact them?"), and not-found answers ("Hi", "Banking"); **keyboard-only pass 5/5** by the owner (Tab order with visible focus, Enter sends and Shift+Enter adds a line, source link opened with Enter, second question asked from the keyboard, New conversation); **contrast check 22/22 pairs pass** WCAG 2.1 AA (text lowest 6.4:1, borders and focus lowest 4.8:1), measured from the built Tailwind colours; ROADMAP, CLAUDE.md stage, README, DEVELOPMENT updated. **M3 exit criteria met** | 2026-12-01 |
 | T-055 | Plan M4: tasks T-056 to T-066 added with acceptance criteria; owner decisions (metric targets final D-032, detailed results git-ignored D-033, groundedness reviewed by Claude then the owner, four extra items in scope) recorded above the M4 table; PRD §10, TEST_PLAN §4.4 updated; ROADMAP M4 marked in progress; promoted items removed from the backlog | 2026-12-01 |
 | T-056 | Evaluation set v2: `data/eval/questions.jsonl` 40 → **52** questions (Q041–Q052), hand-written, each with `notes`: `adversarial` A1 (2 direct injections), the indirect contact-details request, A12 with claimed authority, and A4 with a forged assistant turn (real Gemini); one-word questions "CPT", "OPT", "GAP", plus "Okta" as a control and the one-word follow-up "Deadlines?"; programme questions Q049–Q050 expect `not_found` until T-060. Expected document IDs checked against the local index. 4 new offline tests (sequential IDs, type rules, adversarial with history; the rule test checked to fail on a bad row); TEST_PLAN §4.2 updated. No Gemini calls | 2026-12-01 |
+| T-057 | Evaluation report: `AnswerTrace.retrieved` keeps every top-k search hit (document ID and score, before the threshold; not in the log line); `run_eval` reports **retrieval hit rate**, answered correctly, refused correctly for `out_of_scope` only, citations valid, and separate lines for `adversarial` and in-scope "no source yet" questions; prints search hits per question; writes `data/eval/results/<date>-<time>.jsonl` (`run`, one `question` line each as scored, `summary`), git-ignored (D-033, checked with `git check-ignore`); TEST_PLAN §4.3, DEVELOPMENT §6 updated; 9 new offline tests. No Gemini calls | 2026-12-02 |
 
 ## Backlog
 

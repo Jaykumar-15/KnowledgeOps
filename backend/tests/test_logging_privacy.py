@@ -261,6 +261,9 @@ def test_not_found_without_gemini_logs_no_tokens(
     assert "status=not_found" in line
     assert "chunks_retrieved=1 chunks_used=0 doc_ids=-" in line
     assert "tokens" not in line
+    # Search hits and scores are for the evaluation only, never the log (T-057).
+    assert " retrieved=" not in line and "similarity" not in line
+    assert "0.1" not in line  # the fake search score
 
 
 @pytest.mark.parametrize(

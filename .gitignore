@@ -99,6 +99,8 @@ data/raw/*
 data/processed/*
 !data/raw/.gitkeep
 !data/processed/.gitkeep
+# Detailed evaluation results (D-033): kept on this machine only.
+data/eval/results/
 
 # --- Logs --------------------------------------------------------------------
 *.log

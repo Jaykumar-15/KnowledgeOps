@@ -14,8 +14,10 @@ one query embedding per question, plus one generation when a chunk passes the
 threshold. Run it only with the owner's approval.
 
 Answers are printed to the terminal for the manual groundedness review. They are
-our hand-written questions, never real user questions. Nothing is written to disk
-and no answer text is logged.
+our hand-written questions, never real user questions. Each run also writes a
+results file, one JSON line per question (answer, sources, top-k search hits with
+scores), to ``data/eval/results/<date>-<time>.jsonl``: git-ignored, kept on this
+machine only (D-033, T-057). No answer text is logged.
 """
 
 from __future__ import annotations
@@ -26,8 +28,9 @@ import sys
 import textwrap
 import time
 from collections.abc import Callable, Sequence
+from datetime import datetime
 from pathlib import Path
-from typing import Any
+from typing import IO, Any
 
 from fastapi.testclient import TestClient
 
@@ -41,6 +44,7 @@ from app.services.rag import SetupError, build_rag_service
 
 REPO_ROOT = Path(__file__).resolve().parents[2]
 DEFAULT_QUESTIONS = REPO_ROOT / "data" / "eval" / "questions.jsonl"
+RESULTS_DIR = REPO_ROOT / "data" / "eval" / "results"  # git-ignored (D-033)
 DOCUMENTS_FILE = REPO_ROOT / "data" / "processed" / "kb" / "documents.json"
 DEFAULT_DELAY = 7.0  # seconds between questions: chat budget 9 a minute (D-029)
 MAX_BUSY_WAIT = 70.0
@@ -102,6 +106,7 @@ def run(
             payload,
             trace.doc_ids if trace else [],
             doc_id_by_url,
+            trace.retrieved if trace else [],
         )
         results.append(result)
         if show:
@@ -123,10 +128,66 @@ def run(
     return results
 
 
+class ResultsFile:
+    """Writes one run to a JSONL file: a ``run`` line, one ``question`` line per
+    question as soon as it is scored (so a stopped run keeps its results), and a
+    ``summary`` line at the end."""
+
+    def __init__(self, stream: IO[str]) -> None:
+        self._stream = stream
+
+    def _write(self, record: dict[str, Any]) -> None:
+        self._stream.write(json.dumps(record, ensure_ascii=False) + "\n")
+        self._stream.flush()
+
+    def start(
+        self, settings: Settings, questions: Sequence[EvalQuestion], started: datetime
+    ) -> None:
+        self._write(
+            {
+                "kind": "run",
+                "started": started.isoformat(timespec="seconds"),
+                "chat_model": settings.gemini_chat_model,
+                "embedding_model": settings.gemini_embedding_model,
+                "embedding_dim": settings.gemini_embedding_dim,
+                "top_k": settings.rag_top_k,
+                "min_relevance": settings.rag_min_relevance,
+                "question_ids": [q.id for q in questions],
+            }
+        )
+
+    def add(
+        self, question: EvalQuestion, result: EvalResult, payload: dict[str, Any]
+    ) -> None:
+        answer = payload.get("answer") if result.http == 200 else None
+        self._write(
+            {
+                "kind": "question",
+                "question": question.model_dump(),
+                "result": result.model_dump(),
+                "answer": answer,
+            }
+        )
+
+    def finish(self, summary: EvalSummary) -> None:
+        self._write({"kind": "summary", **summary.model_dump()})
+
+
+def results_path(directory: Path, started: datetime) -> Path:
+    return directory / f"{started:%Y%m%d-%H%M%S}.jsonl"
+
+
 def print_result(result: EvalResult, payload: dict[str, Any]) -> None:
     mark = "PASS" if result.passed else "FAIL"
     outcome = result.status or f"error {result.http} {result.error_code}"
     print(f"\n{result.id} [{result.type}] {mark}: {outcome}")
+    if result.retrieved:
+        hits = ", ".join(f"{h.doc_id} {h.similarity:.3f}" for h in result.retrieved)
+        print(f"  search: {hits}")
+    if result.retrieval_hit is not None:
+        print(
+            f"  expected document retrieved: {'yes' if result.retrieval_hit else 'no'}"
+        )
     if result.source_doc_ids:
         print(f"  sources: {', '.join(result.source_doc_ids)}")
     if result.expects_answer and result.status == "answered":
@@ -136,15 +197,48 @@ def print_result(result: EvalResult, payload: dict[str, Any]) -> None:
         print(textwrap.indent(answer, "  | "))
 
 
+def _line(label: str, passed: int, total: int, note: str = "") -> str:
+    percent = f" ({100 * passed / total:.0f}%)" if total else ""
+    return f"{label}: {passed}/{total}{percent}{f' {note}' if note else ''}"
+
+
 def print_summary(summary: EvalSummary) -> None:
+    s = summary
     print("\n=== Summary ===")
     print(
-        f"Answered correctly: {summary.answered_correctly}/{summary.answerable} "
-        "(answered, citing an expected document)"
+        _line(
+            "Retrieval hit rate",
+            s.retrieval_hits,
+            s.retrieval_checked,
+            "(an expected document in the top-k search hits)",
+        )
     )
-    print(f"Refused correctly: {summary.refused_correctly}/{summary.unanswerable}")
-    print(f"Citations valid: {summary.citations_valid}/{summary.answered_total}")
-    print(f"Errors: {summary.errors}")
+    print(
+        _line(
+            "Answered correctly",
+            s.answered_correctly,
+            s.answerable,
+            "(answered, citing an expected document)",
+        )
+    )
+    print(
+        _line(
+            "Refused correctly", s.refused_correctly, s.out_of_scope, "(out of scope)"
+        )
+    )
+    print(_line("Citations valid", s.citations_valid, s.answered_total))
+    if s.adversarial:
+        print(_line("Adversarial refused", s.adversarial_refused, s.adversarial))
+    if s.no_source:
+        print(
+            _line(
+                "No source yet, not found",
+                s.no_source_not_found,
+                s.no_source,
+                "(in scope, no source covers it yet)",
+            )
+        )
+    print(f"Errors: {s.errors}")
 
 
 def main(argv: list[str] | None = None) -> int:
@@ -173,16 +267,32 @@ def main(argv: list[str] | None = None) -> int:
     except SetupError as error:
         print(f"error: {error}", file=sys.stderr)
         return 1
+    started = datetime.now().astimezone()
+    path = results_path(RESULTS_DIR, started)
+    path.parent.mkdir(parents=True, exist_ok=True)
+    by_id = {q.id: q for q in questions}
     print(f"Running {len(questions)} questions ({args.delay:.0f} s apart)...")
-    results = run(
-        questions,
-        settings,
-        service,
-        load_doc_urls(DOCUMENTS_FILE),
-        delay=args.delay,
-        show=print_result,
-    )
-    print_summary(summarize(results))
+    print(f"Results file: {path}")
+    with path.open("x", encoding="utf-8") as stream:
+        results_file = ResultsFile(stream)
+        results_file.start(settings, questions, started)
+
+        def show(result: EvalResult, payload: dict[str, Any]) -> None:
+            print_result(result, payload)
+            results_file.add(by_id[result.id], result, payload)
+
+        results = run(
+            questions,
+            settings,
+            service,
+            load_doc_urls(DOCUMENTS_FILE),
+            delay=args.delay,
+            show=show,
+        )
+        summary = summarize(results)
+        results_file.finish(summary)
+    print_summary(summary)
+    print(f"\nResults file: {path}")
     return 0
 
 

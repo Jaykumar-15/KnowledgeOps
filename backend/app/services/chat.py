@@ -26,6 +26,13 @@ class SourceRef(BaseModel):
     url: str | None
 
 
+class RetrievedChunk(BaseModel):
+    """One search hit, before the relevance threshold: document ID and score only."""
+
+    doc_id: str
+    similarity: float
+
+
 class AnswerTrace(BaseModel):
     """Metadata about how an answer was made, for logging only (ARCHITECTURE §7.5).
 
@@ -35,6 +42,9 @@ class AnswerTrace(BaseModel):
     chunks_retrieved: int = 0  # returned by the search
     chunks_used: int = 0  # sent to Gemini (passed the threshold)
     doc_ids: list[str] = []  # documents of the chunks sent, in order
+    # Every search hit in rank order, before the threshold (T-057: retrieval hit
+    # rate in the evaluation). Not written to the log line (`_trace_fields`).
+    retrieved: list[RetrievedChunk] = []
     prompt_tokens: int | None = None
     output_tokens: int | None = None
     thinking_tokens: int | None = None
