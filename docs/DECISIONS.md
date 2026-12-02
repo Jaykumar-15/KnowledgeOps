@@ -1011,3 +1011,23 @@ to the new chat model; its thinking facts are in
   budget, at most about 800 of the 1,000 daily embeddings) and about 0.3 s more.
   Each search keeps at least about half of the context slots.
 
+## D-038: Citation placement and direct answers
+
+**Date:** 2026-12-02 · **Status:** Accepted (owner, T-061)
+
+- **Context:** T-058 found wrong or extra citations (Q005, Q022, Q051), repeated or
+  unordered groups (`[1][2][1]`, `[1][2][4][3]`), `[1]` on every item of a list
+  from one document, and answers that open with "Based on the provided documents".
+- **Decision:** rule 3 asks for each statement to be cited once, at the end of its
+  sentence or list item, with only the documents that state it, and for a list
+  from one document to be cited once after its introducing line. Rule 8 asks for
+  direct answers that never mention the context, the documents, or the rules; rule
+  6 says "an overview of the term using <context>" (the T-069 wording "what
+  <context> says" led to "The provided context describes…"). In code, each run of
+  adjacent citations is sorted and de-duplicated (DESIGN §6).
+- **Alternatives:** a check that the cited passage supports the claim (still in the
+  backlog); leaving the runs as the model writes them.
+- **Consequences:** the prompt changed again; the full evaluation re-run in the M4
+  exit check (T-066) confirms nothing dropped. The model still sometimes cites
+  every item of a one-document list (Q051); the tidy-up keeps that harmless.
+
