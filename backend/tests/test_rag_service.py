@@ -186,6 +186,25 @@ def test_chunks_below_threshold_are_dropped() -> None:
     assert "Title b" not in prompt
 
 
+def test_trace_keeps_every_search_hit_before_the_threshold() -> None:
+    # T-057: the evaluation measures retrieval on the top-k, not on what passed.
+    service, _, _, _, _ = make([hit("a", 0.81), hit("b", 0.59), hit("c", 0.6)])
+    trace = service.answer("Q?", []).trace
+    assert trace is not None
+    assert [(h.doc_id, h.similarity) for h in trace.retrieved] == [
+        ("a", 0.81),
+        ("b", 0.59),
+        ("c", 0.6),
+    ]
+    assert trace.doc_ids == ["a", "c"]
+
+
+def test_trace_keeps_search_hits_when_nothing_passes() -> None:
+    service, _, _, _, _ = make([hit("a", 0.3)])
+    trace = service.answer("Q?", []).trace
+    assert trace is not None and [h.doc_id for h in trace.retrieved] == ["a"]
+
+
 def test_no_relevant_chunk_is_not_found_without_gemini() -> None:
     service, _, _, generator, _ = make([hit("a", 0.3), hit("b", 0.1)])
     result = service.answer("What is the weather?", [])

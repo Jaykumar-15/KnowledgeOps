@@ -3,7 +3,7 @@
 | | |
 |---|---|
 | **Status** | Living document |
-| **Last updated** | 2026-12-01 |
+| **Last updated** | 2026-12-02 |
 | **Related docs** | [TASKS.md](TASKS.md) · [ROADMAP.md](ROADMAP.md) · [RULES.md](RULES.md) |
 
 Shared, version-controlled memory of **ongoing project progress**: where things stand,
@@ -25,11 +25,22 @@ starting a new session.
 | **Milestone** | M4: Evaluation and Hardening 🟡 in progress (planned 2026-12-01, T-055). M3 ✅ complete (2026-12-01, T-053) |
 | **Phase** | M0, M1, M2, and M3 complete |
 | **Application code** | Ingestion pipeline complete (`backend/app/`): crawler, cleaner, PII check, chunker, Gemini embedding provider, ChromaDB vector store provider, ingest command (T-032). API skeleton with health check (T-034); `POST /api/chat` input checks with a fake service (T-035); Gemini chat provider (T-036); prompt builder and citation checker (T-037); RAG service (T-038); relevance measurement command and the first evaluation set (T-039); `POST /api/chat` connected to the RAG service (T-040); rate limiting (T-041); metadata-only logging and canary test (T-042); evaluation command and M2 exit check (T-043); chat model switched to `gemini-3.5-flash-lite` (T-047); evaluation pacing (T-045); API rate limit 9 a minute (T-046). Chat UI (`frontend/src/`): API client (T-049), answer renderer (T-050), cards and input (T-051), chat page (T-052), message times (T-054) |
-| **Uncommitted work** | T-056 on branch `feat/m4-eval-set-v2`: evaluation set v2. T-055 merged (PR #31) |
-| **Next step** | Owner reviews and commits T-056; then T-057 (evaluation report, no Gemini calls) |
+| **Uncommitted work** | T-057 on branch `feat/m4-eval-report`: evaluation report. T-056 merged (PR #32) |
+| **Next step** | Owner reviews and commits T-057; then T-058 (baseline v2 run, ~52 questions, needs owner approval) |
 | **Blocking M4** | Nothing |
 
 ## Progress Log
+
+### 2026-12-02
+
+- **T-057 done (awaiting commit):** `run_eval` now reports retrieval hit rate
+  (top-k before the threshold), counts refusals for `out_of_scope` only, shows
+  adversarial and "no source yet" questions on their own lines, and writes a
+  git-ignored results file per run (D-033). The search hits live in
+  `AnswerTrace.retrieved`, which the log line never prints. **Gotcha:** a test
+  for "not in the log" must not search for `retrieved`, because the existing
+  `chunks_retrieved=` field contains it.
+- **T-056 merged** (PR #32).
 
 ### 2026-12-01
 

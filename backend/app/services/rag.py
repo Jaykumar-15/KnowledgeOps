@@ -45,6 +45,7 @@ from app.services.chat import (
     AnswerTimeout,
     AnswerTrace,
     ChatAnswer,
+    RetrievedChunk,
     Turn,
 )
 from app.services.citations import not_found, process_answer
@@ -134,6 +135,10 @@ class RagService:
             chunks_retrieved=len(hits),
             chunks_used=len(chunks),
             doc_ids=list(dict.fromkeys(chunk.doc_id for chunk in chunks)),
+            retrieved=[
+                RetrievedChunk(doc_id=hit.chunk.doc_id, similarity=hit.similarity)
+                for hit in hits
+            ],
         )
         if not chunks:
             return not_found().model_copy(update={"trace": trace})  # no Gemini call

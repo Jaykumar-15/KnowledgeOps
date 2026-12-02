@@ -208,11 +208,20 @@ uv run python -m app.measure_relevance
 Re-run it when chunking, the embedding model, or the sources change, and update
 `RAG_MIN_RELEVANCE` if needed (DESIGN §4, D-025).
 
-**Evaluation** (T-043, T-045; [TEST_PLAN §4](TEST_PLAN.md#4-evaluation-set-m4)):
+**Evaluation** (T-043, T-045, T-057; [TEST_PLAN §4](TEST_PLAN.md#4-evaluation-set-m4)):
 run the hand-written questions through the real chat API and score the answers.
-It **calls Gemini**, so run it only with the owner's approval. A full run (40
-questions) uses about 30–35 chat requests and 40 embeddings, and takes about 5–6
-minutes. Answers are printed for the manual groundedness review; nothing is saved.
+It **calls Gemini**, so run it only with the owner's approval. A full run (52
+questions) uses one embedding per question and about 35–45 chat requests (questions
+with no chunk over the threshold skip Gemini), and takes about 6–7 minutes.
+
+- **Terminal:** each question's top-k search hits with scores, its sources, and its
+  answer (for the manual groundedness review), then a summary: retrieval hit rate,
+  answered correctly, refused correctly (out of scope), citations valid,
+  adversarial refused, no source yet, and errors.
+- **Results file:** `data/eval/results/<date>-<time>.jsonl` (git-ignored, D-033):
+  a `run` line (start time, models, `top_k`, threshold, question IDs), one
+  `question` line per question as soon as it's scored, and a `summary` line at the
+  end. A stopped run keeps the lines it wrote.
 
 ```bash
 uv run python -m app.run_eval                           # all questions, 7 s apart
