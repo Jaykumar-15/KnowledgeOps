@@ -3,7 +3,7 @@
 | | |
 |---|---|
 | **Status** | Living document |
-| **Last updated** | 2026-11-30 |
+| **Last updated** | 2026-12-01 |
 | **Related docs** | [TASKS.md](TASKS.md) · [ROADMAP.md](ROADMAP.md) · [RULES.md](RULES.md) |
 
 Shared, version-controlled memory of **ongoing project progress**: where things stand,
@@ -24,15 +24,34 @@ starting a new session.
 |---|---|
 | **Milestone** | M2: RAG Question-Answering API 🟡 in progress (planned 2026-11-26, T-033) |
 | **Phase** | M0 and M1 complete and merged |
-| **Application code** | Ingestion pipeline complete (`backend/app/`): crawler, cleaner, PII check, chunker, Gemini embedding provider, ChromaDB vector store provider, ingest command (T-032). API skeleton with health check (T-034); `POST /api/chat` input checks with a fake service (T-035); Gemini chat provider (T-036); prompt builder and citation checker (T-037); RAG service (T-038); relevance measurement command and the first evaluation set (T-039); `POST /api/chat` connected to the RAG service (T-040); rate limiting (T-041); metadata-only logging and canary test (T-042) |
-| **Uncommitted work** | T-042 on branch `feat/m2-metadata-logging`, awaiting review and commit. T-041 merged (PR #18) |
-| **Next step** | T-043: M2 exit check with real Gemini calls (after T-042 is merged; needs owner approval) |
+| **Application code** | Ingestion pipeline complete (`backend/app/`): crawler, cleaner, PII check, chunker, Gemini embedding provider, ChromaDB vector store provider, ingest command (T-032). API skeleton with health check (T-034); `POST /api/chat` input checks with a fake service (T-035); Gemini chat provider (T-036); prompt builder and citation checker (T-037); RAG service (T-038); relevance measurement command and the first evaluation set (T-039); `POST /api/chat` connected to the RAG service (T-040); rate limiting (T-041); metadata-only logging and canary test (T-042); evaluation command (T-043, uncommitted) |
+| **Uncommitted work** | T-043 on branch `feat/m2-exit-check`: evaluation command and the `httpx2` fix (D-027). T-042 merged (PR #19) |
+| **Next step** | T-045 (eval pacing) and T-046 (API rate limit) for the chat budget (D-028), then T-043: rerun the real evaluation within 16 chat requests a day, review answers, and close M2 |
 | **Blocking M2** | Nothing |
 
 ## Progress Log
 
+### 2026-12-01
+
+- **T-044 done:** free-tier chat budget recorded (D-028). AI Studio showed the
+  T-043 runs went over Google's chat limits (`gemini-3.8-flash`: 5/min, 20/day;
+  peak 7/min, 23/day), mostly as `503` errors. **Gotcha:** chat is the
+  bottleneck, not tokens or embeddings, and retries count as requests. Owner's
+  budget: **3 a minute, 16 a day**; daily quota resets at midnight Pacific.
+  T-045 (eval pacing) and T-046 (API rate limit) apply it before the T-043 rerun.
+- **T-043 in progress:** `uv run python -m app.run_eval` built (scoring in
+  `app/services/evaluation.py`). **First real run (2026-11-30): 0/8 answered,
+  8 errors, stopped at the free-tier limit.** Gemini returned HTTP 503
+  (overloaded) on almost every generation; one dropped connection crashed with
+  a 500. Not counted as an exit-check result. **Gotcha (D-027):** `google-genai`
+  3.6.1 uses `httpx2`, not `httpx`, and the two libraries' errors are unrelated,
+  so the providers never caught real network errors or timeouts. Offline tests
+  missed it because the fakes raised `httpx` errors. Fixed: both libraries'
+  errors are caught, and a test checks the real SDK client's library.
+
 ### 2026-11-30
 
+- **T-042 merged** (PR #19).
 - **T-042 done (awaiting commit):** metadata-only logging (D-026). Gotchas:
   Starlette re-raises a crash after sending the 500, and uvicorn then logs the
   full traceback (the message can hold input), so a filter on `uvicorn.error`

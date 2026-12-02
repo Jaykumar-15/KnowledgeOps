@@ -28,13 +28,17 @@ import time
 from collections.abc import Callable
 from typing import Literal
 
-import httpx
 from google import genai
 from google.genai import errors, types
 from pydantic import BaseModel
 
 from app.core.config import Settings
-from app.providers.gemini_retry import RETRY_STATUS_CODES, retry_delay
+from app.providers.gemini_retry import (
+    RETRY_STATUS_CODES,
+    TIMEOUT_ERRORS,
+    TRANSPORT_ERRORS,
+    retry_delay,
+)
 
 logger = logging.getLogger(__name__)
 
@@ -134,9 +138,9 @@ class GeminiChat:
                 if error.code not in RETRY_STATUS_CODES:
                     raise ChatFailed(f"Gemini chat request failed: {problem}") from None
                 asked = retry_delay(error) if error.code == 429 else None
-            except httpx.TimeoutException:
+            except TIMEOUT_ERRORS:
                 raise ChatTimeout("Gemini chat request: timed out") from None
-            except httpx.TransportError as error:
+            except TRANSPORT_ERRORS as error:
                 problem = f"connection error ({type(error).__name__})"
                 asked = None
 

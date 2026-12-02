@@ -5,6 +5,7 @@ from __future__ import annotations
 from typing import Any, cast
 
 import httpx
+import httpx2
 import pytest
 from google import genai
 from google.genai import errors, types
@@ -158,7 +159,15 @@ def test_no_documents_means_no_requests() -> None:
 
 
 @pytest.mark.parametrize(
-    "failure", [api_error(429), api_error(503), httpx.ConnectError("down")]
+    "failure",
+    [
+        api_error(429),
+        api_error(503),
+        # google-genai raises httpx2 errors by default, httpx ones as a fallback.
+        httpx2.ConnectError("down"),
+        httpx2.RemoteProtocolError("dropped"),
+        httpx.ConnectError("down"),
+    ],
 )
 def test_busy_or_connection_errors_are_retried(failure: Exception) -> None:
     models = FakeModels(failures=[failure, failure])
@@ -325,8 +334,11 @@ def test_short_429_wait_with_budget_is_retried() -> None:
     assert models.configs[1].http_options.timeout == 26_000
 
 
-def test_timeout_with_budget_is_not_retried() -> None:
-    models = FakeModels([httpx.ReadTimeout("slow")])
+@pytest.mark.parametrize(
+    "error", [httpx2.ReadTimeout("slow"), httpx.ReadTimeout("slow")]
+)
+def test_timeout_with_budget_is_not_retried(error: Exception) -> None:
+    models = FakeModels([error])
     embedder, _ = make(models)
     with pytest.raises(EmbeddingTimeout):
         embedder.embed_query("question", budget=30)
@@ -342,7 +354,7 @@ def test_server_error_without_time_left_fails() -> None:
 
 
 def test_ingestion_still_waits_without_budget() -> None:
-    models = FakeModels([httpx.ReadTimeout("slow"), api_error(429, retry_after="41s")])
+    models = FakeModels([httpx2.ReadTimeout("slow"), api_error(429, retry_after="41s")])
     embedder, waits = make(models)
     embedder.embed_documents(ITEMS[:1])
     assert waits == [2.0, 42.0]

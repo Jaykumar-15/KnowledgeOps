@@ -38,6 +38,7 @@ class Settings(BaseSettings):
 
     # Chat generation (DESIGN §5.3, D-004, D-024). Thinking tokens count toward
     # rag_max_output_tokens; "minimal" thinking is not supported by gemini-3.8-flash.
+    # Free tier: Google allows 5 a minute and 20 a day; our budget is 3 and 16 (D-028).
     gemini_chat_model: str = "gemini-3.8-flash"
     gemini_chat_thinking_level: Literal["low", "medium", "high"] = "low"
     rag_max_output_tokens: int = Field(default=2048, ge=256, le=65536)

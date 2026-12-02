@@ -25,6 +25,20 @@ class _UTCFormatter(logging.Formatter):
         return time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime(record.created))
 
 
+def error_type(error: BaseException | None) -> str:
+    """An exception's type with its top-level package, never its message.
+
+    For example ``httpx2.RemoteProtocolError``; built-in errors keep their plain
+    name (``ValueError``). Two libraries can share a class name, so the package
+    shows where an error came from (D-027).
+    """
+    if error is None:
+        return "unknown"
+    package = type(error).__module__.split(".")[0]
+    name = type(error).__qualname__
+    return name if package == "builtins" else f"{package}.{name}"
+
+
 class CrashReportFilter(logging.Filter):
     """Replaces an exception's message and traceback with its type name."""
 
@@ -32,7 +46,7 @@ class CrashReportFilter(logging.Filter):
         if record.exc_info:
             error = record.exc_info[1]
             record.msg = "unhandled error type=%s"
-            record.args = (type(error).__name__ if error else "unknown",)
+            record.args = (error_type(error),)
             record.exc_info = None
             record.exc_text = None
             record.stack_info = None

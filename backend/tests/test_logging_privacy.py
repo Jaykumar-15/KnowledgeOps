@@ -13,6 +13,7 @@ from collections.abc import Iterator, Sequence
 from typing import Any, cast
 
 import httpx
+import httpx2
 import pytest
 from fastapi.testclient import TestClient
 from google import genai
@@ -22,7 +23,7 @@ from pydantic_settings import SettingsConfigDict
 from app.api.app import create_app
 from app.api.rate_limit import RateLimiter
 from app.core.config import Settings
-from app.core.logging import CrashReportFilter, configure_logging
+from app.core.logging import CrashReportFilter, configure_logging, error_type
 from app.providers.chroma_store import SearchHit, StoredChunk
 from app.providers.gemini_chat import GeminiChat
 from app.services.rag import RagService
@@ -168,7 +169,13 @@ def chat_lines(caplog: pytest.LogCaptureFixture) -> list[str]:
         ([api_error(400)], None, 502),  # Gemini error
         ([api_error(503), api_error(503), api_error(503)], None, 502),  # retried
         ([api_error(429, retry_after="60s")], None, 503),  # busy
-        ([httpx.ReadTimeout(CANARY)], None, 504),  # timeout
+        ([httpx2.ReadTimeout(CANARY)], None, 504),  # timeout (SDK default library)
+        ([httpx.ReadTimeout(CANARY)], None, 504),  # timeout (fallback library)
+        (  # dropped connections, retried, then a clean 502 (Q008 in T-043)
+            [httpx2.RemoteProtocolError(CANARY)] * 3,
+            None,
+            502,
+        ),
         ([], FakeStore(error=RuntimeError(CANARY)), 500),  # our own bug
     ],
 )
@@ -280,6 +287,31 @@ def test_unexpected_error_logs_only_its_type(logs: pytest.LogCaptureFixture) -> 
     messages = [r.getMessage() for r in logs.records if r.name == "app.core.errors"]
     assert len(messages) == 1
     assert messages[0].startswith("unhandled error type=RuntimeError request_id=")
+
+
+def test_unexpected_error_type_names_its_library(
+    logs: pytest.LogCaptureFixture,
+) -> None:
+    error = httpx2.RemoteProtocolError(CANARY)
+    client_for([], FakeStore(error=error)).post("/api/chat", json=BODY)
+    messages = [r.getMessage() for r in logs.records if r.name == "app.core.errors"]
+    assert messages[0].startswith(
+        "unhandled error type=httpx2.RemoteProtocolError request_id="
+    )
+    assert CANARY not in logs.text
+
+
+@pytest.mark.parametrize(
+    ("error", "expected"),
+    [
+        (ValueError("x"), "ValueError"),
+        (httpx2.ReadTimeout("x"), "httpx2.ReadTimeout"),
+        (httpx.ReadTimeout("x"), "httpx.ReadTimeout"),
+        (None, "unknown"),
+    ],
+)
+def test_error_type(error: BaseException | None, expected: str) -> None:
+    assert error_type(error) == expected
 
 
 def test_client_address_is_never_logged(logs: pytest.LogCaptureFixture) -> None:
