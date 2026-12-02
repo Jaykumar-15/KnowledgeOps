@@ -44,7 +44,7 @@ class CountingService:
 
 
 def make(
-    limit: int = 20, host: str = "203.0.113.7"
+    limit: int = 9, host: str = "203.0.113.7"
 ) -> tuple[TestClient, Clock, CountingService, RateLimiter]:
     clock = Clock()
     limiter = RateLimiter(limit, clock=clock)
@@ -112,9 +112,15 @@ def test_idle_clients_are_swept(monkeypatch: pytest.MonkeyPatch) -> None:
 # --- Route (A9) ----------------------------------------------------------------
 
 
-def test_twenty_first_request_is_rate_limited() -> None:
+def test_default_limit_matches_chat_budget() -> None:
+    # D-029: chat budget 9 a minute. Read the field default, so a local .env or
+    # environment variable can't change the result.
+    assert Settings.model_fields["chat_rate_limit_per_minute"].default == 9
+
+
+def test_tenth_request_is_rate_limited() -> None:
     client, _, service, _ = make()
-    for _ in range(20):
+    for _ in range(9):
         assert ask(client).status_code == 200
     response = ask(client, {"question": CANARY})
     assert response.status_code == 429
@@ -124,7 +130,7 @@ def test_twenty_first_request_is_rate_limited() -> None:
     assert error["request_id"] == response.headers["X-Request-ID"]
     assert response.headers["Retry-After"] == "60"
     assert CANARY not in response.text
-    assert service.calls == 20  # the refused request never reached the service
+    assert service.calls == 9  # the refused request never reached the service
 
 
 def test_client_recovers_after_the_window() -> None:
