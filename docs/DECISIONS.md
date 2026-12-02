@@ -3,7 +3,7 @@
 | | |
 |---|---|
 | **Status** | Living document (created in Phase 4, T-007) |
-| **Last updated** | 2026-12-01 |
+| **Last updated** | 2026-12-02 |
 | **Related docs** | [ARCHITECTURE.md](ARCHITECTURE.md) · [PRD.md](PRD.md) · [RULES.md](RULES.md) · [TASKS.md](TASKS.md) |
 
 The project's decision log. Each entry records **why** a significant or hard-to-reverse
@@ -1060,3 +1060,25 @@ to the new chat model; its thinking facts are in
   limits), and citations name documents rather than chunks. The 19 documents over
   8,000 characters still send only their found chunks. The prompt changed again;
   the full re-run in T-066 confirms nothing dropped.
+
+## D-040: CI workflow: SHA-pinned actions, no secrets
+
+**Date:** 2026-12-02 · **Status:** Accepted (owner, T-064)
+
+- **Context:** checks ran only on the developer's machine. RULES §8 requires lint,
+  format, type checks, and offline tests to pass; nothing enforced it on pull
+  requests.
+- **Decision:** one GitHub Actions workflow (`.github/workflows/ci.yml`) on pull
+  requests and `main`, with a backend job (`uv sync --locked`, ruff, mypy, default
+  and `integration` pytest) and a frontend job (`npm ci`, lint, format check,
+  Vitest, build). Third-party actions are pinned by full commit SHA with the
+  release in a comment (`actions/checkout` v7.0.1, `astral-sh/setup-uv` v10.4.1,
+  `actions/setup-node` v7.2.0, checked 2026-12-02); uv 0.13.7 and Node 24 match the
+  local setup. Read-only token, no stored checkout credentials, no secrets.
+- **Alternatives:** version tags (`@v7`), which a compromised or moved tag could
+  change; leaving out the `integration` tests (they are offline and take about a
+  second).
+- **Consequences:** `live` tests can never run in CI. Pinned actions don't update
+  themselves: bump them by hand, or with Dependabot once the owner enables it
+  (backlog). Branch protection that requires the checks is a GitHub setting for
+  the owner.
