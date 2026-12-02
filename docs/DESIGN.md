@@ -316,7 +316,7 @@ A single page:
 |---|---|
 | Header | Product name and a **New conversation** button (clears history in memory). No Westcliff branding until [PRD Open Question 7](PRD.md#12-open-questions) is answered. |
 | Message list | The user's questions and the assistant's answer cards, newest at the bottom. |
-| Answer card | Answer text, **Sources** list (clickable links from metadata only), and the notice "AI-generated. Check important information with the official source." |
+| Answer card | Answer text, **Sources** list (clickable links from metadata only, and only `http:`/`https:` URLs; otherwise the title is shown as text), and the notice "AI-generated. Check important information with the official source." |
 | Input | Multi-line text box with a character counter (`n / 1,000`) and a **Send** button. |
 
 ### 10.2 States
@@ -326,9 +326,9 @@ A single page:
 | Empty | A short welcome text explaining what the assistant can help with, and that answers come only from approved documentation. |
 | Loading | A "Searching the documentation…" indicator. Send is disabled. |
 | Answered | Answer card with sources. |
-| Not found | The §9 message, styled differently from an answer. |
+| Not found | The §9 message, styled differently from an answer, with a "Contact support" link only when `support_url` is set. |
 | Error | "Something went wrong. Please try again." with a **Retry** button. No technical details. |
-| Limit reached | Message explaining the question is too long, before anything is sent. |
+| Limit reached | "Your question is too long. Please shorten it to 1,000 characters or fewer." The counter turns red and **Send** is blocked, before anything is sent. |
 | Rate limited / busy | On `429 rate_limited` or `503 service_busy`: "Too many requests. Please wait a moment." **Send** is disabled for the `Retry-After` seconds, then enabled again (T-048). |
 
 ### 10.3 Rendering and accessibility

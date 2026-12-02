@@ -25,14 +25,21 @@ starting a new session.
 | **Milestone** | M3: Chat UI 🟡 in progress (planned 2026-12-01, T-048). M2 ✅ complete (2026-12-01, T-043) |
 | **Phase** | M0, M1, and M2 complete |
 | **Application code** | Ingestion pipeline complete (`backend/app/`): crawler, cleaner, PII check, chunker, Gemini embedding provider, ChromaDB vector store provider, ingest command (T-032). API skeleton with health check (T-034); `POST /api/chat` input checks with a fake service (T-035); Gemini chat provider (T-036); prompt builder and citation checker (T-037); RAG service (T-038); relevance measurement command and the first evaluation set (T-039); `POST /api/chat` connected to the RAG service (T-040); rate limiting (T-041); metadata-only logging and canary test (T-042); evaluation command and M2 exit check (T-043); chat model switched to `gemini-3.5-flash-lite` (T-047); evaluation pacing (T-045); API rate limit 9 a minute (T-046) |
-| **Uncommitted work** | T-050 on branch `feat/m3-answer-text`: safe answer renderer. T-049 merged (PR #25) |
-| **Next step** | Owner reviews and commits T-050; then T-051 (answer card, not-found card, input) |
+| **Uncommitted work** | T-051 on branch `feat/m3-components`: answer card, not-found card, input. T-050 merged (PR #26) |
+| **Next step** | Owner reviews and commits T-051; then T-052 (chat page: state and wiring in `App`) |
 | **Blocking M3** | Nothing |
 
 ## Progress Log
 
 ### 2026-12-01
 
+- **T-051 done (awaiting commit):** `AnswerCard`, `NotFoundCard`, `ChatInput`, and
+  `safeHref`; 33 offline tests. The API client accepts any string as a source or
+  support URL, so the cards only make `http:`/`https:` links clickable (`safeHref`).
+  `ChatInput` is controlled: `App` (T-052) owns the text and the `disabled` state.
+  **Gotcha:** `@testing-library/user-event` is not installed; tests use
+  `fireEvent`.
+- **T-050 merged** (PR #26).
 - **T-050 done (awaiting commit):** `AnswerText` renders the D-030 Markdown subset
   as React elements; 19 offline tests, including malicious Markdown. **Gotchas:**
   the frontend `tsconfig` has `noUncheckedIndexedAccess`, so regex groups and
