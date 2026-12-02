@@ -5,10 +5,11 @@ from __future__ import annotations
 from collections.abc import Sequence
 from typing import Any
 
+import pytest
 from pydantic_settings import SettingsConfigDict
 
 from app.core.config import Settings
-from app.run_eval import run
+from app.run_eval import DEFAULT_DELAY, run
 from app.services.chat import AnswerBusy, AnswerTrace, ChatAnswer, SourceRef, Turn
 from app.services.eval_set import EvalQuestion
 from app.services.evaluation import score, summarize
@@ -170,7 +171,12 @@ def test_runner_waits_once_when_busy() -> None:
     assert results[0].passed
 
 
-def test_runner_stops_when_still_busy() -> None:
+def test_default_delay_fits_chat_budget() -> None:
+    # D-029: at most 9 chat requests a minute.
+    assert 60 / DEFAULT_DELAY <= 9
+
+
+def test_runner_stops_when_still_busy(capsys: pytest.CaptureFixture[str]) -> None:
     service = ScriptedService(
         [AnswerBusy("quota", retry_after=500), AnswerBusy("quota", retry_after=500)]
     )
@@ -184,3 +190,6 @@ def test_runner_stops_when_still_busy() -> None:
     )
     assert waits == [70.0]  # capped
     assert len(results) == 1 and results[0].error_code == "service_busy"
+    err = capsys.readouterr().err
+    assert "Not finished (2): Q001, Q002" in err
+    assert "--ids Q001,Q002" in err

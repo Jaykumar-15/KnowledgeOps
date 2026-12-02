@@ -24,15 +24,20 @@ starting a new session.
 |---|---|
 | **Milestone** | M2: RAG Question-Answering API 🟡 in progress (planned 2026-11-26, T-033) |
 | **Phase** | M0 and M1 complete and merged |
-| **Application code** | Ingestion pipeline complete (`backend/app/`): crawler, cleaner, PII check, chunker, Gemini embedding provider, ChromaDB vector store provider, ingest command (T-032). API skeleton with health check (T-034); `POST /api/chat` input checks with a fake service (T-035); Gemini chat provider (T-036); prompt builder and citation checker (T-037); RAG service (T-038); relevance measurement command and the first evaluation set (T-039); `POST /api/chat` connected to the RAG service (T-040); rate limiting (T-041); metadata-only logging and canary test (T-042); evaluation command (T-043, committed `3987b36` on `feat/m2-exit-check`, not pushed); chat model switched to `gemini-3.5-flash-lite` (T-047, uncommitted) |
-| **Uncommitted work** | T-047 on branch `feat/m2-chat-model` (branched from `feat/m2-exit-check` at `3987b36`): chat model switch and budget (D-029) |
-| **Next step** | Owner reviews and commits T-047; then T-045 (eval pacing) and T-046 (API rate limit) for the 9/min, 400/day budget; then T-043: full evaluation rerun and close M2 |
+| **Application code** | Ingestion pipeline complete (`backend/app/`): crawler, cleaner, PII check, chunker, Gemini embedding provider, ChromaDB vector store provider, ingest command (T-032). API skeleton with health check (T-034); `POST /api/chat` input checks with a fake service (T-035); Gemini chat provider (T-036); prompt builder and citation checker (T-037); RAG service (T-038); relevance measurement command and the first evaluation set (T-039); `POST /api/chat` connected to the RAG service (T-040); rate limiting (T-041); metadata-only logging and canary test (T-042); evaluation command (T-043, in progress); chat model switched to `gemini-3.5-flash-lite` (T-047); evaluation pacing (T-045, uncommitted) |
+| **Uncommitted work** | T-045 on branch `feat/m2-eval-pacing`: evaluation delay and resume list. T-043's evaluation command and T-047 merged (PR #20) |
+| **Next step** | Owner reviews and commits T-045; then T-046 (API rate limit 9 a minute); then T-043: full evaluation rerun (owner approval) and close M2 |
 | **Blocking M2** | Nothing |
 
 ## Progress Log
 
 ### 2026-12-01
 
+- **T-045 done (awaiting commit):** `run_eval` default delay 7 s (chat budget 9 a
+  minute, D-029). When Gemini stays busy it stops and prints the unfinished IDs
+  with a `--ids` resume command. Usage is now in DEVELOPMENT §6. Offline only.
+- **T-047 merged** (PR #20, together with T-043's evaluation command commit
+  `3987b36`).
 - **T-047 done (awaiting commit):** chat model switched to `gemini-3.5-flash-lite`
   (D-029; D-004 and D-028 superseded). `gemini-3.8-flash` allowed only 20 chat
   requests a day; Flash Lite allows 15/min and 500/day, and the owner's budget is
