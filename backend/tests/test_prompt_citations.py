@@ -156,6 +156,20 @@ def test_chunks_of_one_document_share_a_number() -> None:
     assert len(result.sources) == 1
 
 
+def test_runs_of_citations_are_sorted_without_repeats() -> None:
+    # T-061: "[1][2][1]" and "[1][2][4][3]" came back from Gemini in T-058.
+    d = chunk("d")
+    result = process_answer(
+        "Check this [1][2][1]. And this [1][2][4][3].", [A, B, C, d]
+    )
+    assert result.answer == "Check this [1][2]. And this [1][2][3][4]."
+
+
+def test_runs_separated_by_spaces_are_tidied_but_words_split_runs() -> None:
+    result = process_answer("Yes [2] [1] [2]. Then [2] and [1].", [A, B])
+    assert result.answer == "Yes [1][2]. Then [1] and [2]."
+
+
 def test_comma_lists_are_read() -> None:
     result = process_answer("See both [1, 2].", [A, B])
     assert result.answer == "See both [1][2]."
