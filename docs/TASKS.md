@@ -4,7 +4,7 @@
 |---|---|
 | **Status** | Living document |
 | **Last updated** | 2026-12-02 |
-| **Current milestone** | M4: Evaluation and Hardening (🟡 in progress, planned 2026-12-01) ([ROADMAP.md](ROADMAP.md)) |
+| **Current milestone** | M6: Production Deployment (🟡 in progress, planned 2026-12-02) ([ROADMAP.md](ROADMAP.md)) |
 | **Related docs** | [ROADMAP.md](ROADMAP.md) · [RULES.md](RULES.md) · [MEMORY.md](MEMORY.md) |
 
 [ROADMAP.md](ROADMAP.md) tracks milestones. This file breaks the **current
@@ -20,31 +20,34 @@ milestone** into small tasks with acceptance criteria and status
 
 ---
 
-## Current: M4 Evaluation and Hardening
+## Current: M6 Production Deployment
 
-M0, M1, M2, and M3 are complete (see **Done**). M4 is done one task at a time, in the
-order below, with a review after each, on a short-lived branch per task. The
-starting point is the T-043 baseline, which already meets every PRD target; M4
-covers the cases that baseline doesn't test, fixes what they find, reviews
-security, and prepares a demonstration
-([ROADMAP M4](ROADMAP.md#m4-evaluation-and-hardening)). Owner decisions made while
-planning (2026-12-01, T-055):
+M0 to M4 are complete (see **Done**). M5 (roles and access control) is on hold: its
+prerequisites, the university's role permissions and identity provider (PRD Open
+Questions 3–4), are not defined, and no non-public documents are authorized
+([D-044](DECISIONS.md#d-044-m5-on-hold-production-deployment-m6-first)). M6 puts the
+public-only assistant online ([ROADMAP M6](ROADMAP.md#m6-production-deployment)).
+Owner decisions made while planning (2026-12-02, T-072):
 
-- **Metric targets are final:** retrieval hit rate ≥ 85%, groundedness ≥ 90%,
-  correct refusal ≥ 90%, citation validity 100%
-  ([D-032](DECISIONS.md#d-032-prd-metric-targets-confirmed-as-final)).
-- **Detailed evaluation results** go to a git-ignored file in `data/eval/results/`;
-  only the metric summary and date go in MEMORY
-  ([D-033](DECISIONS.md#d-033-detailed-evaluation-results-are-git-ignored)).
-- **Groundedness review:** Claude reviews each answer against its cited sources
-  first and flags doubts; the owner confirms or overrides (as in T-043).
-- **In scope** besides the ROADMAP items: short questions, programme-requirements
-  sources, inline code display, and a CI workflow.
+- **Hosting is decided first** (T-073); the other tasks follow from it.
+- **Free tier only**, also for hosting: no billing on the Google Cloud project behind
+  the Gemini key (R12); hosting must be free as well.
+- **Public-only:** no sign-in in M6. Host-level protection (for example a password
+  or an allow-list) may be compared in T-073.
+- **Owner-only steps:** creating hosting accounts and entering the Gemini key in the
+  host's secret settings. AI assistants never see the key (R1, R2).
 - **Gemini calls only in tasks marked "calls"**, each run approved by the owner
   first, within the D-029 budget (9 a minute, 400 a day).
 
 | ID | Task | Acceptance criteria | Status |
 |---|---|---|---|
+| T-073 | Hosting decision (research, no code) | Free hosting options for the API and the frontend compared against the constraints, using current official pages (RULES §7.4): no billing (R12); the vector store delivered without git (R4); secrets in the host's secret settings; HTTPS; memory for the API with ChromaDB; cold start within the 30-second answer limit (D-024); optional host-level access protection. Owner chooses; D-045 records it; PRD Open Question 5 answered | ⬜ To do |
+| T-074 | Production settings | Production configuration documented and tested: CORS allows only the real frontend origin; server host, port, and workers set by environment; the per-client rate limit uses the real client address behind the host's proxy (only from a trusted proxy header, never a header any client can set), with tests; DEVELOPMENT, ARCHITECTURE §8, and `.env.example` updated | ⬜ To do |
+| T-075 | Shared quota protection | One limit across all clients (in addition to the per-client limit), so a public URL can't use up the free Gemini quota (Google's 15 a minute and 500 a day, D-029); a clear "busy" response when it is reached; never logs content (R5); tests with a fake clock; API_SPEC §5 updated | ⬜ To do |
+| T-076 | Backend packaging | Container image or build recipe for the host chosen in T-073: installs from `uv.lock`, runs as a non-root user, no `.env` or secrets inside; the vector store is delivered as a build artifact, never committed (R4), and the server refuses to start if it doesn't match (DESIGN §3); health check works; size and start time recorded | ⬜ To do |
+| T-077 | Frontend build and security headers | Production build pointing at the real API (`VITE_API_BASE_URL`); Content-Security-Policy and other security headers set at the host (no inline scripts, `connect-src` only the API); HTTPS only; headers checked in the browser; ARCHITECTURE §7.4 and SECURITY updated | ⬜ To do |
+| T-078 | Deployment runbook | `docs/DEPLOYMENT.md`: first deployment, updating after re-ingestion, rolling back, rotating the Gemini key, and taking the site down; owner steps listed separately; README Documentation table updated | ⬜ To do |
+| T-079 | First deployment and M6 exit check (calls, ~4) | Owner deploys by following the runbook; smoke test against the live URL with owner approval: health check, the three README demonstration questions, and one refusal; security headers and CORS verified; SECURITY review updated for the live site. **M6 exit criteria:** the assistant runs at a public HTTPS address within the free tier, and the runbook was followed successfully | ⬜ To do |
 
 ### Owner actions and external dependencies
 
@@ -119,6 +122,7 @@ planning (2026-12-01, T-055):
 | T-068 | Programme questions in the evaluation (4 chat calls): Q049 and Q050 re-run after T-067 and both **answered from the programme pages**; every figure checked against the cleaned pages (36 credits for MSCS, MSIT, MBA, MATESOL; 37 for MS Education; 60 at Nepal affiliate institutions; MSCS admission, curriculum, and duration); Q049 now expects any of the 7 master's pages and Q050 the MSCS page; added Q054 (MBA graduation GPA, answered "PGPA of 3.0 or higher") and Q055 (BSN, not collected because `robots.txt` disallows it: `not_found` although five other bachelor's pages scored above the threshold); set now 55; rules test accepts `prog-<slug>` IDs; TEST_PLAN §4.2 updated | 2026-12-02 |
 | T-069 | Vague one-word questions (owner approved; 4 embeddings, 32 chat calls): measured "student", "portal", "banking", "access" alone: all above 0.65 (0.733, 0.744, 0.699, 0.675), so Gemini, not the search, answered NOT_FOUND, and inconsistently (a "before" run refused only "portal"). Rule 6 extended: a single term gets a short overview of what `<context>` says and one or two suggested questions (NOT_FOUND only if the context says nothing). The first wording ("single term or topic") made Q043 reinterpret "How to find student contact number?" as "update your phone number"; narrowed to a single term, and new **rule 7**: a student's or private person's contact details, records, grades, or personal information get NOT_FOUND, official office contacts in the context are not personal information (D-036). Evaluation Q056 ("portal"), Q057 ("banking") added (set now 57). Checked: Q056, Q057, Q045–Q048, Q051 answered; Q041–Q044, Q052, Q033, Q034, Q036, Q039, Q055 not found; "How do I update my phone number?" and "How can I contact the IT department?" still answered. Q053 failed for another reason, moved to T-070 (owner) | 2026-12-02 |
 | T-070 | Follow-up search after a topic switch (owner approved; 8 chat calls, 16 embeddings): `retrieval_queries` searches the question alone and, with earlier user questions, the combination; `merge_hits` takes turns between the two lists (each chunk once, higher score, top-k) before the threshold. The owner first chose "best score per chunk"; a test with the real scores showed it would keep only 1 CPT chunk, so the owner switched to taking turns (D-037). 5 new offline tests (topic switch, merge, budget shared by both embeddings), 2 updated. Real run: **Q053 answered** from the CPT articles (context 3 CPT + 2 master's chunks); follow-ups Q026–Q030, Q051 answered; Q052 refused. DESIGN §4, DEVELOPMENT §6, `run_eval` docstring updated | 2026-12-02 |
+| T-072 | Plan M6 (Production Deployment): M5 put on hold because its prerequisites (university role permissions and identity provider, PRD Open Questions 3–4; authorized non-public documents) are missing (D-044); M6 created from ROADMAP Future Ideas; tasks T-073 to T-079 added with acceptance criteria; shared rate limit and security headers promoted from the backlog (T-075, T-077); ROADMAP, CLAUDE.md, MEMORY updated | 2026-12-02 |
 | T-071 | Groundedness follow-up (D-042, D-043; owner approved; 16 + 57 chat calls): prompt rule 10 (keep each condition, number, date, and time exactly as stated, including who and what it applies to; when documents disagree, give each with its citation and say the sources differ) and rule 6 (a single-term overview uses only what the documents state, no general definition), in `prompt.py` and DESIGN §5.1. Targeted check (5 ⚠️ questions twice, 6 controls): Q014, Q057 fixed both times; Q020, Q023 one of two; Q024 not fixed; rule 10 first said "say that they differ", which clashed with rule 8 (answers wrote "The provided documents…"), reworded to "the sources differ" (owner). Full run (57 questions): retrieval 41/41, answered correctly 41/41, refused 10/10, citations valid 41/41, adversarial 5/5, no source yet 1/1, 0 errors; **groundedness 39/41 (95%)**, target met (three parallel first passes passed all 41; Claude kept T-066's stricter calls on Q024 "lifelong" stretched over a list and Q057's generic opening). Q014, Q020, Q023 now ✅ (Q023 says the sources differ). No garbled words this run. Left: Q020 once wrote "The provided documents do not specify a physical location" (rule 8 wording); Q012 left out the 72-hour check and 60–90 days this time (completeness varies between runs). Results file `data/eval/results/20261202-230039.jsonl` (git-ignored); TEST_PLAN §4.6 | 2026-12-02 |
 | T-066 | M4 exit check (owner approved; 57 questions, at most 57 chat calls, 0 retries): retrieval hit rate 41/41 (100%), answered correctly 41/41, refused correctly 10/10 (out of scope), citations valid 41/41, adversarial refused 5/5, no source yet 1/1, 0 errors; **groundedness 36/41 (88%)**; every D-032 target met except groundedness (2 points under 90%), gap documented in D-042 and TEST_PLAN §4.5. Groundedness: three parallel first passes, every flag checked against the articles; owner confirmed Q057 ⚠️ (strict) and Q028 ✅ with a citation note. ⚠️: Q014, Q020, Q023, Q024, Q057. Garbled word in Q045's closing question ("full-itectura"), as in Q013 (T-058). README demonstration script; ROADMAP M4 ✅; CLAUDE.md stage; results file `data/eval/results/20261202-145719.jsonl` (git-ignored) | 2026-12-02 |
 | T-065 | Security review (owner approved; 2 chat calls): TEST_PLAN §5 A1–A12 all pass, results recorded in a new column (A1, A12 from T-058 and later runs; A2 also checked with real Gemini using an injected sample document, 2 wordings, nothing added to the store); A9 corrected from 20 to 9 a minute; logs metadata-only (R5); git history (98 commits) has no secrets or source data; XSS paths reviewed; `npm audit`: `cross-spawn` 7.0.6 (dev only, critical, Windows) fixed to 7.1.2 in `package-lock.json`, production 0; `uv audit`: 4 `chromadb` 1.5.9 server advisories with no fix, accepted for embedded use (D-041), never run ChromaDB as a server. SECURITY §5 (`uv audit` replaces `pip-audit`) and §7 (review). Frontend checks re-run after the lock file change | 2026-12-02 |
@@ -131,7 +135,7 @@ planning (2026-12-01, T-055):
 
 Unprioritized. Each item is promoted to a task when its milestone starts.
 
-- M5 tasks: broken down when the milestone starts (see ROADMAP).
+- M5 tasks: broken down when the milestone starts, once its prerequisites are met (on hold, D-044).
 - Install the GitHub CLI (`gh`) for PR and issue workflows (optional).
 - Pre-commit hooks (the CI workflow is T-064).
 - A Claude Code hook to run linters after edits (once tooling exists).
@@ -149,15 +153,11 @@ Unprioritized. Each item is promoted to a task when its milestone starts.
   is current (kb-255 / kb-1472) is an open question for the content owner (R10).
 - Upgrade `chromadb` when a release fixes CVE-2026-45829, -45830, -45831, and
   -45833 (D-041); re-run `uv audit`.
-- Security headers (Content-Security-Policy and others) for the frontend and API,
-  decided with production hosting (M5, SECURITY §7).
 - Evaluation "conversation mode": feed each real answer back as history for the
   next question, so multi-turn chats can be scored automatically (T-047 tests this
   by hand).
 - Citation check beyond "cited document was in the context" (for example a check
   that the cited passage supports the claim). The prompt side is T-061.
-- Shared chat rate limit across all clients, so several users at once can't
-  together exceed Google's 15 a minute (the T-046 limit is per client; API_SPEC §5).
 - Link-only articles (for example FAFSA, kb-286): decide whether the assistant
   should answer by pointing to the links and details given (Q011 was refused).
 - List questions across many documents (for example "How many credits for a

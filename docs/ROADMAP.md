@@ -15,7 +15,7 @@ from Phase 3).
 
 ```mermaid
 flowchart LR
-    M0["M0<br/>Foundation"] --> M1["M1<br/>Ingestion"] --> M2["M2<br/>RAG API"] --> M3["M3<br/>Chat UI"] --> M4["M4<br/>Evaluation &<br/>Hardening"] -.-> M5["M5<br/>Roles & Access<br/>(post-MVP)"]
+    M0["M0<br/>Foundation"] --> M1["M1<br/>Ingestion"] --> M2["M2<br/>RAG API"] --> M3["M3<br/>Chat UI"] --> M4["M4<br/>Evaluation &<br/>Hardening"] --> M6["M6<br/>Production<br/>Deployment"] -.-> M5["M5<br/>Roles & Access<br/>(on hold)"]
 ```
 
 ---
@@ -116,6 +116,10 @@ and the MVP is ready for demonstration.
 
 ## M5: Roles and Access Control (post-MVP)
 
+**Status:** ⏸ on hold (2026-12-02, [D-044](DECISIONS.md#d-044-m5-on-hold-production-deployment-m6-first)).
+The prerequisite below is not met, and no non-public documents are authorized, so
+every role would still see only public documents. M6 comes first.
+
 **Prerequisite:** The university defines role permissions and the identity provider
 (PRD Open Questions 3–4).
 
@@ -125,6 +129,21 @@ and the MVP is ready for demonstration.
   permissions, and access controls in place
 - Guest mode remains public-only
 
+## M6: Production Deployment
+
+**Status:** 🟡 in progress. Tasks T-073 to T-079 in [TASKS.md](TASKS.md) (planned 2026-12-02, T-072).
+Done before M5 ([D-044](DECISIONS.md#d-044-m5-on-hold-production-deployment-m6-first)).
+
+- Choose free hosting for the API and the frontend (PRD Open Question 5)
+- Production settings: CORS for the real origin, the rate limit behind the host's
+  proxy, and one shared limit that protects the free Gemini quota
+- Package the backend; deliver the vector store without git
+- Security headers (Content-Security-Policy and others) and HTTPS
+- A deployment runbook: deploy, update after re-ingestion, roll back, rotate the key
+
+**Exit criteria:** The public-only assistant runs at an HTTPS address within the free
+tier, and the runbook was followed successfully.
+
 ## Future Ideas (unprioritized)
 
 - Admin UI for managing sources and running ingestion
@@ -132,4 +151,3 @@ and the MVP is ready for demonstration.
 - Persistent chat history or question logging (subject to privacy approval)
 - User feedback (thumbs up/down) for quality improvement
 - Multilingual support
-- Production deployment (hosting TBD)

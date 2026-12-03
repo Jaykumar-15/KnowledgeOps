@@ -1151,3 +1151,23 @@ to the new chat model; its thinking facts are in
   with retrieval, refusal, and citation validity still at 100%. Q024's stretched
   adjective remains; one-off slips still vary between runs, so later prompt
   changes still need a full re-run.
+
+## D-044: M5 on hold; production deployment (M6) first
+
+**Date:** 2026-12-02 · **Status:** Accepted (owner, T-072)
+
+- **Context:** M5 (roles and access control) needs the university to define role
+  permissions and the identity provider (PRD Open Questions 3–4), and non-public
+  documents need explicit authorization (RULES R4). Neither exists, and project
+  rules forbid assuming university policy (R10). Built now, every role would still
+  see only public documents.
+- **Decision:** M5 is on hold with its content unchanged. A new milestone, M6
+  Production Deployment (from ROADMAP Future Ideas), comes first: free hosting,
+  production settings, quota protection, packaging, security headers, and a
+  runbook (tasks T-073 to T-079).
+- **Alternatives:** building only the M5 mechanism (sign-in and a role mapping that
+  defaults to public-only, tested with fictional documents); other Future Ideas
+  (feedback, scheduled re-ingestion, an admin UI).
+- **Consequences:** M6 stays public-only, with no sign-in. M5 restarts when its
+  prerequisites are met; the `access_level` filter already in place means no
+  redesign is needed then.
