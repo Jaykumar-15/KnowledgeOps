@@ -18,7 +18,8 @@ embed, store in ChromaDB) for the help articles and programme pages, the API ans
 questions with citations through `POST /api/chat` (chat model `gemini-3.5-flash-lite`,
 D-029), and the React chat page shows answers with sources at `http://localhost:5173`.
 CI runs on every pull request. Every M4 target is met (groundedness 95% after the
-T-071 follow-up, D-043). Next: M5 (post-MVP) is not planned yet. Tasks are in `docs/TASKS.md`; current
+T-071 follow-up, D-043). M5 (roles) is on hold (D-044); M6 (Production Deployment)
+is in progress: planned (T-073 to T-079). Tasks are in `docs/TASKS.md`; current
 state is in `docs/MEMORY.md`.
 
 ## Project rules (always loaded)

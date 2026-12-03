@@ -22,18 +22,22 @@ starting a new session.
 
 | | |
 |---|---|
-| **Milestone** | M4: Evaluation and Hardening ✅ complete (2026-12-02, T-066); every target met after the T-071 follow-up (groundedness 95%, D-043). M5 not planned yet |
+| **Milestone** | M6: Production Deployment 🟡 in progress (planned 2026-12-02, T-072). M5 ⏸ on hold (D-044). M4 ✅ complete (2026-12-02; groundedness 95% after T-071) |
 | **Phase** | M0, M1, M2, M3, and M4 complete; the MVP is ready for demonstration |
 | **Application code** | Ingestion pipeline complete (`backend/app/`): crawler, cleaner, PII check, chunker, Gemini embedding provider, ChromaDB vector store provider, ingest command (T-032). API skeleton with health check (T-034); `POST /api/chat` input checks with a fake service (T-035); Gemini chat provider (T-036); prompt builder and citation checker (T-037); RAG service (T-038); relevance measurement command and the first evaluation set (T-039); `POST /api/chat` connected to the RAG service (T-040); rate limiting (T-041); metadata-only logging and canary test (T-042); evaluation command and M2 exit check (T-043); chat model switched to `gemini-3.5-flash-lite` (T-047); evaluation pacing (T-045); API rate limit 9 a minute (T-046). Chat UI (`frontend/src/`): API client (T-049), answer renderer (T-050, inline code T-063), cards and input (T-051), chat page (T-052), message times (T-054) |
-| **Uncommitted work** | T-071 on branch `fix/m4-groundedness`: groundedness follow-up. T-066 merged (PR #45) |
-| **Next step** | Owner reviews and commits T-071; then plan M5 (post-MVP) or run the README demonstration |
+| **Uncommitted work** | T-072 on branch `docs/m6-plan`: M6 plan. T-071 merged (PR #46) |
+| **Next step** | Owner reviews and commits T-072; then T-073 (hosting decision, research only) |
 | **Blocking M4** | Nothing |
 
 ## Progress Log
 
 ### 2026-12-02
 
-- **T-071 done (awaiting commit):** groundedness 39/41 (95%) after prompt rule 10
+- **T-072 done (awaiting commit):** M5 on hold (no university roles, identity
+  provider, or authorized non-public documents; D-044); M6 Production Deployment
+  planned (T-073 to T-079). Watch: behind a host's proxy the per-client rate limit
+  would see one address for everyone (T-074).
+- **T-071 done:** groundedness 39/41 (95%) after prompt rule 10
   (keep conditions and numbers exact; say when sources differ) and a narrower rule
   6 (D-043). Lesson: new rules can clash with old ones (rule 10's "say they differ"
   vs rule 8's "never mention the documents"); check the wording in real answers.
