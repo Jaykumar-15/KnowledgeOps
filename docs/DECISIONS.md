@@ -1231,3 +1231,30 @@ to the new chat model; its thinking facts are in
   that share the same quota (evaluation runs, local development) aren't counted:
   avoid them while the site is busy. Production runs one worker,
   so there is one count.
+
+## D-047: API container image built locally
+
+**Date:** 2026-12-03 · **Status:** Accepted (owner, T-076)
+
+- **Context:** Koyeb (D-045) runs either a prebuilt image from a registry or an
+  image it builds from the git repository. The vector store can't be in git (R4),
+  and rebuilding it on the host would need hundreds of embedding calls at every
+  deploy. Koyeb's docs (checked 2026-12-03) don't say which CPU architecture it
+  needs or which user the container runs as.
+- **Decision:** the image is built on the owner's machine with **Colima, the Docker
+  CLI, and buildx** (open source, Homebrew; owner chose Colima over Docker Desktop
+  and OrbStack) from `backend/Dockerfile`: two stages, base images pinned by
+  digest, `uv sync --locked --no-dev`, the local `chroma_db/` copied in, a non-root
+  user, one uvicorn worker on `$PORT`. It is built for **`linux/amd64`**, the usual
+  cloud architecture; T-079 confirms it runs on Koyeb. A root `.dockerignore`
+  allow-list keeps `.env` and source data out. Where the image is pushed (a
+  registry) is decided in the runbook (T-078).
+- **Alternatives:** Koyeb's Git builder (can't include the store); building the
+  store when the container starts (embedding calls at every wake-up); Docker
+  Desktop or OrbStack (licence terms, closed source).
+- **Consequences:** every re-ingestion or code change needs a local rebuild and
+  push (DEVELOPMENT §3.1). Measured with a 0.1 CPU limit, the server takes about
+  30 s (native) to 64 s (emulated amd64) to start, against 1.6 s without a limit
+  (D-045 assumed a few seconds): if Koyeb's 0.1 vCPU behaves the same, the first
+  question after an hour of no traffic could reach the frontend's 45 s timeout.
+  T-079 measures it on Koyeb.

@@ -24,6 +24,7 @@ How to set up and run KnowledgeOps on a development machine.
 | uv | Recent version | Manages Python and backend dependencies. Install it using the official guide: <https://docs.astral.sh/uv/> |
 | Python | **3.12** | Installed **through uv**, not system-wide (see below). |
 | Node.js and npm | Current LTS (Node 24 / npm 11 used in development) | For the frontend. |
+| Colima, Docker CLI, buildx | Colima 0.10, Docker CLI 29, buildx 0.39 (Homebrew) | Only to build the API image (§3.1, D-047). `brew install colima docker docker-buildx`; start with `colima start --vm-type vz --vz-rosetta`. |
 
 **Install Python 3.12 without touching the system Python:**
 
@@ -88,6 +89,43 @@ Run from the `backend/` folder.
   format, types, default and `integration` tests; frontend lint, format, tests,
   build) in GitHub Actions, without secrets ([TEST_PLAN §6](TEST_PLAN.md#6-continuous-integration)).
   Run them locally before pushing; a red check is fixed before review.
+
+### 3.1 API container image (T-076)
+
+The API runs on Koyeb from a container image built on this machine, because the
+vector store (`chroma_db/`, git-ignored, R4) is copied into the image and can't come
+from git ([D-047](DECISIONS.md#d-047-api-container-image-built-locally)). Run from
+the **repo root** after ingestion and after committing, so the tag names the code:
+
+```bash
+colima start --vm-type vz --vz-rosetta        # once per login
+BUILDX=/opt/homebrew/lib/docker/cli-plugins/docker-buildx
+$BUILDX build --platform linux/amd64 --load -f backend/Dockerfile \
+  -t knowledgeops-api:$(git rev-parse --short HEAD) .
+```
+
+- `backend/Dockerfile` installs exactly `uv.lock` (no dev tools), copies
+  `backend/app/` and `chroma_db/`, and runs as the non-root user `app` (uid 10001)
+  with the production command from §3. The root `.dockerignore` is an allow-list:
+  `.env`, `data/`, tests, and the frontend never enter the image. No settings or
+  secrets are inside; the host provides them as environment variables.
+- `docker-buildx` is called by its full path, so `~/.docker/config.json` doesn't
+  need changing.
+- **Check it locally** with Koyeb Free's limits and a placeholder key (no Gemini
+  call is made):
+  ```bash
+  docker run --rm --platform linux/amd64 --memory 512m --cpus 0.1 -p 8001:8000 \
+    -e GEMINI_API_KEY=placeholder -e RAG_MIN_RELEVANCE=0.65 knowledgeops-api:<tag>
+  curl localhost:8001/api/health                # {"status":"ok"}
+  ```
+  A store that is empty or doesn't match the settings stops the server with one
+  line (DESIGN §3).
+- **Measured 2026-12-03** (image from commit `637ccca`): 186 MB compressed,
+  877 MB on disk (the Python environment is 523 MB, the store 8 MB); 140 MiB of
+  memory when idle; ready in about 1–2 s without a CPU limit, but about **30 s**
+  with `--cpus 0.1` (native arm64) and about **64 s** (amd64 under Rosetta). The
+  time is Python imports (FastAPI, ChromaDB, google-genai: about 0.8 s of CPU)
+  stretched by the 0.1 CPU limit. Koyeb's real start time is measured in T-079.
 
 ## 4. Frontend
 
