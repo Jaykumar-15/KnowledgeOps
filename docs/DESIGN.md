@@ -3,7 +3,7 @@
 | | |
 |---|---|
 | **Status** | Draft v0.1 (Phase 4, T-006) |
-| **Last updated** | 2026-12-02 |
+| **Last updated** | 2026-12-03 |
 | **Related docs** | [ARCHITECTURE.md](ARCHITECTURE.md) · [DECISIONS.md](DECISIONS.md) · [DATA_SOURCES.md](DATA_SOURCES.md) · [RULES.md](RULES.md) |
 
 [ARCHITECTURE.md](ARCHITECTURE.md) describes **what** happens in ingestion and
@@ -407,6 +407,7 @@ A single page:
 | History size | 6,000 characters | `CHAT_MAX_HISTORY_CHARS` |
 | Support link | Empty until provided | `SUPPORT_URL` |
 | Chat rate limit | 9 requests per minute per client (D-029) | `CHAT_RATE_LIMIT_PER_MINUTE` |
+| Shared chat limit | 9 a minute and 400 a day for all clients together (D-029, D-046) | `CHAT_SHARED_LIMIT_PER_MINUTE`, `CHAT_SHARED_LIMIT_PER_DAY` |
 
 All settings are listed in [ARCHITECTURE §8](ARCHITECTURE.md#8-configuration-planned-environment-variables)
 and `.env.example` (T-013).

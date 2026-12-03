@@ -69,6 +69,10 @@ class Settings(BaseSettings):
     # Requests per client per minute on POST /api/chat (API_SPEC §5; D-029: chat
     # budget 9 a minute).
     chat_rate_limit_per_minute: int = Field(default=9, ge=1)
+    # Shared by all clients, so the server stays within the Gemini free-tier chat
+    # budget of 9 a minute and 400 a day (D-029, T-075, D-046).
+    chat_shared_limit_per_minute: int = Field(default=9, ge=1)
+    chat_shared_limit_per_day: int = Field(default=400, ge=1)
     # Proxies in front of the server that append to X-Forwarded-For (T-074,
     # API_SPEC §5). 0: count the direct connection (local). 1: Koyeb, whose edge
     # appends the client's address as the last entry (D-045).
