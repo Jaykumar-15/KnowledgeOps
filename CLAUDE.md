@@ -11,13 +11,15 @@ It uses FastAPI (Python 3.12), Google Gemini + Gemini embeddings, ChromaDB, and 
 React + TypeScript + Tailwind frontend. Product scope: `docs/PRD.md`. System design:
 `docs/ARCHITECTURE.md`.
 
-**Current stage:** Milestones M1 (Document Ingestion), M2 (RAG API), and M3 (Chat UI)
-complete. The ingestion pipeline is built (crawl, clean, PII check, chunk, embed, store
-in ChromaDB), the API answers questions with citations through `POST /api/chat` (chat
-model `gemini-3.5-flash-lite`, D-029), and the React chat page shows answers with
-sources at `http://localhost:5173`. M4 (Evaluation and Hardening) is in progress:
-planned (T-056 to T-066). The current milestone and tasks are in `docs/TASKS.md`; current state is in
-`docs/MEMORY.md`.
+**Current stage:** Milestones M1 (Document Ingestion), M2 (RAG API), M3 (Chat UI), and
+M4 (Evaluation and Hardening) complete: the MVP is ready for demonstration (README
+"Demonstration"). The ingestion pipeline is built (crawl, clean, PII check, chunk,
+embed, store in ChromaDB) for the help articles and programme pages, the API answers
+questions with citations through `POST /api/chat` (chat model `gemini-3.5-flash-lite`,
+D-029), and the React chat page shows answers with sources at `http://localhost:5173`.
+CI runs on every pull request. M4 met every target except groundedness (88% vs 90%,
+D-042). Next: M5 (post-MVP) is not planned yet. Tasks are in `docs/TASKS.md`; current
+state is in `docs/MEMORY.md`.
 
 ## Project rules (always loaded)
 

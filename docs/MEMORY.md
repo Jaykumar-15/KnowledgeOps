@@ -22,18 +22,24 @@ starting a new session.
 
 | | |
 |---|---|
-| **Milestone** | M4: Evaluation and Hardening 🟡 in progress (planned 2026-12-01, T-055). M3 ✅ complete (2026-12-01, T-053) |
-| **Phase** | M0, M1, M2, and M3 complete |
+| **Milestone** | M4: Evaluation and Hardening ✅ complete (2026-12-02, T-066; groundedness gap documented, D-042). M5 not planned yet |
+| **Phase** | M0, M1, M2, M3, and M4 complete; the MVP is ready for demonstration |
 | **Application code** | Ingestion pipeline complete (`backend/app/`): crawler, cleaner, PII check, chunker, Gemini embedding provider, ChromaDB vector store provider, ingest command (T-032). API skeleton with health check (T-034); `POST /api/chat` input checks with a fake service (T-035); Gemini chat provider (T-036); prompt builder and citation checker (T-037); RAG service (T-038); relevance measurement command and the first evaluation set (T-039); `POST /api/chat` connected to the RAG service (T-040); rate limiting (T-041); metadata-only logging and canary test (T-042); evaluation command and M2 exit check (T-043); chat model switched to `gemini-3.5-flash-lite` (T-047); evaluation pacing (T-045); API rate limit 9 a minute (T-046). Chat UI (`frontend/src/`): API client (T-049), answer renderer (T-050, inline code T-063), cards and input (T-051), chat page (T-052), message times (T-054) |
-| **Uncommitted work** | T-065 on branch `chore/m4-security-review`: security review. T-064 merged (PR #43) |
-| **Next step** | Owner reviews and commits T-065; then T-066 (M4 exit check, full evaluation, ~57 chat calls) |
+| **Uncommitted work** | T-066 on branch `docs/m4-exit-check`: M4 exit check. T-065 merged (PR #44) |
+| **Next step** | Owner reviews and commits T-066 and tries the README demonstration; then choose: the groundedness follow-up (backlog, D-042) or planning M5 |
 | **Blocking M4** | Nothing |
 
 ## Progress Log
 
 ### 2026-12-02
 
-- **T-065 done (awaiting commit):** every attack case passes; `cross-spawn` fixed;
+- **T-066 done (awaiting commit), M4 complete:** final run of 57 questions:
+  retrieval 41/41, answered correctly 41/41, refused 10/10, citations valid 41/41,
+  adversarial 5/5, 0 errors; groundedness 36/41 (88%, target 90%, owner strict on
+  Q057), gap documented (D-042, TEST_PLAN §4.5). Lesson: more complete answers
+  (T-062) make more claims, so small slips (a widened condition, a wrong time)
+  show up more; none were ❌. README has a demonstration script.
+- **T-065 done:** every attack case passes; `cross-spawn` fixed;
   4 ChromaDB server advisories with no fix accepted because the app runs ChromaDB
   embedded (D-041). Watch: never start a Chroma server; run `uv audit` and
   `npm audit` at each milestone review. 2 chat calls.
