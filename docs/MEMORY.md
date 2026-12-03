@@ -25,15 +25,19 @@ starting a new session.
 | **Milestone** | M6: Production Deployment 🟡 in progress (planned 2026-12-02, T-072). M5 ⏸ on hold (D-044). M4 ✅ complete (2026-12-02; groundedness 95% after T-071) |
 | **Phase** | M0, M1, M2, M3, and M4 complete; the MVP is ready for demonstration |
 | **Application code** | Ingestion pipeline complete (`backend/app/`): crawler, cleaner, PII check, chunker, Gemini embedding provider, ChromaDB vector store provider, ingest command (T-032). API skeleton with health check (T-034); `POST /api/chat` input checks with a fake service (T-035); Gemini chat provider (T-036); prompt builder and citation checker (T-037); RAG service (T-038); relevance measurement command and the first evaluation set (T-039); `POST /api/chat` connected to the RAG service (T-040); rate limiting (T-041); metadata-only logging and canary test (T-042); evaluation command and M2 exit check (T-043); chat model switched to `gemini-3.5-flash-lite` (T-047); evaluation pacing (T-045); API rate limit 9 a minute (T-046). Chat UI (`frontend/src/`): API client (T-049), answer renderer (T-050, inline code T-063), cards and input (T-051), chat page (T-052), message times (T-054) |
-| **Uncommitted work** | T-073 on branch `docs/m6-hosting`: hosting decision. T-072 merged (PR #47) |
-| **Next step** | Owner reviews and commits T-073; then T-074 (production settings) |
+| **Uncommitted work** | T-074 on branch `fix/m6-production-settings`: production settings. T-073 merged (PR #48) |
+| **Next step** | Owner reviews and commits T-074; then T-075 (shared quota protection) |
 | **Blocking M4** | Nothing |
 
 ## Progress Log
 
 ### 2026-12-03
 
-- **T-073 done (awaiting commit):** hosting chosen: Koyeb Free for the API,
+- **T-074 done (awaiting commit):** the rate limit works behind Koyeb's proxy
+  (`TRUSTED_PROXY_HOPS=1`: last `X-Forwarded-For` entry) and bad CORS origins stop
+  the server. Watch: uvicorn's `--forwarded-allow-ips="*"` trusts the **first**
+  entry, which any client can fake; run one worker only (in-memory limits).
+- **T-073 done:** hosting chosen: Koyeb Free for the API,
   Cloudflare Pages for the frontend (D-045). Watch: Koyeb's free instance sleeps
   after 1 hour and has 0.1 vCPU; Render's 1-minute wake-up would have exceeded the
   45 s frontend timeout. Free-tier offers change often; re-check the official

@@ -170,17 +170,15 @@ All errors, on every endpoint, use one format:
 | Topic | Rule |
 |---|---|
 | Limit | **9 requests per minute per client** on `POST /api/chat` (`CHAT_RATE_LIMIT_PER_MINUTE`), matching the chat budget ([D-029](DECISIONS.md#d-029-chat-model-gemini-35-flash-lite-budget-9-per-minute-400-per-day)). `GET /api/health` is not limited. |
-| Client | Identified by IP address, used only in memory for counting. |
+| Client | Identified by IP address, used only in memory for counting and never logged. Locally (`TRUSTED_PROXY_HOPS=0`) it is the direct connection's address. Behind proxies that append to `X-Forwarded-For` (`TRUSTED_PROXY_HOPS=1` on Koyeb, whose edge appends the address it saw as the last entry, D-045), it is that many entries from the **end** of the header (all copies combined); earlier entries come from the client and are never used. If the header is missing or too short, or the entry isn't an IP address, the direct connection's address is used, so such requests share one limit (T-074). |
 | Storage | In memory only. Counts are never written to disk or logged, and reset when the server restarts. |
 | When exceeded | `429 rate_limited` with `Retry-After`. The frontend shows "Too many requests. Please wait a moment." |
 | What counts | Every `POST /api/chat` request that is accepted by the limiter, **including invalid ones** (`413`, `415`, `422`): the limit is checked before the body is read. Requests refused with `429` don't count, so a client that waits recovers. CORS preflight (`OPTIONS`) requests don't count. |
 | Window | Sliding: a request is refused when 9 accepted requests fall in the last 60 seconds. `Retry-After` is the seconds until the oldest of them leaves the window (at least 1). |
-| Scope | Per server process. If hosting ever runs several worker processes, each counts separately. Implemented in `backend/app/api/rate_limit.py` (T-041). The limit is **per client**, so the project-wide chat budget (D-029) holds only while one client uses the server: several clients at once could together exceed Google's limit (15 a minute). A shared limit across all clients is in the TASKS backlog. |
+| Scope | Per server process, so production runs **one** worker (DEVELOPMENT §3); several workers would each count separately. Implemented in `backend/app/api/rate_limit.py` (T-041). The limit is **per client**, so the project-wide chat budget (D-029) holds only while one client uses the server: several clients at once could together exceed Google's limit (15 a minute). A shared limit across all clients is in the TASKS backlog. |
 
 Rate limiting protects the Gemini quota and budget
-([PRD §9](PRD.md#9-non-functional-requirements), Cost). Behaviour behind a proxy (which
-address identifies the client) is decided with hosting
-([PRD Open Question 5](PRD.md#12-open-questions)).
+([PRD §9](PRD.md#9-non-functional-requirements), Cost).
 
 ## 6. Frontend Types
 

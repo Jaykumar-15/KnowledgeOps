@@ -2,7 +2,11 @@
 
 from __future__ import annotations
 
+import os
+import subprocess
+import sys
 import uuid
+from pathlib import Path
 
 import pytest
 from fastapi import FastAPI
@@ -141,6 +145,57 @@ def test_cors_rejects_other_methods(client: TestClient) -> None:
         headers={"Origin": ORIGIN, "Access-Control-Request-Method": "DELETE"},
     )
     assert response.status_code == 400
+
+
+@pytest.mark.parametrize(
+    "value",
+    [
+        "*",
+        "https://*.example.test",
+        "https://app.example.test/",
+        "https://app.example.test/path",
+        "app.example.test",
+        "ftp://app.example.test",
+        "http://localhost:5173, *",
+    ],
+)
+def test_bad_cors_origins_are_refused(value: str) -> None:
+    with pytest.raises(ValueError, match="https://host"):
+        OfflineSettings(cors_allowed_origins=value)
+
+
+def test_good_cors_origins_are_accepted() -> None:
+    settings = OfflineSettings(
+        cors_allowed_origins="https://knowledgeops.pages.dev,http://localhost:5173"
+    )
+    assert settings.cors_origins == [
+        "https://knowledgeops.pages.dev",
+        "http://localhost:5173",
+    ]
+    assert OfflineSettings(cors_allowed_origins="").cors_origins == []
+
+
+def test_server_refuses_bad_settings_with_one_line_and_no_values() -> None:
+    # Runs the real entry point in its own process; the settings check fails
+    # before the vector store or Gemini are touched.
+    env = {
+        **os.environ,
+        "CORS_ALLOWED_ORIGINS": "https://CANARY-7Q3.example/path",
+        "GEMINI_API_KEY": "CANARY-KEY-7Q3",
+    }
+    result = subprocess.run(
+        [sys.executable, "-c", "import app.main"],
+        cwd=Path(__file__).resolve().parents[1],
+        env=env,
+        capture_output=True,
+        text=True,
+        timeout=60,
+    )
+    assert result.returncode != 0
+    output = result.stdout + result.stderr
+    assert "KnowledgeOps API cannot start: CORS_ALLOWED_ORIGINS:" in output
+    assert "Traceback" not in output
+    assert "CANARY" not in output
 
 
 def test_cors_origins_setting_is_comma_separated() -> None:
