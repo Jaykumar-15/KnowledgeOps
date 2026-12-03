@@ -95,8 +95,10 @@ are in [MEMORY.md](MEMORY.md).
 
 **Status:** ✅ complete, 2026-12-02 (T-066). Tasks T-056 to T-070 in [TASKS.md](TASKS.md)
 (planned 2026-12-01, T-055). Final evaluation (57 questions): retrieval hit rate 41/41 (100%), answered correctly 41/41, refused correctly 10/10 (out of scope), citations valid 41/41, adversarial refused 5/5, no source yet 1/1, 0 errors; groundedness 36/41 (88%). Every target
-is met except groundedness, which is 2 points under 90%; the gap is documented in
-[D-042](DECISIONS.md#d-042-m4-closed-with-a-documented-groundedness-gap). Security
+was met except groundedness, which was 2 points under 90%; the gap was documented in
+[D-042](DECISIONS.md#d-042-m4-closed-with-a-documented-groundedness-gap). The follow-up
+(T-071, [D-043](DECISIONS.md#d-043-conditions-numbers-and-source-conflicts-in-answers))
+brought groundedness to 39/41 (95%): every target is now met. Security
 review: [SECURITY §7](SECURITY.md#7-security-review-2026-12-02). Demonstration
 script: [README](../README.md#demonstration).
 

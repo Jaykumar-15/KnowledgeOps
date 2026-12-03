@@ -1125,3 +1125,29 @@ to the new chat model; its thinking facts are in
 - **Consequences:** the MVP is ready for demonstration with this known limit. The
   follow-up starts with the source conflict (kb-255/kb-1472, an owner action) and
   a prompt check for conditions and numbers, followed by a full re-run.
+- **Update 2026-12-02 (T-071):** the follow-up brought groundedness to 39/41 (95%),
+  meeting the target ([D-043](#d-043-conditions-numbers-and-source-conflicts-in-answers)).
+
+## D-043: Conditions, numbers, and source conflicts in answers
+
+**Date:** 2026-12-02 · **Status:** Accepted (owner, T-071)
+
+- **Context:** the M4 exit check (D-042) left groundedness at 88%: a condition
+  widened beyond its scope (Q014), a wrong time (Q020), two conflicting forms
+  presented as alternatives (Q023), "lifelong" stretched over a list (Q024), and a
+  generic definition (Q057).
+- **Decision:** a new prompt rule 10: keep each condition, number, date, and time
+  exactly as the documents state it, including who and what it applies to; when
+  documents disagree, give each with its citation and say that the sources differ.
+  Rule 6: a single-term overview uses only what the documents state, with no
+  general definition (DESIGN §5.1). The new rule is added at the end so earlier rule
+  numbers (D-038, D-039) stay valid. The first wording, "say that they differ",
+  clashed with rule 8 (never mention "the documents"), so it says "the sources",
+  matching the Sources list users see.
+- **Alternatives:** a higher thinking level for fewer generation slips (not tried;
+  more tokens per answer); resolving the grade-appeal conflict ourselves (not
+  allowed, R10: the content owner decides).
+- **Consequences:** groundedness 39/41 (95%) on the full re-run (TEST_PLAN §4.6),
+  with retrieval, refusal, and citation validity still at 100%. Q024's stretched
+  adjective remains; one-off slips still vary between runs, so later prompt
+  changes still need a full re-run.
