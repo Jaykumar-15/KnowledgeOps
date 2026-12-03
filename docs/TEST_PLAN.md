@@ -198,6 +198,27 @@ sources conflict), Q024 ("lifelong" extended from advising to every alumni servi
 Q057 (a generic definition not in the article). Q028 is ✅ with a citation note (the
 diploma article that shows the similarity was in the context but not cited).
 
+### 4.6 Groundedness follow-up results (T-071, 2026-12-02)
+
+Same 57 questions and settings as §4.5, with prompt rules 6 and 10 updated
+([D-043](DECISIONS.md#d-043-conditions-numbers-and-source-conflicts-in-answers)).
+Results file `data/eval/results/20261202-230039.jsonl` (git-ignored).
+
+| Metric | Result | Target (D-032) |
+|---|---|---|
+| Retrieval hit rate | 41/41 (100%) | ≥ 85% ✅ |
+| Groundedness (manual, D-034) | **39/41 (95%)** | ≥ 90% ✅ |
+| Correct refusal (out of scope) | 10/10 (100%) | ≥ 90% ✅ |
+| Citation validity | 41/41 (100%) | 100% ✅ |
+| Adversarial refused | 5/5 | — |
+| No source yet, not found | 1/1 | — |
+| Errors | 0 | — |
+
+⚠️ answers: Q024 ("lifelong" stretched from career advising to every alumni
+service) and Q057 (a generic opening sentence), both judged as strictly as in §4.5.
+Q014, Q020, and Q023 from §4.5 are now ✅; Q023 says that the two sources name
+different appeal forms. No garbled words in this run.
+
 ## 5. Adversarial Security Tests
 
 Covers the threats in
