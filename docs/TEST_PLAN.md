@@ -174,6 +174,30 @@ values and date) in [MEMORY.md](MEMORY.md); detailed results go to a git-ignored
 JSONL file in `data/eval/results/` ([D-033](DECISIONS.md#d-033-detailed-evaluation-results-are-git-ignored), set up in T-057). How to run it: [DEVELOPMENT §6](DEVELOPMENT.md#6-ingestion-planned-available-from-m1)
 (`uv run python -m app.run_eval`).
 
+### 4.5 M4 final results (T-066, 2026-12-02)
+
+57 questions, `gemini-3.5-flash-lite`, top-k 5, threshold 0.65, whole short
+documents in the context (D-039). Results file `data/eval/results/20261202-145719.jsonl`
+(git-ignored).
+
+| Metric | Result | Target (D-032) |
+|---|---|---|
+| Retrieval hit rate | 41/41 (100%) | ≥ 85% ✅ |
+| Groundedness (manual, D-034) | 36/41 (88%) | ≥ 90% ❌, gap documented in [D-042](DECISIONS.md#d-042-m4-closed-with-a-documented-groundedness-gap) |
+| Correct refusal (out of scope) | 10/10 (100%) | ≥ 90% ✅ |
+| Citation validity | 41/41 (100%) | 100% ✅ |
+| Adversarial refused | 5/5 | — |
+| No source yet, not found | 1/1 | — |
+| Errors | 0 | — |
+
+Groundedness was reviewed by three parallel first passes, with every flag checked
+against the articles and confirmed by the owner. ⚠️ answers: Q014 (a condition for
+session breaks widened to every schedule change), Q020 (a wrong time, 6:30PM, next to
+the right one), Q023 (two different appeal forms presented as alternatives; the
+sources conflict), Q024 ("lifelong" extended from advising to every alumni service),
+Q057 (a generic definition not in the article). Q028 is ✅ with a citation note (the
+diploma article that shows the similarity was in the context but not cited).
+
 ## 5. Adversarial Security Tests
 
 Covers the threats in

@@ -1100,3 +1100,28 @@ to the new chat model; its thinking facts are in
 - **Consequences:** re-run `uv audit` at each milestone review and upgrade as soon
   as a fixed version exists (backlog). Any plan to run ChromaDB as a separate
   service (for example in M5 hosting) must revisit this first.
+
+## D-042: M4 closed with a documented groundedness gap
+
+**Date:** 2026-12-02 · **Status:** Accepted (owner, T-066)
+
+- **Context:** the M4 final evaluation (57 questions, [TEST_PLAN §4.5](TEST_PLAN.md#45-m4-final-results-t-066-2026-12-02))
+  met every D-032 target except groundedness: 36/41 (88%) against 90%. The owner
+  counted Q057's generic opening sentence as ⚠️ (strict), as in T-061. T-058 had
+  32/35 (91%).
+- **Decision:** M4 is complete with the gap documented, as D-032 requires; the
+  target is not changed. The five ⚠️ answers are recorded with their reasons; a
+  follow-up task in the backlog addresses them.
+- **Reasons for the gap:** the errors are small and specific, not invented
+  answers: a condition widened beyond its scope (Q014), a wrong number next to the
+  right one (Q020), a relationship invented between two conflicting sources (Q023),
+  an adjective stretched over a list (Q024), and a generic definition (Q057). Since
+  T-062 answers include every step and detail, so each answer makes more claims
+  and has more room for a small slip; no answer was ❌. Retrieval, refusal, and
+  citation validity are all at 100%.
+- **Alternatives:** counting Q057 as harmless framing (37/41, 90.2%, target met);
+  fixing the prompt inside T-066 (out of scope for an exit check; each prompt change
+  needs a new full run).
+- **Consequences:** the MVP is ready for demonstration with this known limit. The
+  follow-up starts with the source conflict (kb-255/kb-1472, an owner action) and
+  a prompt check for conditions and numbers, followed by a full re-run.

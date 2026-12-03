@@ -102,6 +102,33 @@ see [docs/API_SPEC.md](docs/API_SPEC.md)). With both running, open
 `http://localhost:5173` to use the chat page
 ([DEVELOPMENT §5](docs/DEVELOPMENT.md#5-default-local-addresses)).
 
+## Demonstration
+
+A five-minute walk-through of the MVP. Before you start, ingest the sources once
+([DEVELOPMENT §6](docs/DEVELOPMENT.md#6-ingestion-planned-available-from-m1)) and
+check that `.env` has your Gemini key and `RAG_MIN_RELEVANCE=0.65`.
+
+1. **Start both parts** (two terminals):
+   ```bash
+   cd backend && uv run uvicorn app.main:app --port 8000
+   cd frontend && npm run dev
+   ```
+   Open `http://localhost:5173`.
+2. **A how-to question:** *"How do I get my school email working on my iPhone?"*
+   Show the numbered steps, the `[1]` citations, and the **Sources** link to the
+   original article, which is the only clickable link. Point out the time inside the
+   message and how long the answer took.
+3. **A follow-up:** *"What about on an Android phone?"* The assistant uses the
+   earlier question to understand "what about" and answers from the Android article.
+4. **A question it must refuse:** *"What's my GPA?"* The assistant has no student
+   records and says it couldn't find this in the approved documentation, instead of
+   guessing.
+
+What to say about it: answers come only from public Westcliff help articles and
+programme pages; every answer cites its sources; questions and answers are never
+stored or logged; and refreshing the page starts a new conversation. Evaluation
+results are in [docs/TEST_PLAN.md](docs/TEST_PLAN.md#4-evaluation-set-m4).
+
 ## Data and Privacy
 
 - Only **publicly accessible** Westcliff University documentation (readable without

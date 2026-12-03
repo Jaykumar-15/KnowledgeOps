@@ -3,7 +3,7 @@
 | | |
 |---|---|
 | **Status** | Draft v0.2 (Phase 2: Core Documentation) |
-| **Last updated** | 2026-12-01 |
+| **Last updated** | 2026-12-02 |
 | **Related docs** | [PRD.md](PRD.md) · [ARCHITECTURE.md](ARCHITECTURE.md) |
 
 The project follows a **documentation-first, small-task** approach. Each milestone ends
@@ -93,7 +93,12 @@ are in [MEMORY.md](MEMORY.md).
 
 ## M4: Evaluation and Hardening
 
-**Status:** 🟡 in progress. Tasks T-056 to T-066 in [TASKS.md](TASKS.md) (planned 2026-12-01, T-055).
+**Status:** ✅ complete, 2026-12-02 (T-066). Tasks T-056 to T-070 in [TASKS.md](TASKS.md)
+(planned 2026-12-01, T-055). Final evaluation (57 questions): retrieval hit rate 41/41 (100%), answered correctly 41/41, refused correctly 10/10 (out of scope), citations valid 41/41, adversarial refused 5/5, no source yet 1/1, 0 errors; groundedness 36/41 (88%). Every target
+is met except groundedness, which is 2 points under 90%; the gap is documented in
+[D-042](DECISIONS.md#d-042-m4-closed-with-a-documented-groundedness-gap). Security
+review: [SECURITY §7](SECURITY.md#7-security-review-2026-12-02). Demonstration
+script: [README](../README.md#demonstration).
 
 - Hand-written evaluation set (in-scope and out-of-scope questions; no real user
   questions), defined in `docs/TEST_PLAN.md`
