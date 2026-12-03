@@ -3,7 +3,7 @@
 | | |
 |---|---|
 | **Status** | Living document |
-| **Last updated** | 2026-12-02 |
+| **Last updated** | 2026-12-03 |
 | **Related docs** | [TASKS.md](TASKS.md) · [ROADMAP.md](ROADMAP.md) · [RULES.md](RULES.md) |
 
 Shared, version-controlled memory of **ongoing project progress**: where things stand,
@@ -25,15 +25,23 @@ starting a new session.
 | **Milestone** | M6: Production Deployment 🟡 in progress (planned 2026-12-02, T-072). M5 ⏸ on hold (D-044). M4 ✅ complete (2026-12-02; groundedness 95% after T-071) |
 | **Phase** | M0, M1, M2, M3, and M4 complete; the MVP is ready for demonstration |
 | **Application code** | Ingestion pipeline complete (`backend/app/`): crawler, cleaner, PII check, chunker, Gemini embedding provider, ChromaDB vector store provider, ingest command (T-032). API skeleton with health check (T-034); `POST /api/chat` input checks with a fake service (T-035); Gemini chat provider (T-036); prompt builder and citation checker (T-037); RAG service (T-038); relevance measurement command and the first evaluation set (T-039); `POST /api/chat` connected to the RAG service (T-040); rate limiting (T-041); metadata-only logging and canary test (T-042); evaluation command and M2 exit check (T-043); chat model switched to `gemini-3.5-flash-lite` (T-047); evaluation pacing (T-045); API rate limit 9 a minute (T-046). Chat UI (`frontend/src/`): API client (T-049), answer renderer (T-050, inline code T-063), cards and input (T-051), chat page (T-052), message times (T-054) |
-| **Uncommitted work** | T-072 on branch `docs/m6-plan`: M6 plan. T-071 merged (PR #46) |
-| **Next step** | Owner reviews and commits T-072; then T-073 (hosting decision, research only) |
+| **Uncommitted work** | T-073 on branch `docs/m6-hosting`: hosting decision. T-072 merged (PR #47) |
+| **Next step** | Owner reviews and commits T-073; then T-074 (production settings) |
 | **Blocking M4** | Nothing |
 
 ## Progress Log
 
+### 2026-12-03
+
+- **T-073 done (awaiting commit):** hosting chosen: Koyeb Free for the API,
+  Cloudflare Pages for the frontend (D-045). Watch: Koyeb's free instance sleeps
+  after 1 hour and has 0.1 vCPU; Render's 1-minute wake-up would have exceeded the
+  45 s frontend timeout. Free-tier offers change often; re-check the official
+  pages before relying on them.
+
 ### 2026-12-02
 
-- **T-072 done (awaiting commit):** M5 on hold (no university roles, identity
+- **T-072 done:** M5 on hold (no university roles, identity
   provider, or authorized non-public documents; D-044); M6 Production Deployment
   planned (T-073 to T-079). Watch: behind a host's proxy the per-client rate limit
   would see one address for everyone (T-074).

@@ -3,7 +3,7 @@
 | | |
 |---|---|
 | **Status** | Living document (created in Phase 4, T-007) |
-| **Last updated** | 2026-12-02 |
+| **Last updated** | 2026-12-03 |
 | **Related docs** | [ARCHITECTURE.md](ARCHITECTURE.md) · [PRD.md](PRD.md) · [RULES.md](RULES.md) · [TASKS.md](TASKS.md) |
 
 The project's decision log. Each entry records **why** a significant or hard-to-reverse
@@ -1171,3 +1171,38 @@ to the new chat model; its thinking facts are in
 - **Consequences:** M6 stays public-only, with no sign-in. M5 restarts when its
   prerequisites are met; the `access_level` filter already in place means no
   redesign is needed then.
+
+## D-045: Hosting: Koyeb Free for the API, Cloudflare Pages for the frontend
+
+**Date:** 2026-12-03 · **Status:** Accepted (owner, T-073)
+
+- **Context:** M6 needs free hosting (no billing, R12) for an API that measured about
+  150 MB of memory and was ready 1.6 s after start, with an 8 MB vector store, and a
+  248 KB static frontend. The frontend gives up on a request after 45 s
+  (`REQUEST_TIMEOUT_MS`). Official pages checked 2026-12-02/03:
+  [Koyeb instances](https://www.koyeb.com/docs/reference/instances),
+  [Render free](https://render.com/docs/free),
+  [Fly.io free plan](https://fly.io/changelog/introducing-the-free-plan.md) and
+  [pricing](https://fly.io/pricing?view=full),
+  [Hugging Face Spaces](https://huggingface.co/docs/hub/en/spaces-overview),
+  [Cloud Run pricing](https://cloud.google.com/run/pricing),
+  [Cloudflare Pages headers](https://developers.cloudflare.com/pages/configuration/headers/).
+- **Decision:** the API runs on **Koyeb's Free Instance** (512 MB RAM, 0.1 vCPU, one
+  per account, Frankfurt or Washington D.C.; it scales to zero after 1 hour without
+  traffic and wakes in about 1–5 s). The frontend runs on **Cloudflare Pages** (free,
+  static, HTTPS), with security headers in a `_headers` file (T-077). The API allows
+  only the Pages origin (CORS, T-074).
+- **Alternatives:** Render Free (wakes in about 1 minute, so the first question after
+  a 15-minute sleep would exceed the 45 s frontend timeout); Fly.io's new Free plan
+  ($5 of usage a month, then pay-as-you-go, and a card may be required: a billing
+  risk); Hugging Face Spaces (Docker Spaces need a paid plan); Google Cloud Run (needs
+  a billing account; the AI Studio Starter Tier only deploys AI Studio apps); serving
+  the frontend from the API container (the page itself would wait for the API to
+  wake).
+- **Consequences:** Koyeb's docs say the Free Instance "should not be used for
+  production"; it is accepted for a single public-only assistant, with the shared
+  quota limit (T-075) protecting the Gemini free tier. Whether Koyeb sign-up asks
+  for a card is unconfirmed: the owner checks when creating the account, and adds no
+  paid plan. The vector store can't come from git (R4), so T-076 delivers it inside
+  a container image built locally. The first question after an hour of no traffic
+  waits a few seconds longer while the API wakes.
