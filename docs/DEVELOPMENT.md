@@ -3,7 +3,7 @@
 | | |
 |---|---|
 | **Status** | v0.2 (commands confirmed in Phase 5, T-020) |
-| **Last updated** | 2026-12-02 |
+| **Last updated** | 2026-12-03 |
 | **Related docs** | [RULES.md](RULES.md) · [SECURITY.md](SECURITY.md) · [TEST_PLAN.md](TEST_PLAN.md) · [ARCHITECTURE.md](ARCHITECTURE.md) |
 
 How to set up and run KnowledgeOps on a development machine.
@@ -75,6 +75,15 @@ Run from the `backend/` folder.
   (`/docs`, `/redoc`, `/openapi.json`) are turned off; the contract is
   [API_SPEC.md](API_SPEC.md).
 - Test groups are explained in [TEST_PLAN §2](TEST_PLAN.md#2-test-groups).
+- **Production settings (T-074):** the server runs as
+  `uv run uvicorn app.main:app --host 0.0.0.0 --port $PORT --workers 1 --no-proxy-headers`.
+  Use exactly **one** worker: the rate limits are kept in memory per process. Set
+  `TRUSTED_PROXY_HOPS=1` behind Koyeb's edge and `CORS_ALLOWED_ORIGINS` to the
+  frontend's address only ([API_SPEC §5](API_SPEC.md#5-rate-limiting),
+  [D-045](DECISIONS.md#d-045-hosting-koyeb-free-for-the-api-cloudflare-pages-for-the-frontend)).
+  `--no-proxy-headers` stops uvicorn from rewriting the client address, so
+  `TRUSTED_PROXY_HOPS` is the only rule. A setting with a bad value stops the server
+  with one line naming the setting, never its value.
 - **CI:** every pull request runs the same checks as §3 and §4 (backend lint,
   format, types, default and `integration` tests; frontend lint, format, tests,
   build) in GitHub Actions, without secrets ([TEST_PLAN §6](TEST_PLAN.md#6-continuous-integration)).
@@ -285,6 +294,7 @@ and the `X-Request-ID` header) in the log. An unexpected error shows only its ty
 | Gemini rejects your key, or the wrong key is used | If a `GOOGLE_API_KEY` environment variable is set on your machine, it can take priority over `GEMINI_API_KEY` in the SDK. Check without printing the value: `echo ${GOOGLE_API_KEY:+is set}`. If it prints "is set", remove it from your shell profile. The backend passes the key explicitly to avoid this ([D-003](DECISIONS.md#d-003-google-genai-sdk)). |
 | Server stops with "KnowledgeOps API cannot start: RAG_MIN_RELEVANCE is not set" | Add `RAG_MIN_RELEVANCE=0.65` to `.env` (the measured value, [D-025](DECISIONS.md#d-025-relevance-threshold-065)). |
 | Server stops with "... GEMINI_API_KEY is not set" | Add your key to `.env` (§2). The message never shows the key. |
+| Server stops with "... CORS_ALLOWED_ORIGINS: each origin must look like https://host ..." | Each origin needs a scheme and host, optionally a port, and nothing else: `https://example.pages.dev`, not `example.pages.dev`, `https://example.pages.dev/`, or `*`. |
 | Server stops with "... collection ... is empty" | Run ingestion first (§6): `uv run python -m app.ingest`. |
 | Backend refuses to start with a "collection mismatch" error | The embedding model, dimension, or chunking version in your settings doesn't match the stored ChromaDB collection ([DESIGN §3](DESIGN.md#3-embedding)). Rebuild it: `uv run python -m app.ingest --rebuild`. |
 | Wrong Python version | Run `uv run python --version`. It should print 3.12.x. If not, run `uv python install 3.12` and check the `.python-version` file. |

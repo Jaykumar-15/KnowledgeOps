@@ -11,6 +11,7 @@ the same way (API_SPEC §3.1).
 
 from __future__ import annotations
 
+import ipaddress
 import json
 import logging
 import time
@@ -112,11 +113,40 @@ async def parse_chat_request(request: Request, settings: Settings) -> ChatReques
     return chat_request
 
 
-def check_rate_limit(request: Request, limiter: RateLimiter) -> None:
+def client_address(request: Request, trusted_proxy_hops: int) -> str:
+    """The address the rate limit counts (API_SPEC §5, D-045).
+
+    Behind ``trusted_proxy_hops`` proxies that each append to X-Forwarded-For, the
+    client is that many entries from the **end** (all copies of the header
+    combined). Entries before it are whatever the client sent, so they are never
+    used. If the header is missing, too short, or the entry isn't an IP address,
+    the direct connection's address is used: those requests share one limit.
+    """
+    direct = request.client.host if request.client else "unknown"
+    if trusted_proxy_hops == 0:
+        return direct
+    entries = [
+        entry.strip()
+        for value in request.headers.getlist("x-forwarded-for")
+        for entry in value.split(",")
+    ]
+    if len(entries) < trusted_proxy_hops:
+        return direct
+    candidate = entries[-trusted_proxy_hops]
+    if candidate.count(":") == 1:  # IPv4 with a port
+        candidate = candidate.split(":", 1)[0]
+    try:
+        return str(ipaddress.ip_address(candidate))
+    except ValueError:
+        return direct
+
+
+def check_rate_limit(
+    request: Request, limiter: RateLimiter, trusted_proxy_hops: int = 0
+) -> None:
     """API_SPEC §5. Runs first, before the body is read. The client's address is
     used only for counting, in memory; it is never logged."""
-    client = request.client.host if request.client else "unknown"
-    wait = limiter.check(client)
+    wait = limiter.check(client_address(request, trusted_proxy_hops))
     if wait is not None:
         raise RequestRejected(
             429,
@@ -136,7 +166,7 @@ def chat_router(
     async def chat(request: Request) -> ChatResponse:
         started = time.perf_counter()
         try:
-            check_rate_limit(request, limiter)
+            check_rate_limit(request, limiter, settings.trusted_proxy_hops)
             result = await _answer(request)
         except RequestRejected as error:
             log_request(request, started, error.status_code, code=error.code)

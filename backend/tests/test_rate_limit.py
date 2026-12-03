@@ -201,3 +201,100 @@ def test_limiter_never_logs(caplog: pytest.LogCaptureFixture) -> None:
     ask(client)
     ask(client)
     assert "198.51.100.77" not in caplog.text
+
+
+# --- Client address behind a proxy (T-074, D-045) ----------------------------------
+
+KOYEB_EDGE = "10.0.0.5"  # the direct connection on Koyeb is its edge proxy
+
+
+def behind_proxy(
+    limit: int = 1, hops: int = 1
+) -> tuple[TestClient, CountingService, RateLimiter]:
+    limiter = RateLimiter(limit, clock=Clock())
+    service = CountingService()
+    app = create_app(
+        OfflineSettings(trusted_proxy_hops=hops),
+        chat_service=service,
+        rate_limiter=limiter,
+    )
+    return TestClient(app, client=(KOYEB_EDGE, 50000)), service, limiter
+
+
+def ask_from(client: TestClient, forwarded: str | list[str] | None) -> int:
+    headers: list[tuple[str, str]] = []
+    if isinstance(forwarded, str):
+        headers.append(("X-Forwarded-For", forwarded))
+    elif forwarded:
+        headers.extend(("X-Forwarded-For", value) for value in forwarded)
+    response = client.post("/api/chat", json={"question": "Hello?"}, headers=headers)
+    return response.status_code
+
+
+def test_default_ignores_forwarded_header() -> None:
+    assert Settings.model_fields["trusted_proxy_hops"].default == 0
+    client, _, _, limiter = make(limit=1, host="203.0.113.9")
+    client.post(
+        "/api/chat", json={"question": "Hi?"}, headers={"X-Forwarded-For": "1.1.1.1"}
+    )
+    assert limiter.tracked_clients() == 1
+    # A different fake address doesn't get a new limit: the header isn't trusted.
+    response = client.post(
+        "/api/chat", json={"question": "Hi?"}, headers={"X-Forwarded-For": "2.2.2.2"}
+    )
+    assert response.status_code == 429
+
+
+def test_two_users_behind_the_proxy_are_counted_separately() -> None:
+    client, _, limiter = behind_proxy(limit=1)
+    assert ask_from(client, "198.51.100.1") == 200
+    assert ask_from(client, "198.51.100.2") == 200
+    assert ask_from(client, "198.51.100.1") == 429
+    assert limiter.tracked_clients() == 2
+
+
+def test_a_faked_first_entry_does_not_get_a_new_limit() -> None:
+    # The client sends its own X-Forwarded-For; the edge appends the real address.
+    client, _, _ = behind_proxy(limit=1)
+    assert ask_from(client, "1.1.1.1, 198.51.100.7") == 200
+    assert ask_from(client, "2.2.2.2, 198.51.100.7") == 429
+
+
+def test_several_header_copies_are_combined_in_order() -> None:
+    client, _, limiter = behind_proxy(limit=1)
+    assert ask_from(client, ["9.9.9.9", "198.51.100.7"]) == 200
+    assert ask_from(client, "198.51.100.7") == 429
+    assert limiter.tracked_clients() == 1
+
+
+def test_two_hops_take_the_second_entry_from_the_end() -> None:
+    client, _, _ = behind_proxy(limit=1, hops=2)
+    assert ask_from(client, "1.1.1.1, 198.51.100.7, 10.1.1.1") == 200
+    assert ask_from(client, "2.2.2.2, 198.51.100.7, 10.2.2.2") == 429
+
+
+def test_ipv4_with_a_port_counts_as_that_address() -> None:
+    client, _, _ = behind_proxy(limit=1)
+    assert ask_from(client, "198.51.100.7:51234") == 200
+    assert ask_from(client, "198.51.100.7") == 429
+
+
+@pytest.mark.parametrize(
+    "forwarded", [None, "", "not-an-ip", "198.51.100.7, ", "<script>"]
+)
+def test_missing_or_bad_header_falls_back_to_the_connection(
+    forwarded: str | None,
+) -> None:
+    # Such requests share the proxy's one limit instead of slipping past it.
+    client, _, limiter = behind_proxy(limit=1)
+    assert ask_from(client, forwarded) == 200
+    assert ask_from(client, "garbage") == 429
+    assert limiter.tracked_clients() == 1
+
+
+def test_forwarded_address_is_never_logged(caplog: pytest.LogCaptureFixture) -> None:
+    caplog.set_level("DEBUG")
+    client, _, _ = behind_proxy(limit=1)
+    ask_from(client, "198.51.100.77")
+    ask_from(client, "198.51.100.77")
+    assert "198.51.100.77" not in caplog.text

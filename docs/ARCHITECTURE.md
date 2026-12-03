@@ -324,7 +324,7 @@ article or hidden text).
 | `RAG_DOC_MAX_CHARS` | A found document up to this many characters is sent whole (default 8,000; 0 sends only the found chunks; DESIGN §4, D-039) |
 | `RAG_CONTEXT_MAX_CHARS` | Maximum context size in characters (default 24,000; DESIGN §4, D-039) |
 | `RAG_MIN_RELEVANCE` | Relevance threshold for the "not found" fallback; required, the server refuses to start without it (D-025) |
-| `CORS_ALLOWED_ORIGINS` | Allowed frontend origin(s) |
+| `CORS_ALLOWED_ORIGINS` | Allowed frontend origin(s), comma-separated, each `https://host` or `http://host:port` (no path, no `*`); the server refuses to start otherwise (T-074) |
 | `CHAT_MAX_QUESTION_CHARS` | Maximum question length |
 | `CHAT_MAX_HISTORY_TURNS` | Maximum conversation turns accepted per request |
 | `CHAT_MAX_HISTORY_CHARS` | Maximum total characters of history accepted per request |
@@ -333,6 +333,7 @@ article or hidden text).
 | `RAG_MAX_OUTPUT_TOKENS` | Maximum length of a generated answer, including thinking tokens |
 | `SUPPORT_URL` | Official support link shown with "not found" responses (empty until provided) |
 | `CHAT_RATE_LIMIT_PER_MINUTE` | Maximum chat requests per client per minute (see `docs/API_SPEC.md` §5) |
+| `TRUSTED_PROXY_HOPS` | Proxies in front of the server that append to `X-Forwarded-For`: `0` locally (default), `1` on Koyeb; decides which address the rate limit counts (API_SPEC §5, T-074) |
 | `VITE_API_BASE_URL` | **Frontend** (build time, in `frontend/.env`): the API address the browser calls; default `http://localhost:8000`. Built into the page, so never a secret (D-031) |
 
 Starting values for these settings are in `docs/DESIGN.md` §11.

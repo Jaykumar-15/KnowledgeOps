@@ -7,14 +7,17 @@ The API key is a ``SecretStr``: printing the settings shows ``**********``.
 
 from __future__ import annotations
 
+import re
 from functools import lru_cache
 from pathlib import Path
 from typing import Literal
 
-from pydantic import Field, SecretStr
+from pydantic import Field, SecretStr, field_validator
 from pydantic_settings import BaseSettings, SettingsConfigDict
 
 REPO_ROOT = Path(__file__).resolve().parents[3]
+# One allowed browser origin: scheme and host, optionally a port; no path, no "*".
+_ORIGIN = re.compile(r"https?://[A-Za-z0-9](?:[A-Za-z0-9.-]*[A-Za-z0-9])?(?::\d{1,5})?")
 
 
 class Settings(BaseSettings):
@@ -66,6 +69,10 @@ class Settings(BaseSettings):
     # Requests per client per minute on POST /api/chat (API_SPEC §5; D-029: chat
     # budget 9 a minute).
     chat_rate_limit_per_minute: int = Field(default=9, ge=1)
+    # Proxies in front of the server that append to X-Forwarded-For (T-074,
+    # API_SPEC §5). 0: count the direct connection (local). 1: Koyeb, whose edge
+    # appends the client's address as the last entry (D-045).
+    trusted_proxy_hops: int = Field(default=0, ge=0, le=5)
 
     # Web (API_SPEC §1). A comma-separated list, as in .env.example; kept as a plain
     # string because pydantic-settings would expect JSON for a list setting.
@@ -73,6 +80,17 @@ class Settings(BaseSettings):
     # Official support link for "not found" answers; empty until the university
     # provides one (PRD Open Question 8).
     support_url: str | None = None
+
+    @field_validator("cors_allowed_origins")
+    @classmethod
+    def _check_origins(cls, value: str) -> str:
+        for origin in (o.strip() for o in value.split(",")):
+            if origin and not _ORIGIN.fullmatch(origin):
+                raise ValueError(
+                    "each origin must look like https://host or http://host:port, "
+                    "without a path or '*'"
+                )
+        return value
 
     @property
     def cors_origins(self) -> list[str]:
