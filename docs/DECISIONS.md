@@ -1206,3 +1206,28 @@ to the new chat model; its thinking facts are in
   paid plan. The vector store can't come from git (R4), so T-076 delivers it inside
   a container image built locally. The first question after an hour of no traffic
   waits a few seconds longer while the API wakes.
+
+## D-046: Shared chat limit in memory
+
+**Date:** 2026-12-03 · **Status:** Accepted (owner, T-075)
+
+- **Context:** a public URL (D-045) lets many clients ask at once. The per-client
+  limit (9 a minute) doesn't stop several clients together from using up the
+  Gemini free-tier quota (R12), which would make the assistant fail for everyone
+  until the quota resets.
+- **Decision:** one more limit shared by all clients, set to the chat budget
+  (D-029): 9 a minute and 400 in any 24 hours, sliding windows, kept in the
+  server's memory (`SharedQuota`, API_SPEC §5). It is checked after the body is
+  validated, so invalid requests don't use it, and refuses with `503 service_busy`
+  and `Retry-After`. It stores request times only.
+- **Alternatives:** a store outside the process (a database or Redis) that survives
+  restarts (a new dependency and service for one free instance); a fixed daily
+  reset at Google's quota reset time (the reset time would have to be assumed);
+  relying on Google's 429 alone (the quota would still run out for everyone).
+- **Consequences:** the counts reset when the server restarts or wakes from Koyeb's
+  sleep after an hour without traffic, so a day can use more than 400 calls in
+  total; Google's own limit (500 a day) still applies, and the service already
+  turns Google's 429 into `service_busy`. Gemini calls made outside this server
+  that share the same quota (evaluation runs, local development) aren't counted:
+  avoid them while the site is busy. Production runs one worker,
+  so there is one count.

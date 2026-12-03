@@ -3,7 +3,7 @@
 | | |
 |---|---|
 | **Status** | Draft v0.2 (Phase 2: Core Documentation) |
-| **Last updated** | 2026-11-30 |
+| **Last updated** | 2026-12-03 |
 | **Related docs** | [PRD.md](PRD.md) · [ROADMAP.md](ROADMAP.md) |
 
 This document describes the target architecture of KnowledgeOps. Detailed decisions
@@ -333,6 +333,8 @@ article or hidden text).
 | `RAG_MAX_OUTPUT_TOKENS` | Maximum length of a generated answer, including thinking tokens |
 | `SUPPORT_URL` | Official support link shown with "not found" responses (empty until provided) |
 | `CHAT_RATE_LIMIT_PER_MINUTE` | Maximum chat requests per client per minute (see `docs/API_SPEC.md` §5) |
+| `CHAT_SHARED_LIMIT_PER_MINUTE` | Maximum chat requests per minute for all clients together, default 9 (API_SPEC §5, T-075) |
+| `CHAT_SHARED_LIMIT_PER_DAY` | Maximum chat requests in any 24 hours for all clients together, default 400 (API_SPEC §5, T-075) |
 | `TRUSTED_PROXY_HOPS` | Proxies in front of the server that append to `X-Forwarded-For`: `0` locally (default), `1` on Koyeb; decides which address the rate limit counts (API_SPEC §5, T-074) |
 | `VITE_API_BASE_URL` | **Frontend** (build time, in `frontend/.env`): the API address the browser calls; default `http://localhost:8000`. Built into the page, so never a secret (D-031) |
 

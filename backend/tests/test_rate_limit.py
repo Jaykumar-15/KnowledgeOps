@@ -11,7 +11,7 @@ from pydantic_settings import SettingsConfigDict
 
 from app.api import rate_limit
 from app.api.app import create_app
-from app.api.rate_limit import RateLimiter
+from app.api.rate_limit import RateLimiter, SharedQuota
 from app.core.config import Settings
 from app.services.chat import ChatAnswer, SourceRef, Turn
 
@@ -298,3 +298,148 @@ def test_forwarded_address_is_never_logged(caplog: pytest.LogCaptureFixture) -> 
     ask_from(client, "198.51.100.77")
     ask_from(client, "198.51.100.77")
     assert "198.51.100.77" not in caplog.text
+
+
+# --- Shared quota for all clients (T-075, D-046) -------------------------------
+
+
+def shared(
+    per_minute: int = 9, per_day: int = 400, client_limit: int = 9
+) -> tuple[TestClient, Clock, CountingService]:
+    clock = Clock()
+    service = CountingService()
+    app = create_app(
+        OfflineSettings(),
+        chat_service=service,
+        rate_limiter=RateLimiter(client_limit, clock=clock),
+        shared_quota=SharedQuota(per_minute, per_day, clock=clock),
+    )
+    return TestClient(app), clock, service
+
+
+def ask_as(client: TestClient, host: str, body: Any = None) -> Any:
+    other = TestClient(client.app, client=(host, 50000))
+    return ask(other, body)
+
+
+def test_shared_limits_must_be_positive() -> None:
+    with pytest.raises(ValueError):
+        SharedQuota(0, 400)
+    with pytest.raises(ValueError):
+        SharedQuota(9, 0)
+
+
+def test_shared_defaults_match_chat_budget() -> None:
+    # D-029: 9 a minute and 400 a day for chat.
+    assert Settings.model_fields["chat_shared_limit_per_minute"].default == 9
+    assert Settings.model_fields["chat_shared_limit_per_day"].default == 400
+
+
+def test_quota_minute_window() -> None:
+    clock = Clock()
+    quota = SharedQuota(2, 100, clock=clock)
+    assert quota.check() is None
+    clock.now += 30
+    assert quota.check() is None
+    assert quota.check() == 30
+    clock.now += 30  # the first has expired
+    assert quota.check() is None
+
+
+def test_quota_day_window() -> None:
+    clock = Clock()
+    quota = SharedQuota(5, 3, clock=clock)
+    for _ in range(3):
+        assert quota.check() is None
+        clock.now += 3600
+    # 3 h after the first: it frees 21 h from now.
+    assert quota.check() == 21 * 3600
+    clock.now += 21 * 3600
+    assert quota.check() is None
+
+
+def test_quota_waits_for_the_longer_window() -> None:
+    clock = Clock()
+    quota = SharedQuota(1, 1, clock=clock)
+    assert quota.check() is None
+    assert quota.check() == 86400
+
+
+def test_quota_refused_requests_are_not_recorded() -> None:
+    clock = Clock()
+    quota = SharedQuota(1, 2, clock=clock)
+    assert quota.check() is None
+    for _ in range(5):
+        clock.now += 10
+        assert quota.check() is not None
+    clock.now += 10  # 60 s after the only accepted request
+    assert quota.check() is None  # the day window still has room
+
+
+def test_tenth_request_from_different_clients_is_busy() -> None:
+    client, _, service = shared()
+    for i in range(9):
+        assert ask_as(client, f"198.51.100.{i + 1}").status_code == 200
+    response = ask_as(client, "198.51.100.50", {"question": CANARY})
+    assert response.status_code == 503
+    error = response.json()["error"]
+    assert error["code"] == "service_busy"
+    assert error["message"] == (
+        "The assistant is busy right now. Please try again shortly."
+    )
+    assert error["request_id"] == response.headers["X-Request-ID"]
+    assert response.headers["Retry-After"] == "60"
+    assert CANARY not in response.text
+    assert service.calls == 9
+
+
+def test_shared_day_limit_across_clients() -> None:
+    client, clock, service = shared(per_minute=100, per_day=3)
+    for i in range(3):
+        assert ask_as(client, f"198.51.100.{i + 1}").status_code == 200
+    response = ask_as(client, "198.51.100.9")
+    assert response.status_code == 503
+    assert response.headers["Retry-After"] == "86400"
+    clock.now += 86400
+    assert ask_as(client, "198.51.100.9").status_code == 200
+    assert service.calls == 4
+
+
+def test_invalid_requests_do_not_use_the_shared_quota() -> None:
+    client, _, service = shared(per_minute=1, client_limit=100)
+    assert ask_as(client, "198.51.100.1", {"question": ""}).status_code == 422
+    assert ask_as(client, "198.51.100.2", {"question": ""}).status_code == 422
+    assert ask_as(client, "198.51.100.3").status_code == 200
+    assert service.calls == 1
+
+
+def test_per_client_limit_runs_before_the_shared_quota() -> None:
+    # A client over its own limit gets 429 and doesn't use the shared budget.
+    client, _, service = shared(per_minute=3, client_limit=1)
+    assert ask_as(client, "198.51.100.1").status_code == 200
+    assert ask_as(client, "198.51.100.1").status_code == 429
+    assert ask_as(client, "198.51.100.1").status_code == 429
+    assert ask_as(client, "198.51.100.2").status_code == 200
+    assert ask_as(client, "198.51.100.3").status_code == 200
+    assert ask_as(client, "198.51.100.4").status_code == 503
+    assert service.calls == 3
+
+
+def test_shared_limits_come_from_settings() -> None:
+    service = CountingService()
+    app = create_app(
+        OfflineSettings(chat_shared_limit_per_minute=2), chat_service=service
+    )
+    client = TestClient(app)
+    codes = [ask_as(client, f"198.51.100.{i + 1}").status_code for i in range(3)]
+    assert codes == [200, 200, 503]
+
+
+def test_shared_quota_never_logs(caplog: pytest.LogCaptureFixture) -> None:
+    caplog.set_level("DEBUG")
+    client, _, _ = shared(per_minute=1)
+    ask_as(client, "198.51.100.77", {"question": CANARY})
+    ask_as(client, "198.51.100.78", {"question": CANARY})
+    assert "198.51.100.77" not in caplog.text
+    assert "198.51.100.78" not in caplog.text
+    assert CANARY not in caplog.text

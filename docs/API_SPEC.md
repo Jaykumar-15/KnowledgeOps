@@ -3,7 +3,7 @@
 | | |
 |---|---|
 | **Status** | Draft v0.2 (v0.1 Phase 4, T-009; validation details T-035) |
-| **Last updated** | 2026-11-30 |
+| **Last updated** | 2026-12-03 |
 | **Related docs** | [ARCHITECTURE.md](ARCHITECTURE.md) · [DESIGN.md](DESIGN.md) · [RULES.md](RULES.md) |
 
 The contract between the frontend (React) and the backend (FastAPI). The backend's
@@ -143,7 +143,7 @@ All errors, on every endpoint, use one format:
 | 429 | `rate_limited` | Rate limit exceeded (§5); includes a `Retry-After` header in seconds |
 | 500 | `internal_error` | Unexpected server error |
 | 502 | `upstream_error` | Gemini returned an error, a blocked response, or an answer cut off at the output limit |
-| 503 | `service_busy` | Gemini's free-tier quota is used up for now (HTTP 429 after retries, [D-024](DECISIONS.md#d-024-chat-generation-thinking-level-low-2048-output-tokens-30-s-budget)); includes a `Retry-After` header in seconds |
+| 503 | `service_busy` | The shared limit for all clients is reached (§5, T-075), or Gemini's free-tier quota is used up for now (HTTP 429 after retries, [D-024](DECISIONS.md#d-024-chat-generation-thinking-level-low-2048-output-tokens-30-s-budget)); includes a `Retry-After` header in seconds |
 | 504 | `upstream_timeout` | Gemini did not respond within 30 seconds |
 
 **Validation reasons** (`details[].reason`): `missing`, `empty`, `too_long`,
@@ -175,7 +175,8 @@ All errors, on every endpoint, use one format:
 | When exceeded | `429 rate_limited` with `Retry-After`. The frontend shows "Too many requests. Please wait a moment." |
 | What counts | Every `POST /api/chat` request that is accepted by the limiter, **including invalid ones** (`413`, `415`, `422`): the limit is checked before the body is read. Requests refused with `429` don't count, so a client that waits recovers. CORS preflight (`OPTIONS`) requests don't count. |
 | Window | Sliding: a request is refused when 9 accepted requests fall in the last 60 seconds. `Retry-After` is the seconds until the oldest of them leaves the window (at least 1). |
-| Scope | Per server process, so production runs **one** worker (DEVELOPMENT §3); several workers would each count separately. Implemented in `backend/app/api/rate_limit.py` (T-041). The limit is **per client**, so the project-wide chat budget (D-029) holds only while one client uses the server: several clients at once could together exceed Google's limit (15 a minute). A shared limit across all clients is in the TASKS backlog. |
+| Shared limit | On top of the per-client limit, one limit for **all clients together** keeps the server within the chat budget ([D-029](DECISIONS.md#d-029-chat-model-gemini-35-flash-lite-budget-9-per-minute-400-per-day)): **9 a minute** (`CHAT_SHARED_LIMIT_PER_MINUTE`) and **400 in any 24 hours** (`CHAT_SHARED_LIMIT_PER_DAY`), both sliding windows. It is checked after the per-client limit **and after the body is validated**, just before the chat service, so only requests that would call Gemini count; requests refused by either limit don't count. When either window is full: `503 service_busy` with `Retry-After` (the seconds until the fuller window frees a slot, at least 1), and the frontend shows its busy message. It keeps request times only, no client addresses (T-075, [D-046](DECISIONS.md#d-046-shared-chat-limit-in-memory)). |
+| Scope | Per server process, so production runs **one** worker (DEVELOPMENT §3); several workers would each count separately. Implemented in `backend/app/api/rate_limit.py` (T-041, T-075). Both limits reset when the server restarts or wakes from sleep, and calls made with the same Gemini key outside this server aren't counted, so Google's own limit still applies (D-046). |
 
 Rate limiting protects the Gemini quota and budget
 ([PRD §9](PRD.md#9-non-functional-requirements), Cost).

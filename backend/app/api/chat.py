@@ -21,7 +21,7 @@ from pydantic import ValidationError
 from starlette.concurrency import run_in_threadpool
 
 from app.api.chat_models import ChatRequest, ChatResponse, Source
-from app.api.rate_limit import RateLimiter
+from app.api.rate_limit import RateLimiter, SharedQuota
 from app.core.config import Settings
 from app.core.errors import (
     VALIDATION_MESSAGE,
@@ -156,11 +156,30 @@ def check_rate_limit(
         )
 
 
+BUSY_MESSAGE = "The assistant is busy right now. Please try again shortly."
+
+
+def check_shared_quota(quota: SharedQuota) -> None:
+    """API_SPEC §5 (T-075). Runs after the body is validated, just before the
+    service, so only requests that would call Gemini use the shared budget."""
+    wait = quota.check()
+    if wait is not None:
+        raise RequestRejected(
+            503, "service_busy", BUSY_MESSAGE, headers={"Retry-After": str(wait)}
+        )
+
+
 def chat_router(
-    service: ChatService, settings: Settings, limiter: RateLimiter | None = None
+    service: ChatService,
+    settings: Settings,
+    limiter: RateLimiter | None = None,
+    quota: SharedQuota | None = None,
 ) -> APIRouter:
     router = APIRouter()
     limiter = limiter or RateLimiter(settings.chat_rate_limit_per_minute)
+    quota = quota or SharedQuota(
+        settings.chat_shared_limit_per_minute, settings.chat_shared_limit_per_day
+    )
 
     @router.post("/chat")
     async def chat(request: Request) -> ChatResponse:
@@ -187,6 +206,7 @@ def chat_router(
     async def _answer(request: Request) -> ChatAnswer:
         chat_request = await parse_chat_request(request, settings)
         history = [Turn(role=t.role, content=t.content) for t in chat_request.history]
+        check_shared_quota(quota)
         # The service makes blocking calls (Gemini, ChromaDB): run it in a thread.
         try:
             return await run_in_threadpool(
@@ -196,7 +216,7 @@ def chat_router(
             raise RequestRejected(
                 503,
                 "service_busy",
-                "The assistant is busy right now. Please try again shortly.",
+                BUSY_MESSAGE,
                 headers={"Retry-After": str(max(1, error.retry_after))},
             ) from None
         except AnswerTimeout:

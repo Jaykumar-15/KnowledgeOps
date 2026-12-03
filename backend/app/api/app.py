@@ -11,7 +11,7 @@ from fastapi.middleware.cors import CORSMiddleware
 
 from app.api import health
 from app.api.chat import chat_router
-from app.api.rate_limit import RateLimiter
+from app.api.rate_limit import RateLimiter, SharedQuota
 from app.core.config import Settings
 from app.core.errors import add_error_handlers
 from app.core.request_id import REQUEST_ID_HEADER, RequestIdMiddleware
@@ -22,6 +22,7 @@ def create_app(
     settings: Settings,
     chat_service: ChatService | None = None,
     rate_limiter: RateLimiter | None = None,
+    shared_quota: SharedQuota | None = None,
 ) -> FastAPI:
     # The interactive docs and OpenAPI schema are off: /docs loads scripts from a
     # CDN (RULES §6, Third parties), and the API contract lives in API_SPEC.md.
@@ -30,10 +31,11 @@ def create_app(
     )
     app.include_router(health.router, prefix="/api")
     # POST /api/chat exists only with a chat service (app.main builds the real one;
-    # tests pass fakes). The rate limiter is made from settings unless given.
+    # tests pass fakes). The limits are made from settings unless given.
     if chat_service is not None:
         app.include_router(
-            chat_router(chat_service, settings, rate_limiter), prefix="/api"
+            chat_router(chat_service, settings, rate_limiter, shared_quota),
+            prefix="/api",
         )
     add_error_handlers(app)
 
