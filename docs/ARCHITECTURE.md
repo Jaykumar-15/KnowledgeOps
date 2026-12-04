@@ -277,6 +277,7 @@ article or hidden text).
 | Trusted links only | Source links come from chunk metadata, not model text. URLs in the generated answer are shown as plain text, not clickable links. |
 | Safe rendering | Answers are rendered as escaped text or sanitized Markdown: no raw HTML, and **no image rendering** (blocks data exfiltration through image URLs). |
 | Limits | Maximum question length, history size, context size, and output tokens. |
+| Browser security headers | The hosted page is served with a Content-Security-Policy (`default-src 'none'`; scripts, styles, images, and fonts only from the page's own origin; no inline code; `connect-src` only the API origin; no framing, `<base>`, or form posts), HSTS, `X-Content-Type-Options: nosniff`, `Referrer-Policy: no-referrer`, a `Permissions-Policy` that turns off camera, microphone, location, payment, and USB, and `Cross-Origin-Opener-Policy: same-origin`. Even injected markup can't load scripts or images or send data elsewhere. Generated from `VITE_API_BASE_URL` at build time into Cloudflare Pages' `_headers` (T-077, D-048). |
 | Testing | Adversarial cases (direct injection, injected test document, forged history, malicious Markdown) are part of `docs/TEST_PLAN.md` (Phase 4) and the M4 security review. |
 
 ### 7.5 Logging and privacy (MVP default)

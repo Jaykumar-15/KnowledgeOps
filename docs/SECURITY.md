@@ -77,6 +77,11 @@ project.
 - Before each milestone review, run a dependency vulnerability check: `npm audit` in
   `frontend/` and `uv audit` in `backend/` (built into uv, nothing to install). Fix
   what can be fixed; record anything accepted in §7 and DECISIONS.
+- **Frontend headers (T-077, D-048):** the hosted page's Content-Security-Policy
+  allows code, styles, and images only from the page itself and connections only
+  to the API; checked 2026-12-03 in headless Chrome with `npm run preview` (no
+  violations; a test page's inline script, inline style, and outside image were
+  all blocked). The live site is checked in T-079.
 - **API image (T-076, D-047):** base images are pinned by digest; the image holds
   only the locked runtime dependencies, the backend code, and the public vector
   store, runs as a non-root user, and contains no `.env` or secrets (checked
