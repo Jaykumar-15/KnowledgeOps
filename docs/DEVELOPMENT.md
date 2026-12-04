@@ -139,11 +139,26 @@ Run from the `frontend/` folder.
 | Lint | `npm run lint` |
 | Format (write / check only) | `npm run format` / `npm run format:check` |
 | Build for production (type check + build) | `npm run build` |
+| Serve the build with the production security headers (port 4173) | `npm run preview` |
 
 **Settings (optional):** the frontend calls the API at `http://localhost:8000` by
 default. To change it, copy `frontend/.env.example` to `frontend/.env` and set
 `VITE_API_BASE_URL` ([D-031](DECISIONS.md#d-031-frontend-calls-the-api-directly-at-vite_api_base_url)).
 Vite builds the value into the page, so it is never a secret.
+
+**Security headers (T-077):** `npm run build` also writes `dist/_headers` for
+Cloudflare Pages: a Content-Security-Policy whose `connect-src` is the origin of
+`VITE_API_BASE_URL`, plus HSTS, `nosniff`, `no-referrer`, and no framing
+([ARCHITECTURE §7.4](ARCHITECTURE.md#74-llm-security-prompt-injection-and-output-handling),
+[D-048](DECISIONS.md#d-048-security-headers-generated-from-the-api-address)). The
+build stops if the address isn't `https` (plain `http` is allowed only for
+`localhost` and `127.0.0.1`). For production, set the API's `https` address when
+building, for example
+`VITE_API_BASE_URL=https://<api-host> npm run build`. `npm run preview` serves the
+build with the same headers, so a CSP problem shows up in the browser console
+before deployment; `npm run dev` has no CSP because Vite's dev server injects
+inline scripts. The page must never need inline scripts or styles, images from
+other sites, or other connections (RULES §6).
 
 ## 5. Default Local Addresses
 

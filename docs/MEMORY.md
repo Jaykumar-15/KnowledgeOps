@@ -25,15 +25,19 @@ starting a new session.
 | **Milestone** | M6: Production Deployment 🟡 in progress (planned 2026-12-02, T-072). M5 ⏸ on hold (D-044). M4 ✅ complete (2026-12-02; groundedness 95% after T-071) |
 | **Phase** | M0, M1, M2, M3, and M4 complete; the MVP is ready for demonstration |
 | **Application code** | Ingestion pipeline complete (`backend/app/`): crawler, cleaner, PII check, chunker, Gemini embedding provider, ChromaDB vector store provider, ingest command (T-032). API skeleton with health check (T-034); `POST /api/chat` input checks with a fake service (T-035); Gemini chat provider (T-036); prompt builder and citation checker (T-037); RAG service (T-038); relevance measurement command and the first evaluation set (T-039); `POST /api/chat` connected to the RAG service (T-040); rate limiting (T-041); metadata-only logging and canary test (T-042); evaluation command and M2 exit check (T-043); chat model switched to `gemini-3.5-flash-lite` (T-047); evaluation pacing (T-045); API rate limit 9 a minute (T-046). Chat UI (`frontend/src/`): API client (T-049), answer renderer (T-050, inline code T-063), cards and input (T-051), chat page (T-052), message times (T-054) |
-| **Uncommitted work** | T-076 on branch `chore/m6-backend-image`: API container image. T-075 merged (PR #50) |
-| **Next step** | Owner reviews and commits T-076; then T-077 (frontend build and security headers) |
+| **Uncommitted work** | T-077 on branch `feat/m6-security-headers`: frontend security headers. T-076 merged (PR #51) |
+| **Next step** | Owner reviews and commits T-077; then T-078 (deployment runbook) |
 | **Blocking M4** | Nothing |
 
 ## Progress Log
 
 ### 2026-12-03
 
-- **T-076 done (awaiting commit):** the API image is built locally with
+- **T-077 done (awaiting commit):** `npm run build` writes Cloudflare's
+  `_headers` with a strict CSP from `VITE_API_BASE_URL` (D-048). Watch: `npm run dev`
+  has no CSP, so check with `npm run preview`; headless Chrome's `--enable-logging`
+  did not show CSP errors, the DevTools protocol did.
+- **T-076 done:** the API image is built locally with
   Colima (DEVELOPMENT §3.1, D-047) and carries the vector store. Watch: at 0.1 CPU
   the server took about 30–64 s to start (imports), not the 1.6 s measured
   without a limit; T-079 measures Koyeb's real wake-up against the 45 s frontend

@@ -1258,3 +1258,32 @@ to the new chat model; its thinking facts are in
   (D-045 assumed a few seconds): if Koyeb's 0.1 vCPU behaves the same, the first
   question after an hour of no traffic could reach the frontend's 45 s timeout.
   T-079 measures it on Koyeb.
+
+## D-048: Security headers generated from the API address
+
+**Date:** 2026-12-03 · **Status:** Accepted (owner, T-077)
+
+- **Context:** the frontend is a static site on Cloudflare Pages (D-045), which
+  takes response headers from a `_headers` file in the build output. The CSP's
+  `connect-src` must name the API's address, which is only known per deployment
+  and is already built into the page as `VITE_API_BASE_URL` (D-031). Cloudflare's
+  Pages docs (checked 2026-12-03) now say "For new static sites and full-stack
+  applications, start with Cloudflare Workers"; Pages is not deprecated.
+- **Decision:** `frontend/securityHeaders.ts` builds the headers from
+  `VITE_API_BASE_URL`, and a small Vite plugin writes them to `dist/_headers` at
+  build time; `npm run preview` serves the same headers. The build stops when the
+  address isn't `https` (except `localhost` and `127.0.0.1`). The policy allows no
+  inline scripts or styles (the build has none) and no outside images or fonts.
+  The frontend stays on **Cloudflare Pages**: it builds from GitHub, `_headers`
+  works the same, and there is no Worker code to maintain.
+- **Alternatives:** a hand-written `public/_headers` with the address filled in at
+  deploy time (it could drift from the address the page calls); a `<meta>` CSP
+  (can't set `frame-ancestors` or the other headers); Cloudflare Workers static
+  assets (Cloudflare's current advice for new sites, but needs a Worker setup;
+  `_headers` would carry over if the project moves).
+- **Consequences:** no new dependency. Any future inline script or style, outside
+  image, font, or analytics would be blocked by the browser until the policy is
+  changed on purpose. `npm run dev` has no CSP, so a CSP problem only shows with
+  `npm run preview` or on the live site; T-079 checks the live headers. Cloudflare's
+  docs don't say whether `pages.dev` redirects plain HTTP: HSTS covers repeat
+  visits, browsers force HTTPS for the whole `.dev` domain, and T-079 checks it.
