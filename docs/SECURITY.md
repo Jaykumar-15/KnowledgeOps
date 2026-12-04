@@ -3,7 +3,7 @@
 | | |
 |---|---|
 | **Status** | Draft v0.1 (Phase 4, T-012) |
-| **Last updated** | 2026-12-02 |
+| **Last updated** | 2026-12-03 |
 | **Related docs** | [ARCHITECTURE.md](ARCHITECTURE.md) · [RULES.md](RULES.md) · [DESIGN.md](DESIGN.md) · [DATA_SOURCES.md](DATA_SOURCES.md) |
 
 This document owns the **security procedures**: what to do, step by step. The security
@@ -77,6 +77,10 @@ project.
 - Before each milestone review, run a dependency vulnerability check: `npm audit` in
   `frontend/` and `uv audit` in `backend/` (built into uv, nothing to install). Fix
   what can be fixed; record anything accepted in §7 and DECISIONS.
+- **API image (T-076, D-047):** base images are pinned by digest; the image holds
+  only the locked runtime dependencies, the backend code, and the public vector
+  store, runs as a non-root user, and contains no `.env` or secrets (checked
+  2026-12-03). Rebuild it after dependency updates so fixes reach production.
 - **Never run ChromaDB as a server** (`chroma run`, `chromadb.HttpClient`) while the
   2026 ChromaDB server advisories have no fixed release
   ([D-041](DECISIONS.md#d-041-chromadb-advisories-accepted-for-embedded-use)). The

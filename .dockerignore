@@ -1,0 +1,12 @@
+# Allow-list for the API image (backend/Dockerfile, T-076): everything is left out
+# except what the server needs, so .env, data/, tests, and the frontend never get in.
+*
+!backend/app
+!backend/pyproject.toml
+!backend/uv.lock
+!backend/.python-version
+!chroma_db
+
+# Never copy caches, even from allowed folders.
+**/__pycache__
+**/*.pyc
