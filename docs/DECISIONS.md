@@ -3,7 +3,7 @@
 | | |
 |---|---|
 | **Status** | Living document (created in Phase 4, T-007) |
-| **Last updated** | 2026-12-03 |
+| **Last updated** | 2026-12-04 |
 | **Related docs** | [ARCHITECTURE.md](ARCHITECTURE.md) · [PRD.md](PRD.md) · [RULES.md](RULES.md) · [TASKS.md](TASKS.md) |
 
 The project's decision log. Each entry records **why** a significant or hard-to-reverse
@@ -1248,7 +1248,8 @@ to the new chat model; its thinking facts are in
   user, one uvicorn worker on `$PORT`. It is built for **`linux/amd64`**, the usual
   cloud architecture; T-079 confirms it runs on Koyeb. A root `.dockerignore`
   allow-list keeps `.env` and source data out. Where the image is pushed (a
-  registry) is decided in the runbook (T-078).
+  registry) is decided in the runbook (T-078,
+  [D-049](#d-049-api-image-registry-github-container-registry-private)).
 - **Alternatives:** Koyeb's Git builder (can't include the store); building the
   store when the container starts (embedding calls at every wake-up); Docker
   Desktop or OrbStack (licence terms, closed source).
@@ -1287,3 +1288,28 @@ to the new chat model; its thinking facts are in
   `npm run preview` or on the live site; T-079 checks the live headers. Cloudflare's
   docs don't say whether `pages.dev` redirects plain HTTP: HSTS covers repeat
   visits, browsers force HTTPS for the whole `.dev` domain, and T-079 checks it.
+
+## D-049: API image registry: GitHub Container Registry, private
+
+**Date:** 2026-12-04 · **Status:** Accepted (owner, T-078)
+
+- **Context:** Koyeb pulls the API image (D-047) from a container registry. The
+  image holds the vector store, so anyone who can pull it can read the indexed
+  content; it is all public (R3), but the store stays out of public places like
+  git (R4). Official pages checked 2026-12-04:
+  [GitHub Container registry](https://docs.github.com/en/packages/working-with-a-github-packages-registry/working-with-the-container-registry),
+  [GitHub Packages billing](https://docs.github.com/en/billing/managing-billing-for-your-products/managing-billing-for-github-packages/about-billing-for-github-packages),
+  [Koyeb registry secrets](https://www.koyeb.com/docs/build-and-deploy/private-container-registry-secrets).
+- **Decision:** push the image to **GitHub Container Registry** (`ghcr.io`) as a
+  **private** package, tagged with the commit hash. The owner pushes with a classic
+  token limited to `write:packages` (GHCR accepts only classic tokens) and logs out
+  afterwards; Koyeb pulls with a second token limited to `read:packages`, stored as
+  a Koyeb registry secret. Steps are in [DEPLOYMENT.md](DEPLOYMENT.md).
+- **Alternatives:** Docker Hub (another account, one free private repository); a
+  public GHCR image (no pull token, but anyone could download the store); Koyeb's
+  Git builder (can't include the store, D-047).
+- **Consequences:** GitHub says Container registry storage and transfer are
+  currently free, with at least a month's notice before that changes; without a
+  payment method, use over a quota is blocked, not charged (R12). Two tokens to
+  manage: Koyeb stops pulling when the read token expires, so it is rotated before
+  then (DEPLOYMENT §6). Old tags are kept for rollback (DEPLOYMENT §5).

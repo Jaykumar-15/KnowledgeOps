@@ -54,6 +54,7 @@ Each topic has one owning document, so information isn't duplicated.
 | [docs/DATA_SOURCES.md](docs/DATA_SOURCES.md) | Source register: approvals and usage permissions | ✅ Created (Phase 4) |
 | [docs/DEVELOPMENT.md](docs/DEVELOPMENT.md) | Local setup and commands | ✅ Created (Phase 4) |
 | [docs/SECURITY.md](docs/SECURITY.md) | Security procedures (design stays in ARCHITECTURE.md) | ✅ Created (Phase 4) |
+| [docs/DEPLOYMENT.md](docs/DEPLOYMENT.md) | Deployment runbook: first deployment, updates, rollback, key rotation, taking the site down | ✅ Created (M6) |
 
 ## Project Structure
 

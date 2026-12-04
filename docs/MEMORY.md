@@ -3,7 +3,7 @@
 | | |
 |---|---|
 | **Status** | Living document |
-| **Last updated** | 2026-12-03 |
+| **Last updated** | 2026-12-04 |
 | **Related docs** | [TASKS.md](TASKS.md) · [ROADMAP.md](ROADMAP.md) · [RULES.md](RULES.md) |
 
 Shared, version-controlled memory of **ongoing project progress**: where things stand,
@@ -25,11 +25,21 @@ starting a new session.
 | **Milestone** | M6: Production Deployment 🟡 in progress (planned 2026-12-02, T-072). M5 ⏸ on hold (D-044). M4 ✅ complete (2026-12-02; groundedness 95% after T-071) |
 | **Phase** | M0, M1, M2, M3, and M4 complete; the MVP is ready for demonstration |
 | **Application code** | Ingestion pipeline complete (`backend/app/`): crawler, cleaner, PII check, chunker, Gemini embedding provider, ChromaDB vector store provider, ingest command (T-032). API skeleton with health check (T-034); `POST /api/chat` input checks with a fake service (T-035); Gemini chat provider (T-036); prompt builder and citation checker (T-037); RAG service (T-038); relevance measurement command and the first evaluation set (T-039); `POST /api/chat` connected to the RAG service (T-040); rate limiting (T-041); metadata-only logging and canary test (T-042); evaluation command and M2 exit check (T-043); chat model switched to `gemini-3.5-flash-lite` (T-047); evaluation pacing (T-045); API rate limit 9 a minute (T-046). Chat UI (`frontend/src/`): API client (T-049), answer renderer (T-050, inline code T-063), cards and input (T-051), chat page (T-052), message times (T-054) |
-| **Uncommitted work** | T-077 committed on `feat/m6-security-headers` (`bd4dcb3`, not pushed). T-080 on `test/eval-gpa-scale`, built on that commit: merge T-077 first. T-076 merged (PR #51) |
-| **Next step** | Owner pushes T-077 and opens its PR, then reviews and commits T-080; then T-078 (deployment runbook) |
+| **Uncommitted work** | T-078 on `docs/m6-runbook` (not committed). T-076, T-077, and T-080 merged (PRs #51, #52) |
+| **Next step** | Owner reviews and commits T-078; then T-079 (first deployment by following [DEPLOYMENT.md](DEPLOYMENT.md), smoke test, cold start) |
 | **Blocking M4** | Nothing |
 
 ## Progress Log
+
+### 2026-12-04
+
+- **T-078 done (awaiting commit):** deployment runbook in
+  [DEPLOYMENT.md](DEPLOYMENT.md); the API image goes to a private GitHub Container
+  Registry package (D-049). Watch: the API must exist before the frontend is built
+  (its address is in the page and CSP), and CORS is set after the frontend exists;
+  Koyeb's default health-check grace period (5 s) is far below the measured 30–64 s
+  start at 0.1 CPU, so the runbook uses 120 s. Koyeb doesn't redeploy when the
+  image changes, and its docs show no rollback button: keep old tags.
 
 ### 2026-12-03
 

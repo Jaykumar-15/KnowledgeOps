@@ -3,7 +3,7 @@
 | | |
 |---|---|
 | **Status** | v0.2 (commands confirmed in Phase 5, T-020) |
-| **Last updated** | 2026-12-03 |
+| **Last updated** | 2026-12-04 |
 | **Related docs** | [RULES.md](RULES.md) · [SECURITY.md](SECURITY.md) · [TEST_PLAN.md](TEST_PLAN.md) · [ARCHITECTURE.md](ARCHITECTURE.md) |
 
 How to set up and run KnowledgeOps on a development machine.
@@ -126,6 +126,7 @@ $BUILDX build --platform linux/amd64 --load -f backend/Dockerfile \
   with `--cpus 0.1` (native arm64) and about **64 s** (amd64 under Rosetta). The
   time is Python imports (FastAPI, ChromaDB, google-genai: about 0.8 s of CPU)
   stretched by the 0.1 CPU limit. Koyeb's real start time is measured in T-079.
+- **Pushing and deploying** the image: [DEPLOYMENT.md](DEPLOYMENT.md) (§3.2).
 
 ## 4. Frontend
 
