@@ -1,8 +1,8 @@
 # KnowledgeOps
 AI-powered university knowledge assistant built with Python, Gemini, RAG, ChromaDB, FastAPI, and React.
 
-> **Status:** 🚧 Foundation (M0) complete: documentation and project skeleton are ready.
-> There is no application logic yet. See the [Roadmap](docs/ROADMAP.md).
+> **Status:** MVP complete (M1 to M4) and ready for demonstration. Production
+> deployment (M6) is in progress. See the [Roadmap](docs/ROADMAP.md).
 
 ## What It Does
 
@@ -94,14 +94,32 @@ cd ..
 # 4. Frontend
 cd frontend
 npm ci
-npm run dev        # http://localhost:5173
+cd ..
 ```
 
-The API server (`uv run uvicorn app.main:app --reload --port 8000`, from `backend/`)
-serves the health check (`/api/health`) and the chat endpoint (`POST /api/chat`,
-see [docs/API_SPEC.md](docs/API_SPEC.md)). With both running, open
-`http://localhost:5173` to use the chat page
-([DEVELOPMENT §5](docs/DEVELOPMENT.md#5-default-local-addresses)).
+Then ingest the sources once, so the assistant has documents to answer from:
+[DEVELOPMENT §6](docs/DEVELOPMENT.md#6-ingestion-planned-available-from-m1).
+
+## Run the Project
+
+After the setup above, use two terminals, both starting from the repository root.
+
+**Terminal 1: backend**
+
+```bash
+cd backend
+uv run uvicorn app.main:app --reload --port 8000
+```
+
+**Terminal 2: frontend**
+
+```bash
+cd frontend
+npm run dev
+```
+
+Open `http://localhost:5173`. Press `Ctrl + C` in each terminal to stop.
+API details: [docs/API_SPEC.md](docs/API_SPEC.md).
 
 ## Demonstration
 
