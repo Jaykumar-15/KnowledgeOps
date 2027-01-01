@@ -53,6 +53,7 @@ from app.services.chat import (
 )
 from app.services.citations import not_found, process_answer
 from app.services.prompt import SYSTEM_INSTRUCTION, ContextChunk, build_prompt
+from app.services.source_wording import source_wording
 from app.services.stores import open_store
 
 ANSWER_TIME_LIMIT = 30.0  # seconds per question (API_SPEC §4, D-024)
@@ -98,10 +99,14 @@ def retrieval_queries(question: str, history: Sequence[Turn]) -> list[str]:
     """Texts to search for (DESIGN §4, T-070): the question on its own, plus the
     follow-up combination when there are earlier user questions. The question
     alone keeps a topic switch from being pulled back to the earlier topic; the
-    combination finds what a reference such as "it" points to."""
+    combination finds what a reference such as "it" points to. A question that
+    matches a wording rule is also searched in the sources' words (T-083), before
+    the combination so that it gets its share of the top-k."""
     alone = question.strip()
+    wording = source_wording(alone)
     combined = retrieval_query(question, history)
-    return [alone] if combined == alone else [alone, combined]
+    queries = [alone, wording, combined] if wording else [alone, combined]
+    return list(dict.fromkeys(queries))
 
 
 def merge_hits(hit_lists: Sequence[Sequence[SearchHit]], top_k: int) -> list[SearchHit]:

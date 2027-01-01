@@ -26,6 +26,7 @@ from app.services.rag import (
     retrieval_queries,
     retrieval_query,
 )
+from app.services.source_wording import ADD_COURSE_PHRASE
 
 CANARY = "CANARY-7Q3"
 VECTOR = [0.1, 0.2, 0.3]
@@ -174,6 +175,17 @@ def test_without_earlier_questions_one_search_is_enough() -> None:
     service, embedder, store, _, _ = make()
     service.answer("Q?", [])
     assert len(embedder.calls) == 1 and len(store.calls) == 1
+
+
+def test_course_enrollment_is_also_searched_in_the_sources_wording() -> None:
+    question = "how can i enroll in course"
+    assert retrieval_queries(question, []) == [question, ADD_COURSE_PHRASE]
+    assert retrieval_queries(question, [user("hi")]) == [
+        question,
+        ADD_COURSE_PHRASE,
+        f"{question}\nhi",
+    ]
+    assert retrieval_queries(ADD_COURSE_PHRASE, []) == [ADD_COURSE_PHRASE]
 
 
 def test_merge_takes_turns_and_keeps_each_chunk_once() -> None:

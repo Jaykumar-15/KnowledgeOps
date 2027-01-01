@@ -3,7 +3,7 @@
 | | |
 |---|---|
 | **Status** | Living document (created in Phase 4, T-007) |
-| **Last updated** | 2026-12-04 |
+| **Last updated** | 2027-01-01 |
 | **Related docs** | [ARCHITECTURE.md](ARCHITECTURE.md) · [PRD.md](PRD.md) · [RULES.md](RULES.md) · [TASKS.md](TASKS.md) |
 
 The project's decision log. Each entry records **why** a significant or hard-to-reverse
@@ -1313,3 +1313,24 @@ to the new chat model; its thinking facts are in
   payment method, use over a quota is blocked, not charged (R12). Two tokens to
   manage: Koyeb stops pulling when the read token expires, so it is rotated before
   then (DEPLOYMENT §6). Old tags are kept for rollback (DEPLOYMENT §5).
+
+## D-050: Extra search in the sources' wording
+
+**Date:** 2027-01-01 · **Status:** Accepted (owner, T-083)
+
+- **Context:** "how can i enroll in course" was answered `not_found` (owner's
+  browser test). The articles that help (kb-1477, kb-305, kb-3746) scored
+  0.635–0.642, under the 0.65 threshold (D-025), at chunk ranks 16–28. "How do I
+  add a course to my schedule?" finds kb-1477 (0.713) and kb-305 (0.689) at ranks
+  1–2. An earlier "hi" lowers the ranks but is not the cause.
+- **Decision:** a small list of wording rules in code. A matching question is also
+  searched with a fixed phrase in the sources' words, merged by turns as in D-037.
+  The first and only rule is enrolling in a course → adding a course.
+- **Alternatives:** a higher top-k (no effect: the articles stay under the
+  threshold); a lower threshold (lets in loosely related chunks for every
+  question); keyword search (kb-1477 and kb-305 never say "enroll"); a Gemini call
+  to rewrite the question (cost, latency, and attack surface, D-037).
+- **Consequences:** one extra query embedding for matching questions only; all
+  others are searched as before. Rules cover only the wordings listed, so each new
+  one needs a measured miss and an evaluation question. kb-3746 (Student Portal)
+  still isn't found for this question.

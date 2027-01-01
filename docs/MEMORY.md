@@ -3,7 +3,7 @@
 | | |
 |---|---|
 | **Status** | Living document |
-| **Last updated** | 2026-12-31 |
+| **Last updated** | 2027-01-01 |
 | **Related docs** | [TASKS.md](TASKS.md) · [ROADMAP.md](ROADMAP.md) · [RULES.md](RULES.md) |
 
 Shared, version-controlled memory of **ongoing project progress**: where things stand,
@@ -25,11 +25,22 @@ starting a new session.
 | **Milestone** | M6: Production Deployment 🟡 in progress (planned 2026-12-02, T-072). M5 ⏸ on hold (D-044). M4 ✅ complete (2026-12-02; groundedness 95% after T-071) |
 | **Phase** | M0, M1, M2, M3, and M4 complete; the MVP is ready for demonstration |
 | **Application code** | Ingestion pipeline complete (`backend/app/`): crawler, cleaner, PII check, chunker, Gemini embedding provider, ChromaDB vector store provider, ingest command (T-032). API skeleton with health check (T-034); `POST /api/chat` input checks with a fake service (T-035); Gemini chat provider (T-036); prompt builder and citation checker (T-037); RAG service (T-038); relevance measurement command and the first evaluation set (T-039); `POST /api/chat` connected to the RAG service (T-040); rate limiting (T-041); metadata-only logging and canary test (T-042); evaluation command and M2 exit check (T-043); chat model switched to `gemini-3.5-flash-lite` (T-047); evaluation pacing (T-045); API rate limit 9 a minute (T-046). Chat UI (`frontend/src/`): API client (T-049), answer renderer (T-050, inline code T-063), cards and input (T-051), chat page (T-052), message times (T-054) |
-| **Uncommitted work** | None. T-082 and the T-079/T-081 status updates are committed on `docs/m6-first-deploy` (not merged). T-076 to T-078 and T-080 merged (PRs #51–#53) |
+| **Uncommitted work** | None. T-083 is committed on `fix/enroll-search-wording` (not merged). T-082 and the T-079/T-081 status updates merged (PR #54) |
 | **Next step** | T-081: re-check free API hosts (Koyeb Free closed to new accounts without a card). T-079 is blocked until then |
 | **Blocking M4** | Nothing |
 
 ## Progress Log
+
+### 2027-01-01
+
+- **T-083 done:** questions about enrolling in a course are also searched as "add a
+  course", the articles' wording (D-050); evaluation 60/60 as expected. Lesson: a
+  `not_found` after 1–2 s means Gemini was called with the wrong articles; the
+  server's log line lists them in `doc_ids`. Measure ranks and scores before
+  raising top-k: the missed articles were under the threshold.
+- **Dependency audits (no task yet):** `uv audit` also reports 4 advisories in
+  `orjson` 3.13.0 (installed by `chromadb`, no fix released, not covered by D-041);
+  `npm audit` reports `minimatch` (moderate, lint tools only, fix available).
 
 ### 2026-12-31
 
