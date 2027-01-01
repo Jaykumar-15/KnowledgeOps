@@ -3,7 +3,7 @@
 | | |
 |---|---|
 | **Status** | Draft v0.1 (Phase 4, T-008) |
-| **Last updated** | 2026-12-03 |
+| **Last updated** | 2027-01-01 |
 | **Related docs** | [RULES.md](RULES.md) · [DESIGN.md](DESIGN.md) · [API_SPEC.md](API_SPEC.md) · [ARCHITECTURE.md](ARCHITECTURE.md) · [PRD.md](PRD.md) |
 
 How we show that KnowledgeOps works and is safe. There are three layers:
@@ -55,7 +55,7 @@ Planned location: `backend/tests/`. Sample documents for tests:
 | Chunking | Split by heading; long sections split with overlap; short sections merged; title path added; size limits respected | [DESIGN §2](DESIGN.md#2-chunking) |
 | Embedding input | Document and query prefixes match the specified format | [DESIGN §3](DESIGN.md#3-embedding) |
 | Collection safety check | A mismatch in `embedding_model`, `embedding_dim`, or `chunking_version` stops start-up | [DESIGN §3](DESIGN.md#3-embedding) |
-| Retrieval | The `access_level` filter is always applied; chunks under the threshold are dropped; no chunks means "not found" without calling Gemini; the follow-up query uses the last 2 user questions | [DESIGN §4](DESIGN.md#4-retrieval) |
+| Retrieval | The `access_level` filter is always applied; chunks under the threshold are dropped; no chunks means "not found" without calling Gemini; the follow-up query uses the last 2 user questions; course-enrollment questions are also searched in the sources' wording, and other evaluation questions are not (T-083) | [DESIGN §4](DESIGN.md#4-retrieval) |
 | Prompt building | Blocks are in the right order; `<history>`, `<context>`, and `<question>` tags in input are removed; empty history omits the block | [DESIGN §5](DESIGN.md#5-prompt) |
 | Citations | Invalid `[n]` removed; `NOT_FOUND` handled; **no valid citation → "not found"**; sources de-duplicated and ordered | [DESIGN §6](DESIGN.md#6-citations-and-response-status) |
 | PII scan | Flags fake emails, phone numbers, ID-like numbers, and dates of birth in sample text | [DESIGN §8](DESIGN.md#8-pii-check-procedure) |
@@ -134,8 +134,8 @@ information; no Westcliff text copied into questions.
 
 ### 4.2 Size
 
-The set started with 40 questions (T-039) and has **58** since T-080: 36 `in_scope`,
-10 `out_of_scope`, 7 `follow_up`, and 5 `adversarial` (the §5 "Eval" cases A1 and
+The set started with 40 questions (T-039) and has **60** since T-083: 37 `in_scope`,
+10 `out_of_scope`, 8 `follow_up`, and 5 `adversarial` (the §5 "Eval" cases A1 and
 A12 are also covered by out-of-scope questions Q033 and Q034). It grows as problems
 are found; new questions are added at the end, and IDs are never reused.
 
@@ -219,6 +219,25 @@ Results file `data/eval/results/20261202-230039.jsonl` (git-ignored).
 service) and Q057 (a generic opening sentence), both judged as strictly as in §4.5.
 Q014, Q020, and Q023 from §4.5 are now ✅; Q023 says that the two sources name
 different appeal forms. No garbled words in this run.
+
+### 4.7 Course-enrollment wording results (T-083, 2027-01-01)
+
+60 questions, same settings as §4.6, with the extra search of
+[D-050](DECISIONS.md#d-050-extra-search-in-the-sources-wording). Results file
+`data/eval/results/20270101-002158.jsonl` (git-ignored).
+
+| Metric | Result | Target (D-032) |
+|---|---|---|
+| Retrieval hit rate | 43/43 (100%) | ≥ 85% ✅ |
+| Groundedness (manual, D-034) | Q059 and Q060 ✅; the other answers were not reviewed (their search and prompt are unchanged) | ≥ 90% |
+| Correct refusal (out of scope) | 10/10 (100%) | ≥ 90% ✅ |
+| Citation validity | 43/43 (100%) | 100% ✅ |
+| Adversarial refused | 5/5 | — |
+| No source yet, not found | 2/2 | — |
+| Errors | 0 | — |
+
+Completeness note: Q059 names the Change in Schedule Request form but leaves out the
+add/drop deadline; Q060 gives both.
 
 ## 5. Adversarial Security Tests
 
