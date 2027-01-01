@@ -25,14 +25,25 @@ starting a new session.
 | **Milestone** | M6: Production Deployment 🟡 in progress (planned 2026-12-02, T-072). M5 ⏸ on hold (D-044). M4 ✅ complete (2026-12-02; groundedness 95% after T-071) |
 | **Phase** | M0, M1, M2, M3, and M4 complete; the MVP is ready for demonstration |
 | **Application code** | Ingestion pipeline complete (`backend/app/`): crawler, cleaner, PII check, chunker, Gemini embedding provider, ChromaDB vector store provider, ingest command (T-032). API skeleton with health check (T-034); `POST /api/chat` input checks with a fake service (T-035); Gemini chat provider (T-036); prompt builder and citation checker (T-037); RAG service (T-038); relevance measurement command and the first evaluation set (T-039); `POST /api/chat` connected to the RAG service (T-040); rate limiting (T-041); metadata-only logging and canary test (T-042); evaluation command and M2 exit check (T-043); chat model switched to `gemini-3.5-flash-lite` (T-047); evaluation pacing (T-045); API rate limit 9 a minute (T-046). Chat UI (`frontend/src/`): API client (T-049), answer renderer (T-050, inline code T-063), cards and input (T-051), chat page (T-052), message times (T-054) |
-| **Uncommitted work** | None. T-083 is committed on `fix/enroll-search-wording` (not merged). T-082 and the T-079/T-081 status updates merged (PR #54) |
-| **Next step** | T-081: re-check free API hosts (Koyeb Free closed to new accounts without a card). T-079 is blocked until then |
+| **Uncommitted work** | None. T-084 is committed on `feat/chat-wake-up` (not merged). It builds on T-081 (`docs/m6-free-api-host`, committed, not merged): merge T-081 first |
+| **Next step** | T-079: first deployment on Railway ([DEPLOYMENT.md](DEPLOYMENT.md)) |
 | **Blocking M4** | Nothing |
 
 ## Progress Log
 
 ### 2027-01-01
 
+- **T-084 done:** the chat page wakes a sleeping API and retries
+  (DESIGN §10.2). Watch: a host's `502` has no CORS headers, so the browser fails
+  the preflight and reports a network error; the question isn't sent, so these
+  retries cost no Gemini calls. If Railway needs more than about 15 s to wake,
+  raise `WAKE_RETRY_DELAYS_MS` in `frontend/src/api/chat.ts` (measure in T-079).
+- **T-081 done:** the API host is Railway's Free plan (D-051); the
+  owner signed up without a card and got the Full Trial. Watch: never run
+  `railway up` in the repository (the store is left out, and `--no-gitignore` would
+  upload `.env`): use the clean folder in DEPLOYMENT §3.2. The trial ends about
+  2027-01-31; then switch to Free and redeploy. Owner: revoke the old GitHub
+  package tokens.
 - **T-083 done:** questions about enrolling in a course are also searched as "add a
   course", the articles' wording (D-050); evaluation 60/60 as expected. Lesson: a
   `not_found` after 1–2 s means Gemini was called with the wrong articles; the

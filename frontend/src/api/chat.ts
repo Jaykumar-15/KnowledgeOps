@@ -54,6 +54,11 @@ export const MAX_HISTORY_CHARS = 6000;
 
 export const DEFAULT_API_BASE_URL = "http://localhost:8000";
 export const REQUEST_TIMEOUT_MS = 45_000; // server limit is 30 s (API_SPEC §4)
+/**
+ * Waits before each retry while the hosted API wakes up (T-084, D-051). All attempts
+ * share REQUEST_TIMEOUT_MS.
+ */
+export const WAKE_RETRY_DELAYS_MS: readonly number[] = [1_000, 2_000, 4_000, 8_000];
 const DEFAULT_RETRY_AFTER_SECONDS = 10;
 const MAX_RETRY_AFTER_SECONDS = 300;
 
@@ -153,6 +158,33 @@ function errorFromBody(body: unknown): {
   return { code: "unexpected_error", requestId: null };
 }
 
+/**
+ * True when the host answered instead of the API: a sleeping API gives a `502` (or
+ * `503`) that is not in the API's error format. The API's own errors always are.
+ */
+function isHostError(status: number, body: unknown): boolean {
+  return (
+    (status === 502 || status === 503) && !(isRecord(body) && isRecord(body.error))
+  );
+}
+
+/** Waits `ms`, or less if the signal aborts first. */
+function pause(ms: number, signal: AbortSignal): Promise<void> {
+  return new Promise((resolve) => {
+    if (signal.aborted) {
+      resolve();
+      return;
+    }
+    const done = () => {
+      clearTimeout(timer);
+      signal.removeEventListener("abort", done);
+      resolve();
+    };
+    const timer = setTimeout(done, ms);
+    signal.addEventListener("abort", done);
+  });
+}
+
 async function readJson(response: Response): Promise<unknown> {
   try {
     return (await response.json()) as unknown;
@@ -173,6 +205,8 @@ export interface SendChatOptions {
   baseUrl?: string;
   fetchFn?: typeof fetch;
   timeoutMs?: number;
+  /** Called once, before the first retry: the API seems to be waking up. */
+  onWaking?: () => void;
 }
 
 function configuredBaseUrl(): string {
@@ -182,13 +216,35 @@ function configuredBaseUrl(): string {
     : DEFAULT_API_BASE_URL;
 }
 
-/** Sends one question with the trimmed history to `POST /api/chat`. */
+function apiBaseUrl(baseUrl: string | undefined): string {
+  return (baseUrl ?? configuredBaseUrl()).replace(/\/+$/, "");
+}
+
+/**
+ * Wakes a sleeping API when the page opens, so the first question is faster (T-084).
+ * The result doesn't matter: a question retries on its own.
+ */
+export async function wakeApi(
+  options: Pick<SendChatOptions, "baseUrl" | "fetchFn"> = {},
+): Promise<void> {
+  const fetchFn = options.fetchFn ?? fetch;
+  try {
+    await fetchFn(`${apiBaseUrl(options.baseUrl)}/api/health`, { cache: "no-store" });
+  } catch {
+    // Still waking up, or offline.
+  }
+}
+
+/**
+ * Sends one question with the trimmed history to `POST /api/chat`. Retries only when
+ * the API could not be reached (see WAKE_RETRY_DELAYS_MS), never on its own errors.
+ */
 export async function sendChat(
   question: string,
   history: readonly HistoryTurn[],
   options: SendChatOptions = {},
 ): Promise<ChatResult> {
-  const baseUrl = (options.baseUrl ?? configuredBaseUrl()).replace(/\/+$/, "");
+  const url = `${apiBaseUrl(options.baseUrl)}/api/chat`;
   const fetchFn = options.fetchFn ?? fetch;
   const controller = new AbortController();
   const timer = setTimeout(() => {
@@ -200,23 +256,35 @@ export async function sendChat(
     history: trimHistory(history).map(({ role, content }) => ({ role, content })),
   };
 
-  // The time limit covers both the response headers and reading the body.
-  let response: Response;
+  // One time limit covers every attempt, the waits between them, and the bodies.
+  let response: Response | null;
   let data: unknown;
   try {
-    response = await fetchFn(`${baseUrl}/api/chat`, {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify(body),
-      signal: controller.signal,
-    });
-    data = await readJson(response);
-  } catch {
-    return failure(controller.signal.aborted ? "timeout" : "network_error");
+    for (let attempt = 0; ; attempt++) {
+      response = null;
+      try {
+        response = await fetchFn(url, {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify(body),
+          signal: controller.signal,
+        });
+        data = await readJson(response);
+      } catch {
+        // No answer. In a browser this includes a host's 502, which has no CORS headers.
+      }
+      const unreachable = response === null || isHostError(response.status, data);
+      const delay = WAKE_RETRY_DELAYS_MS[attempt];
+      if (!unreachable || delay === undefined || controller.signal.aborted) break;
+      if (attempt === 0) options.onWaking?.();
+      await pause(delay, controller.signal);
+      if (controller.signal.aborted) break;
+    }
   } finally {
     clearTimeout(timer);
   }
   if (controller.signal.aborted) return failure("timeout");
+  if (response === null) return failure("network_error");
 
   if (response.ok) {
     const parsed = parseChatResponse(data);

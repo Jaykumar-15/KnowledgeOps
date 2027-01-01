@@ -66,7 +66,16 @@ export default function App({ send = sendChat }: AppProps) {
     startedAt: number,
   ) {
     const started = conversation.current;
-    const result = await send(question, history);
+    const result = await send(question, history, {
+      onWaking: () => {
+        if (started !== conversation.current) return;
+        updateEntry(id, (entry) =>
+          entry.outcome.kind === "loading"
+            ? { ...entry, outcome: { ...entry.outcome, waking: true } }
+            : entry,
+        );
+      },
+    });
     if (started !== conversation.current) return;
     const at = Date.now();
 

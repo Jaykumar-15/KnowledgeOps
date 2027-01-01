@@ -1174,7 +1174,7 @@ to the new chat model; its thinking facts are in
 
 ## D-045: Hosting: Koyeb Free for the API, Cloudflare Pages for the frontend
 
-**Date:** 2026-12-03 · **Status:** Accepted (owner, T-073)
+**Date:** 2026-12-03 · **Status:** Accepted (owner, T-073) · **API host superseded by [D-051](#d-051-api-host-railway-free-uploaded-from-a-clean-folder)** (the frontend part stands)
 
 - **Context:** M6 needs free hosting (no billing, R12) for an API that measured about
   150 MB of memory and was ready 1.6 s after start, with an 8 MB vector store, and a
@@ -1234,7 +1234,7 @@ to the new chat model; its thinking facts are in
 
 ## D-047: API container image built locally
 
-**Date:** 2026-12-03 · **Status:** Accepted (owner, T-076)
+**Date:** 2026-12-03 · **Status:** Accepted (owner, T-076) · **Partly superseded by [D-051](#d-051-api-host-railway-free-uploaded-from-a-clean-folder)** (Railway builds the image)
 
 - **Context:** Koyeb (D-045) runs either a prebuilt image from a registry or an
   image it builds from the git repository. The vector store can't be in git (R4),
@@ -1291,7 +1291,7 @@ to the new chat model; its thinking facts are in
 
 ## D-049: API image registry: GitHub Container Registry, private
 
-**Date:** 2026-12-04 · **Status:** Accepted (owner, T-078)
+**Date:** 2026-12-04 · **Status:** Accepted (owner, T-078) · **Superseded by [D-051](#d-051-api-host-railway-free-uploaded-from-a-clean-folder)**
 
 - **Context:** Koyeb pulls the API image (D-047) from a container registry. The
   image holds the vector store, so anyone who can pull it can read the indexed
@@ -1334,3 +1334,41 @@ to the new chat model; its thinking facts are in
   others are searched as before. Rules cover only the wordings listed, so each new
   one needs a measured miss and an evaluation question. kb-3746 (Student Portal)
   still isn't found for this question.
+
+## D-051: API host: Railway Free, uploaded from a clean folder
+
+**Date:** 2027-01-01 · **Status:** Accepted (owner, T-081)
+
+- **Context:** Koyeb (D-045) stopped offering its free instance to new accounts
+  without a card, which breaks R12. Official pages checked 2027-01-01:
+  [Railway Free plan](https://docs.railway.com/pricing/free-plan) and
+  [its change on 2026-12-04](https://railway.com/changelog/2026-12-04-free-plan-5-dollars),
+  [Render free](https://render.com/docs/free),
+  [Northflank](https://northflank.com/pricing),
+  [Fly.io](https://fly.io/docs/about/free-trial/),
+  [Cloud Run](https://cloud.google.com/run/pricing),
+  [Hugging Face Spaces](https://huggingface.co/docs/hub/en/spaces-overview),
+  [Back4app](https://www.back4app.com/pricing/container-as-a-service),
+  [SnapDeploy](https://snapdeploy.dev/free-container-hosting).
+- **Decision:** the API runs on **Railway's Free plan**: no card, $5 of usage a month,
+  0.5 GB of memory, up to 1 vCPU; services stop, not bill, when the $5 is used. The
+  owner signed up without a card and got the Full Trial (2027-01-01). The owner
+  uploads a clean folder (committed files from `git archive` plus `chroma_db/`) with
+  `railway up`, and Railway builds `backend/Dockerfile`
+  ([DEPLOYMENT §3.2](DEPLOYMENT.md#32-prepare-the-deploy-folder)). The frontend stays
+  on Cloudflare Pages.
+- **Alternatives:** Render Free (the fallback: it can pull the private GHCR image, but
+  has 0.1 CPU and wakes in about a minute, over the 45 s frontend timeout; sources
+  disagree on whether it asks for a card); Northflank, Cloud Run, and Fly.io beyond a
+  7-day credit (card or billing); Hugging Face Docker Spaces (paid plan); Back4app
+  (256 MB); SnapDeploy (30-day trial). Pulling the private GHCR image on Railway needs
+  its Pro plan, and a public image would expose the store (R4).
+- **Consequences:** the vector store and code are uploaded to Railway; the content is
+  public (R3) and the service isn't shared. No registry or GitHub tokens are needed.
+  Measured locally at 1 CPU and 512 MB (amd64 under Rosetta): ready in about 2 s,
+  137 MiB idle. The service sleeps after 5–10 minutes, and Railway says the first
+  request afterwards may return `502`, so the chat page must wake it and retry
+  (T-084). Old images are kept for 24 hours, so rollback uses kept deploy folders. The
+  trial ends after 30 days or $5; the owner then switches to Free and redeploys.
+  Railway doesn't document how it fills `X-Forwarded-For`, so `TRUSTED_PROXY_HOPS`
+  stays 0 until T-079 measures it.

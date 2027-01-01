@@ -4,7 +4,7 @@
 |---|---|
 | **Product** | KnowledgeOps: AI-powered university knowledge assistant |
 | **Status** | Draft v0.2 (Phase 2: Core Documentation) |
-| **Last updated** | 2026-12-03 |
+| **Last updated** | 2027-01-01 |
 | **Related docs** | [ARCHITECTURE.md](ARCHITECTURE.md) · [ROADMAP.md](ROADMAP.md) |
 
 ---
@@ -231,9 +231,11 @@ them ([D-032](DECISIONS.md#d-032-prd-metric-targets-confirmed-as-final)).
 4. **Identity:** Which identity provider would be used for future sign-in (for example,
    Google Workspace or Microsoft 365 SSO)?
 5. **Hosting:** Where will the MVP be demonstrated or deployed (local only, or a
-   university or cloud environment)? **Resolved 2026-12-03:** the API on Koyeb's free
-   instance and the frontend on Cloudflare Pages
-   ([D-045](DECISIONS.md#d-045-hosting-koyeb-free-for-the-api-cloudflare-pages-for-the-frontend)).
+   university or cloud environment)? **Resolved 2026-12-03:** the frontend on
+   Cloudflare Pages
+   ([D-045](DECISIONS.md#d-045-hosting-koyeb-free-for-the-api-cloudflare-pages-for-the-frontend));
+   **2027-01-01:** the API on Railway's Free plan instead of Koyeb
+   ([D-051](DECISIONS.md#d-051-api-host-railway-free-uploaded-from-a-clean-folder)).
 6. **Logging:** The MVP does not log question content. Is logging it ever permitted
    (for example, for quality evaluation), and under what conditions and retention?
 7. **Branding:** May the UI use Westcliff University's name or branding?

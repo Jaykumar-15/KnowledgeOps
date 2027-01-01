@@ -359,6 +359,7 @@ A single page:
 |---|---|
 | Empty | "Ask a question about university services. Answers come only from approved university documentation." |
 | Loading | A "Searching the documentation…" indicator. Send is disabled. |
+| Waking up | "Starting the assistant. This can take a few seconds…" in place of the loading text, when the API can't be reached (T-084, [D-051](DECISIONS.md#d-051-api-host-railway-free-uploaded-from-a-clean-folder)). Opening the page already calls `GET /api/health` to wake a sleeping API. A question that gets a network error, or a `502`/`503` that isn't in the API's error format, is sent again after 1, 2, 4, and 8 seconds, all within the 45 s limit; then the Error state is shown. The API's own errors and timeouts are never retried automatically. |
 | Answered | Answer card with sources. |
 | Not found | The §9 message, styled differently from an answer, with a "Contact support" link only when `support_url` is set. |
 | Error | "Something went wrong. Please try again." with a **Retry** button on the newest entry, which resends the same question and history. No technical details. |

@@ -23,6 +23,7 @@ interface Call {
   question: string;
   history: readonly HistoryTurn[];
   resolve: (result: ChatResult) => void;
+  onWaking: (() => void) | undefined;
 }
 
 const NOT_FOUND_MESSAGE =
@@ -35,9 +36,9 @@ let send: ReturnType<typeof vi.fn<SendFn>>;
 beforeEach(() => {
   calls = [];
   send = vi.fn<SendFn>(
-    (question, history) =>
+    (question, history, options) =>
       new Promise<ChatResult>((resolve) => {
-        calls.push({ question, history, resolve });
+        calls.push({ question, history, resolve, onWaking: options?.onWaking });
       }),
   );
 });
@@ -110,13 +111,42 @@ test("the message list is a live region", () => {
 test("loading: shows the question and the indicator, clears the box, disables Send", () => {
   const { box, sendButton, log } = setup();
   ask(box, "  How do I reset my password?  ");
-  expect(send).toHaveBeenCalledWith("How do I reset my password?", []);
+  expect(send).toHaveBeenCalledWith(
+    "How do I reset my password?",
+    [],
+    expect.anything(),
+  );
   expect(within(log).getByText("How do I reset my password?")).toBeDefined();
   expect(within(log).getByText("Searching the documentation…")).toBeDefined();
   expect(box).toHaveProperty("value", "");
   fireEvent.change(box, { target: { value: "Next question" } });
   expect(sendButton).toHaveProperty("disabled", true);
   expect(screen.queryByText(/Ask a question about university services/)).toBeNull();
+});
+
+test("waking: says the assistant is starting, then shows the answer", async () => {
+  const { box, log } = setup();
+  ask(box, "First after a pause?");
+  act(() => {
+    calls[0]?.onWaking?.();
+  });
+  expect(within(log).getByText(/Starting the assistant/)).toBeDefined();
+  expect(within(log).queryByText("Searching the documentation…")).toBeNull();
+  await reply(0, answered("Ready [1]."));
+  expect(within(log).queryByText(/Starting the assistant/)).toBeNull();
+  expect(within(log).getByText(/Ready/)).toBeDefined();
+});
+
+test("waking: Retry still works when every attempt fails", async () => {
+  const { box, log } = setup();
+  ask(box, "Asleep?");
+  act(() => {
+    calls[0]?.onWaking?.();
+  });
+  await reply(0, failed("network_error"));
+  fireEvent.click(within(log).getByRole("button", { name: "Retry" }));
+  expect(calls[1]?.question).toBe("Asleep?");
+  expect(within(log).getByText("Searching the documentation…")).toBeDefined();
 });
 
 test("answered: shows the answer card with sources", async () => {

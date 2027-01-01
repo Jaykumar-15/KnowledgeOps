@@ -12,7 +12,8 @@ import NotFoundCard from "./NotFoundCard";
 
 /** Times are milliseconds since the epoch (`Date.now()`). */
 export type Outcome =
-  | { kind: "loading"; startedAt: number }
+  /** `waking`: the API could not be reached yet and the question is being retried. */
+  | { kind: "loading"; startedAt: number; waking?: boolean }
   | { kind: "response"; response: ChatResponse; at: number; durationMs: number }
   | { kind: "error"; at: number };
 
@@ -53,7 +54,9 @@ function OutcomeView({
     case "loading":
       return (
         <p className="text-gray-700 italic">
-          Searching the documentation…
+          {outcome.waking
+            ? "Starting the assistant. This can take a few seconds…"
+            : "Searching the documentation…"}
           <ElapsedSeconds since={outcome.startedAt} />
         </p>
       );

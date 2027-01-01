@@ -3,7 +3,7 @@
 | | |
 |---|---|
 | **Status** | Draft v0.2 (v0.1 Phase 4, T-009; validation details T-035) |
-| **Last updated** | 2026-12-03 |
+| **Last updated** | 2027-01-01 |
 | **Related docs** | [ARCHITECTURE.md](ARCHITECTURE.md) · [DESIGN.md](DESIGN.md) · [RULES.md](RULES.md) |
 
 The contract between the frontend (React) and the backend (FastAPI). The backend's
@@ -29,7 +29,8 @@ A change to the API updates this document in the same change
 ## 2. `GET /api/health`
 
 Checks that the server is running. It does **not** call Gemini (no cost) and reveals no
-configuration.
+configuration. The chat page calls it once when it opens, to wake a sleeping host
+([DESIGN §10.2](DESIGN.md#102-states), T-084).
 
 **Response `200`:**
 
@@ -146,6 +147,10 @@ All errors, on every endpoint, use one format:
 | 503 | `service_busy` | The shared limit for all clients is reached (§5, T-075), or Gemini's free-tier quota is used up for now (HTTP 429 after retries, [D-024](DECISIONS.md#d-024-chat-generation-thinking-level-low-2048-output-tokens-30-s-budget)); includes a `Retry-After` header in seconds |
 | 504 | `upstream_timeout` | Gemini did not respond within 30 seconds |
 
+A `502` or `503` **without** this error format comes from the host, not the API (for
+example while it wakes up), and usually has no CORS headers, so a browser reports a
+network error. Clients may retry it; the chat page does ([DESIGN §10.2](DESIGN.md#102-states)).
+
 **Validation reasons** (`details[].reason`): `missing`, `empty`, `too_long`,
 `invalid_type`, `invalid_role`, `too_many_turns`, `history_too_long`,
 `unexpected_field`.
@@ -170,7 +175,7 @@ All errors, on every endpoint, use one format:
 | Topic | Rule |
 |---|---|
 | Limit | **9 requests per minute per client** on `POST /api/chat` (`CHAT_RATE_LIMIT_PER_MINUTE`), matching the chat budget ([D-029](DECISIONS.md#d-029-chat-model-gemini-35-flash-lite-budget-9-per-minute-400-per-day)). `GET /api/health` is not limited. |
-| Client | Identified by IP address, used only in memory for counting and never logged. Locally (`TRUSTED_PROXY_HOPS=0`) it is the direct connection's address. Behind proxies that append to `X-Forwarded-For` (`TRUSTED_PROXY_HOPS=1` on Koyeb, whose edge appends the address it saw as the last entry, D-045), it is that many entries from the **end** of the header (all copies combined); earlier entries come from the client and are never used. If the header is missing or too short, or the entry isn't an IP address, the direct connection's address is used, so such requests share one limit (T-074). |
+| Client | Identified by IP address, used only in memory for counting and never logged. Locally (`TRUSTED_PROXY_HOPS=0`) it is the direct connection's address. Behind proxies that append to `X-Forwarded-For` (for example `TRUSTED_PROXY_HOPS=1` when one proxy appends the address it saw as the last entry; `0` on Railway until T-079 measures its header, D-051), it is that many entries from the **end** of the header (all copies combined); earlier entries come from the client and are never used. If the header is missing or too short, or the entry isn't an IP address, the direct connection's address is used, so such requests share one limit (T-074). |
 | Storage | In memory only. Counts are never written to disk or logged, and reset when the server restarts. |
 | When exceeded | `429 rate_limited` with `Retry-After`. The frontend shows "Too many requests. Please wait a moment." |
 | What counts | Every `POST /api/chat` request that is accepted by the limiter, **including invalid ones** (`413`, `415`, `422`): the limit is checked before the body is read. Requests refused with `429` don't count, so a client that waits recovers. CORS preflight (`OPTIONS`) requests don't count. |
