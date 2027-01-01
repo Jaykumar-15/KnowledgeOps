@@ -1,4 +1,4 @@
-# KnowledgeOps API image for Koyeb (T-076, D-045, D-047). Build from the repo root:
+# KnowledgeOps API image for Railway (T-076, D-047, D-051). Build from the repo root:
 #   docker buildx build --platform linux/amd64 -f backend/Dockerfile -t knowledgeops-api .
 # The root .dockerignore lets in only the backend code, the lock files, and the
 # ingested vector store (chroma_db, git-ignored, R4): never .env, data/, or tests.
@@ -33,5 +33,5 @@ COPY backend/app ./app
 COPY --chown=app:app chroma_db /app/chroma_db
 USER app
 EXPOSE 8000
-# One worker: the rate limits are in memory (DEVELOPMENT §3, T-074). Koyeb sets PORT.
+# One worker: the rate limits are in memory (DEVELOPMENT §3, T-074). Railway sets PORT.
 CMD ["sh", "-c", "exec uvicorn app.main:app --host 0.0.0.0 --port \"${PORT:-8000}\" --workers 1 --no-proxy-headers"]

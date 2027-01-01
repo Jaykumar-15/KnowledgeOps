@@ -79,9 +79,10 @@ Run from the `backend/` folder.
 - **Production settings (T-074):** the server runs as
   `uv run uvicorn app.main:app --host 0.0.0.0 --port $PORT --workers 1 --no-proxy-headers`.
   Use exactly **one** worker: the rate limits are kept in memory per process. Set
-  `TRUSTED_PROXY_HOPS=1` behind Koyeb's edge and `CORS_ALLOWED_ORIGINS` to the
-  frontend's address only ([API_SPEC §5](API_SPEC.md#5-rate-limiting),
-  [D-045](DECISIONS.md#d-045-hosting-koyeb-free-for-the-api-cloudflare-pages-for-the-frontend)).
+  `CORS_ALLOWED_ORIGINS` to the frontend's address only, and leave
+  `TRUSTED_PROXY_HOPS` at 0 on Railway for now
+  ([API_SPEC §5](API_SPEC.md#5-rate-limiting),
+  [D-051](DECISIONS.md#d-051-api-host-railway-free-uploaded-from-a-clean-folder)).
   `--no-proxy-headers` stops uvicorn from rewriting the client address, so
   `TRUSTED_PROXY_HOPS` is the only rule. A setting with a bad value stops the server
   with one line naming the setting, never its value.
@@ -92,10 +93,11 @@ Run from the `backend/` folder.
 
 ### 3.1 API container image (T-076)
 
-The API runs on Koyeb from a container image built on this machine, because the
-vector store (`chroma_db/`, git-ignored, R4) is copied into the image and can't come
-from git ([D-047](DECISIONS.md#d-047-api-container-image-built-locally)). Run from
-the **repo root** after ingestion and after committing, so the tag names the code:
+The API runs on Railway, which builds this image from a clean folder uploaded from
+this machine: the vector store (`chroma_db/`, git-ignored, R4) can't come from git
+([D-051](DECISIONS.md#d-051-api-host-railway-free-uploaded-from-a-clean-folder)).
+Build it locally to check it before a deployment. Run from the **repo root** after
+ingestion and after committing, so the tag names the code:
 
 ```bash
 colima start --vm-type vz --vz-rosetta        # once per login
@@ -111,10 +113,10 @@ $BUILDX build --platform linux/amd64 --load -f backend/Dockerfile \
   secrets are inside; the host provides them as environment variables.
 - `docker-buildx` is called by its full path, so `~/.docker/config.json` doesn't
   need changing.
-- **Check it locally** with Koyeb Free's limits and a placeholder key (no Gemini
+- **Check it locally** with Railway Free's limits and a placeholder key (no Gemini
   call is made):
   ```bash
-  docker run --rm --platform linux/amd64 --memory 512m --cpus 0.1 -p 8001:8000 \
+  docker run --rm --platform linux/amd64 --memory 512m --cpus 1 -p 8001:8000 \
     -e GEMINI_API_KEY=placeholder -e RAG_MIN_RELEVANCE=0.65 knowledgeops-api:<tag>
   curl localhost:8001/api/health                # {"status":"ok"}
   ```
@@ -125,8 +127,9 @@ $BUILDX build --platform linux/amd64 --load -f backend/Dockerfile \
   memory when idle; ready in about 1–2 s without a CPU limit, but about **30 s**
   with `--cpus 0.1` (native arm64) and about **64 s** (amd64 under Rosetta). The
   time is Python imports (FastAPI, ChromaDB, google-genai: about 0.8 s of CPU)
-  stretched by the 0.1 CPU limit. Koyeb's real start time is measured in T-079.
-- **Pushing and deploying** the image: [DEPLOYMENT.md](DEPLOYMENT.md) (§3.2).
+  stretched by the 0.1 CPU limit. At `--cpus 1` (amd64 under Rosetta, 2027-01-01) it
+  was ready in about 2 s and used 137 MiB. Railway's real wake-up is measured in T-079.
+- **Deploying:** [DEPLOYMENT.md](DEPLOYMENT.md) (§3.2–§3.3).
 
 ## 4. Frontend
 
