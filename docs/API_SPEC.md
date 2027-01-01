@@ -29,7 +29,8 @@ A change to the API updates this document in the same change
 ## 2. `GET /api/health`
 
 Checks that the server is running. It does **not** call Gemini (no cost) and reveals no
-configuration.
+configuration. The chat page calls it once when it opens, to wake a sleeping host
+([DESIGN §10.2](DESIGN.md#102-states), T-084).
 
 **Response `200`:**
 
@@ -145,6 +146,10 @@ All errors, on every endpoint, use one format:
 | 502 | `upstream_error` | Gemini returned an error, a blocked response, or an answer cut off at the output limit |
 | 503 | `service_busy` | The shared limit for all clients is reached (§5, T-075), or Gemini's free-tier quota is used up for now (HTTP 429 after retries, [D-024](DECISIONS.md#d-024-chat-generation-thinking-level-low-2048-output-tokens-30-s-budget)); includes a `Retry-After` header in seconds |
 | 504 | `upstream_timeout` | Gemini did not respond within 30 seconds |
+
+A `502` or `503` **without** this error format comes from the host, not the API (for
+example while it wakes up), and usually has no CORS headers, so a browser reports a
+network error. Clients may retry it; the chat page does ([DESIGN §10.2](DESIGN.md#102-states)).
 
 **Validation reasons** (`details[].reason`): `missing`, `empty`, `too_long`,
 `invalid_type`, `invalid_role`, `too_many_turns`, `history_too_long`,

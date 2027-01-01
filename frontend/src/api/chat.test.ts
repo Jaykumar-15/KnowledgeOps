@@ -1,5 +1,5 @@
 // Tests for the API client (T-049, TEST_PLAN §3.4). A fake fetch: no network.
-import { describe, expect, test } from "vitest";
+import { afterEach, beforeEach, describe, expect, test, vi } from "vitest";
 
 import {
   countChars,
@@ -8,6 +8,8 @@ import {
   parseChatResponse,
   sendChat,
   trimHistory,
+  WAKE_RETRY_DELAYS_MS,
+  wakeApi,
 } from "./chat";
 
 const ANSWER = {
@@ -126,13 +128,6 @@ describe("sendChat", () => {
     }
   });
 
-  test("a network failure becomes network_error", async () => {
-    const fetchFn = (() =>
-      Promise.reject(new TypeError("Failed to fetch"))) as typeof fetch;
-    const result = await sendChat("How?", [], { fetchFn });
-    expect(result.kind === "error" && result.error.code).toBe("network_error");
-  });
-
   test("no response within the time limit becomes timeout", async () => {
     const fetchFn = ((_: RequestInfo | URL, init?: RequestInit) =>
       new Promise<Response>((_resolve, reject) => {
@@ -142,6 +137,103 @@ describe("sendChat", () => {
       })) as typeof fetch;
     const result = await sendChat("How?", [], { fetchFn, timeoutMs: 10 });
     expect(result.kind === "error" && result.error.code).toBe("timeout");
+  });
+});
+
+describe("sendChat while the API wakes up (T-084)", () => {
+  const ALL_WAITS = WAKE_RETRY_DELAYS_MS.reduce((total, ms) => total + ms, 0);
+  const refused = () => Promise.reject(new TypeError("Failed to fetch"));
+  const answer = () => Promise.resolve(new Response(JSON.stringify(ANSWER)));
+  const page = (status: number) => () =>
+    Promise.resolve(new Response("<html>Bad gateway</html>", { status }));
+
+  /** Each call uses the next step; the last step repeats. */
+  function sequence(...steps: (() => Promise<Response>)[]) {
+    let next = 0;
+    return vi.fn<typeof fetch>(() => {
+      const step = steps[Math.min(next++, steps.length - 1)];
+      return step === undefined ? refused() : step();
+    });
+  }
+
+  beforeEach(() => {
+    vi.useFakeTimers();
+  });
+  afterEach(() => {
+    vi.useRealTimers();
+  });
+
+  test.each([
+    ["a network failure", refused],
+    ["a 502 page from the host", page(502)],
+    ["a 503 page from the host", page(503)],
+  ])("retries after %s and sends the same request", async (_, failure) => {
+    const fetchFn = sequence(failure, failure, answer);
+    const onWaking = vi.fn();
+    const pending = sendChat("How?", [user("Q1"), assistant("A1")], {
+      fetchFn,
+      onWaking,
+    });
+    await vi.advanceTimersByTimeAsync(ALL_WAITS);
+    expect(await pending).toEqual({ kind: "answer", response: ANSWER });
+    expect(fetchFn).toHaveBeenCalledTimes(3);
+    expect(fetchFn.mock.calls[2]?.[1]?.body).toBe(fetchFn.mock.calls[0]?.[1]?.body);
+    expect(onWaking).toHaveBeenCalledTimes(1);
+  });
+
+  test.each([
+    ["network_error", refused],
+    ["unexpected_error", page(502)],
+  ])("gives up with %s after a fixed number of retries", async (code, failure) => {
+    const fetchFn = sequence(failure);
+    const pending = sendChat("How?", [], { fetchFn });
+    await vi.advanceTimersByTimeAsync(ALL_WAITS);
+    const result = await pending;
+    expect(result.kind === "error" && result.error.code).toBe(code);
+    expect(fetchFn).toHaveBeenCalledTimes(WAKE_RETRY_DELAYS_MS.length + 1);
+  });
+
+  test.each([
+    [422, "validation_error"],
+    [429, "rate_limited"],
+    [500, "internal_error"],
+    [502, "upstream_error"],
+    [503, "service_busy"],
+    [504, "upstream_timeout"],
+  ])("never retries the API's own error (%i %s)", async (status, code) => {
+    const { fetchFn, calls } = fakeFetch(status, apiError(code));
+    const onWaking = vi.fn();
+    const pending = sendChat("How?", [], { fetchFn, onWaking });
+    await vi.advanceTimersByTimeAsync(ALL_WAITS);
+    const result = await pending;
+    expect(result.kind === "error" && result.error.code).toBe(code);
+    expect(calls).toHaveLength(1);
+    expect(onWaking).not.toHaveBeenCalled();
+  });
+
+  test("the time limit covers the waits between attempts", async () => {
+    const fetchFn = sequence(refused);
+    const pending = sendChat("How?", [], { fetchFn, timeoutMs: 1_500 });
+    await vi.advanceTimersByTimeAsync(1_500);
+    const result = await pending;
+    expect(result.kind === "error" && result.error.code).toBe("timeout");
+    await vi.advanceTimersByTimeAsync(ALL_WAITS);
+    expect(fetchFn).toHaveBeenCalledTimes(2);
+  });
+});
+
+describe("wakeApi", () => {
+  test("asks for the health check, without any question text", async () => {
+    const fetchFn = vi.fn<typeof fetch>(() => Promise.resolve(new Response("{}")));
+    await wakeApi({ fetchFn, baseUrl: "http://api.test/" });
+    expect(fetchFn.mock.calls).toEqual([
+      ["http://api.test/api/health", { cache: "no-store" }],
+    ]);
+  });
+
+  test("ignores a failure", async () => {
+    const fetchFn = vi.fn<typeof fetch>(() => Promise.reject(new TypeError("down")));
+    await expect(wakeApi({ fetchFn })).resolves.toBeUndefined();
   });
 });
 

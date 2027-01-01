@@ -96,6 +96,7 @@ client IP addresses are never logged, and the two uvicorn guards.
 |---|---|
 | API client | Responses are treated as `unknown` and validated; unexpected shapes become a safe error |
 | Rendering | Answers render as sanitized Markdown; HTML is shown as text; images are never loaded; URLs in answer text are not clickable; only the Sources list has links |
+| Wake-up (T-084) | Network errors and host `502`/`503` pages are retried a fixed number of times within the time limit; the API's own errors are never retried; the page says the assistant is starting |
 | States | Empty, loading, answered, not found, error (with Retry), limit reached, rate limited ([DESIGN §10.2](DESIGN.md#102-states)) |
 | Input | Character counter; questions over 1,000 characters are blocked; Enter sends and Shift+Enter adds a new line |
 | History | Trimmed to the limits before sending; **New conversation** clears it; nothing is written to `localStorage`, `sessionStorage`, or cookies |
