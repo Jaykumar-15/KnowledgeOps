@@ -3,7 +3,7 @@
 | | |
 |---|---|
 | **Status** | Living document |
-| **Last updated** | 2026-12-04 |
+| **Last updated** | 2026-12-31 |
 | **Related docs** | [TASKS.md](TASKS.md) · [ROADMAP.md](ROADMAP.md) · [RULES.md](RULES.md) |
 
 Shared, version-controlled memory of **ongoing project progress**: where things stand,
@@ -25,11 +25,28 @@ starting a new session.
 | **Milestone** | M6: Production Deployment 🟡 in progress (planned 2026-12-02, T-072). M5 ⏸ on hold (D-044). M4 ✅ complete (2026-12-02; groundedness 95% after T-071) |
 | **Phase** | M0, M1, M2, M3, and M4 complete; the MVP is ready for demonstration |
 | **Application code** | Ingestion pipeline complete (`backend/app/`): crawler, cleaner, PII check, chunker, Gemini embedding provider, ChromaDB vector store provider, ingest command (T-032). API skeleton with health check (T-034); `POST /api/chat` input checks with a fake service (T-035); Gemini chat provider (T-036); prompt builder and citation checker (T-037); RAG service (T-038); relevance measurement command and the first evaluation set (T-039); `POST /api/chat` connected to the RAG service (T-040); rate limiting (T-041); metadata-only logging and canary test (T-042); evaluation command and M2 exit check (T-043); chat model switched to `gemini-3.5-flash-lite` (T-047); evaluation pacing (T-045); API rate limit 9 a minute (T-046). Chat UI (`frontend/src/`): API client (T-049), answer renderer (T-050, inline code T-063), cards and input (T-051), chat page (T-052), message times (T-054) |
-| **Uncommitted work** | T-078 on `docs/m6-runbook` (not committed). T-076, T-077, and T-080 merged (PRs #51, #52) |
-| **Next step** | Owner reviews and commits T-078; then T-079 (first deployment by following [DEPLOYMENT.md](DEPLOYMENT.md), smoke test, cold start) |
+| **Uncommitted work** | None. T-082 and the T-079/T-081 status updates are committed on `docs/m6-first-deploy` (not merged). T-076 to T-078 and T-080 merged (PRs #51–#53) |
+| **Next step** | T-081: re-check free API hosts (Koyeb Free closed to new accounts without a card). T-079 is blocked until then |
 | **Blocking M4** | Nothing |
 
 ## Progress Log
+
+### 2026-12-31
+
+- **T-082 done:** the README has a "Run the Project" section with
+  the start commands for both parts, links to ingestion from Getting Started, and no
+  longer says there is no application logic.
+
+### 2026-12-10
+
+- **T-079 blocked, T-081 added:** the image `d75cc51` was built, checked at
+  512 MB / 0.1 CPU (healthy after 77 s under Rosetta, 210 MiB idle), and pushed to
+  GHCR as a private package. At Koyeb sign-up the dashboard was empty, and Koyeb's
+  pricing FAQ asks for a card; reports say new accounts get paid plans only since
+  Koyeb joined Mistral AI. A card breaks R12, so no card was added. Watch: the
+  T-073 check read Koyeb's docs, which still advertise the free instance; check the
+  sign-up flow itself. GitHub's classic-token form forces `repo` with
+  `write:packages`; use `/settings/tokens/new?scopes=write:packages` instead.
 
 ### 2026-12-04
 
